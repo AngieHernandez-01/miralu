@@ -2,7 +2,7 @@
 set -eu
 
 image=postgres:18
-container="miralu-b1-test-$$"
+container="miralu-profile-test-$$"
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 created=0
 
@@ -19,7 +19,7 @@ if ! docker --host=unix:///var/run/docker.sock image inspect "$image" >/dev/null
 fi
 
 docker --host=unix:///var/run/docker.sock run --pull=never --network=none --rm -d \
-  --name "$container" --label purpose=miralu-b1-offline-test \
+  --name "$container" --label purpose=miralu-profile-offline-test \
   -e POSTGRES_HOST_AUTH_METHOD=trust "$image" >/dev/null
 created=1
 
@@ -50,4 +50,18 @@ fi
 
 psql < "$root/supabase/migrations/20261202000000_create_parent_approval_boundary.sql"
 psql < "$root/tests/sql/authorization.sql"
-echo "PASS: isolated PostgreSQL authorization integration checks"
+if [ "${1:-}" = "profiles-red" ]; then
+  if output=$(psql < "$root/tests/sql/profiles-red.sql" 2>&1); then
+    echo "Unexpected pass: profile INSERT must be denied before B2." >&2
+    exit 1
+  elif ! printf '%s\n' "$output" | grep -qi 'permission denied'; then
+    printf '%s\n' "$output" >&2
+    echo "Profile RED failed for a reason other than database permission denial." >&2
+    exit 1
+  fi
+  echo "PASS: profiles-red observed PostgreSQL permission denied before B2"
+  exit 0
+fi
+psql < "$root/supabase/migrations/20261202000100_child_profile_management.sql"
+psql < "$root/tests/sql/profiles-authorization.sql"
+echo "PASS: isolated PostgreSQL B1 and B2 authorization integration checks"
