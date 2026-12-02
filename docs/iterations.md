@@ -1,6 +1,6 @@
 # Planned delivery iterations
 
-All iterations are unstarted. The [product specification](spec.md) defines behavior; the [development guide](development.md) defines verification and release practices. Use strict TDD for behavior changes: observe a failing test, make it pass, then refactor. Record observed evidence for automated, manual, and release gates before marking an iteration complete. No games, native apps, tracking, external playback, or whole-device safety claims.
+See [project status](../STATUS.md) for current progress. The [product specification](spec.md) defines behavior; the [development guide](development.md) defines verification and release practices. Use strict TDD for behavior changes: observe a failing test, make it pass, then refactor. Record observed evidence for automated, manual, and release gates before marking an iteration complete. No games, native apps, tracking, external playback, or whole-device safety claims.
 
 ## I0 — Foundation and evidence
 

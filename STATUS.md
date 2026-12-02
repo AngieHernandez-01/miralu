@@ -1,11 +1,12 @@
 # Project status
 
-**State:** Documentation baseline only. No implementation or operational setup has begun. The [iteration roadmap](docs/iterations.md) is planned; I0 has not started.
+**State:** I0 started; the local Git baseline is in place. The frontend scaffold is blocked before its first test, and no backend or operational setup is running. See the [iteration roadmap](docs/iterations.md) and [I0 task log](odd/tasks/i0-foundation.md).
 
 ## What exists
 
 - Product scope, acceptance criteria, proposed architecture, development guidance, and a candidate media catalog.
 - Two project skills and a generated skill registry.
+- Local baseline commit `4fdce32` on `codex/miralu-i0`; no remote is configured.
 
 ## What does not exist
 
@@ -13,7 +14,7 @@ No application source, package manifest, selected test runner, automated tests, 
 
 ## Iteration roadmap
 
-See [docs/iterations.md](docs/iterations.md). I0 (foundation and evidence) is unstarted; no roadmap iteration has been executed or passed.
+See [docs/iterations.md](docs/iterations.md). I0 is in progress; its exit gate is pending. Later iterations are unstarted.
 
 ## First vertical slice
 
