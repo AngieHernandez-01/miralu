@@ -64,4 +64,23 @@ if [ "${1:-}" = "profiles-red" ]; then
 fi
 psql < "$root/supabase/migrations/20261202000100_child_profile_management.sql"
 psql < "$root/tests/sql/profiles-authorization.sql"
-echo "PASS: isolated PostgreSQL B1 and B2 authorization integration checks"
+if [ "${1:-}" = "indexes-red" ]; then
+  if output=$(psql < "$root/tests/sql/indexes.sql" 2>&1); then
+    echo "Unexpected pass: relationship indexes must be absent before B3." >&2
+    exit 1
+  elif ! printf '%s\n' "$output" | grep -Fxq \
+      'ERROR:  MIRALU_INDEX_ASSERTION: expected one valid non-unique B-tree index on public.families(owner_id)'; then
+    printf '%s\n' "$output" >&2
+    echo "Index RED failed for a reason other than the expected catalog assertion." >&2
+    exit 1
+  elif [ "$(printf '%s\n' "$output" | grep -c '^ERROR:')" -ne 1 ]; then
+    printf '%s\n' "$output" >&2
+    echo "Index RED emitted an unexpected additional database error." >&2
+    exit 1
+  fi
+  echo "PASS: indexes-red observed the expected missing-index assertion before B3"
+  exit 0
+fi
+psql < "$root/supabase/migrations/20261202000200_index_family_and_approval_references.sql"
+psql < "$root/tests/sql/indexes.sql"
+echo "PASS: isolated PostgreSQL B1, B2, and B3 authorization/index integration checks"
