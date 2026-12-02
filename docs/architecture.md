@@ -16,7 +16,7 @@ This is a proposal, not an existing system. The initial candidate is a static mo
 ## Data roles
 
 - `family`: adult-owned tenant boundary.
-- `adult_membership`: authenticated adult membership in a family; multiple adult roles are deferred, but ownership must be explicit.
+- `adult_membership`: a future membership relation. In the first database slice, `families.owner_id` is the sole adult authority and references one `auth.users` identity; it does not establish device or child-session identity. A future membership migration must replace—not assume—this ownership mapping before adding multiple adults.
 - `child_profile`: child display/preferences scoped to family; do not collect unnecessary personal data.
 - `linked_device`: revocable device identity bound to a child profile.
 - `pairing_code`: hashed, single-use, expiring secret scoped to one profile; never log the raw value.
@@ -24,6 +24,12 @@ This is a proposal, not an existing system. The initial candidate is a static mo
 - `child_approval`: per-profile approval state and adult actor.
 
 Use opaque identifiers; avoid child's full name, birth date, or precise location unless a justified need is approved. Keep security/audit records minimal and time-bounded. Do not add viewing analytics or child behavior telemetry.
+
+## First database authorization slice
+
+`supabase/migrations/20261202000000_create_parent_approval_boundary.sql` creates the owner, profile, catalog, and per-profile approval tables. All four have RLS enabled. The migration revokes inherited browser-role grants only on these four tables, leaving the `public` schema and unrelated objects unchanged. `authenticated` receives SELECT access to them plus column-limited approval INSERT and approval DELETE; `anon` gets no access to these new tables. Families are provisioned outside browser access, catalog curation is not granted to browser roles, and profile provisioning/writes are deferred. Reads and approval changes are constrained by current family ownership. New approvals require a cleared item and record `auth.uid()` as the approver. Deletion intentionally remains possible if an item's rights status later changes.
+
+`adult_membership` is deferred: `families.owner_id` is the current single-adult mapping. This SQL does not implement login, family provisioning, service/API enforcement, child/device identities, playback authorization, storage, or a deployed Supabase project. The offline SQL shim verifies ordinary PostgreSQL roles and RLS only; Supabase Auth/PostgREST integration remains pending.
 
 ## Authorization and playback boundary
 

@@ -19,6 +19,10 @@ Miralú is a planned parent-curated video library for young children. The projec
 
 With Node and the pinned npm dependencies installed, run `npm run dev` from the project root. Use the install and verification commands in the [development guide](docs/development.md).
 
+## Verify the database authorization slice
+
+Run `./scripts/test-db.sh` to apply the versioned SQL migration and integration fixture in a disposable, networkless PostgreSQL 18 container. It requires the image to be cached; the script refuses to pull it. The test uses synthetic identities and a test-only `auth.uid()` shim, not Supabase Auth. See [database authorization scope and limitations](docs/architecture.md#first-database-authorization-slice); actual Supabase deployment and integration remain pending.
+
 ## Product in one sentence
 
 An adult curates licensed videos and previews a brief offline activity prompt for each child profile; after a video, the child can follow that prompt without autoplay, discovery feeds, external navigation, ads, or tracking.

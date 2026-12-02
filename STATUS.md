@@ -1,17 +1,18 @@
 # Project status
 
-**State:** I0 started; the local Git baseline is in place. The frontend scaffold and its test harness are verified locally. No backend or operational setup is running. See the [iteration roadmap](docs/iterations.md) and [I0 task log](odd/tasks/i0-foundation.md).
+**State:** I0 started; the local frontend scaffold and its harness are verified. A first parent-approval SQL migration and offline PostgreSQL authorization suite are implemented and verified in a disposable local container. No Supabase project, Auth integration, or deployed backend is configured. See the [iteration roadmap](docs/iterations.md) and [B1 task log](odd/tasks/parent-approval-backend.md).
 
 ## What exists
 
 - Product scope, acceptance criteria, proposed architecture, development guidance, and a candidate media catalog.
 - Two project skills and a generated skill registry.
 - React, TypeScript, Vite, and Vitest scaffold with a pinned lockfile. Its single test covers the local-shell notice and absence of unavailable controls.
+- Versioned SQL for adult-owned families, family-scoped child profiles, rights-cleared catalog reads, and per-profile approvals, with RLS and explicit browser-role grants. The isolated PostgreSQL test covers owner, non-owner, anonymous, catalog eligibility, approver identity, duplicate and per-child scope, and revocation after eligibility changes.
 - Local baseline commit `4fdce32` on `codex/miralu-i0`; no remote is configured.
 
 ## What does not exist
 
-No authentication, parent management, pairing, catalog, playback, Supabase schema, storage bucket, CI pipeline, cloud account/project, uploaded media, credentials, real-device validation, deployment, or production validation is present.
+No user-facing authentication or management flows, pairing, playback, Supabase Auth/PostgREST integration, storage bucket, CI pipeline, cloud account/project, uploaded media, credentials, real-device validation, deployment, or production validation is present. The local schema shim is not a production authenticator.
 
 ## Iteration roadmap
 
@@ -32,5 +33,7 @@ Before the first product slice, configure the local Supabase environment and ret
 5. Add CI, operational monitoring with no child-behavior tracking, backup/recovery, and a release checklist before any pilot.
 
 ## Evidence and limitations
+
+Database test command: `./scripts/test-db.sh`; observed pass on the cached `postgres:18` image with a test-only auth shim. This verifies plain PostgreSQL grants/RLS for the exercised paths only. It does not verify Supabase Auth, PostgREST, roles/configuration in an actual Supabase project, APIs, or production readiness.
 
 The three candidate pages and license metadata are listed in [docs/media-catalog.md](docs/media-catalog.md); source files were not downloaded or tested. Hosting/provider documentation and current quota caveats are linked from [docs/development.md](docs/development.md). No legal, privacy-regulatory, child-safety, device-compatibility, or production-readiness review has been completed.
