@@ -1,8 +1,21 @@
 # Development and release guide
 
-## Proposed local workflow
+## Local frontend
 
-The project has no package manifest or test runner. Before implementation, confirm target devices and select a test runner with the maintainer; strict TDD is required, but no runner or test command is configured yet. Keep the first slice end-to-end and small.
+The scaffold was verified with Node 22.23.5 and npm 12.2.2. After network access to the official npm registry is authorized for the environment, use the pinned lockfile. For a populated local cache, the offline install is the reproducible check.
+
+| Command | What it does |
+|---|---|
+| `npm ci --ignore-scripts --no-audit` | Install the pinned dependencies without lifecycle scripts |
+| `npm ci --offline --ignore-scripts --no-audit` | Verify installation using only the local cache |
+| `npm run dev` | Start the local Vite frontend; this does not start Supabase |
+| `npm test` | Run Vitest once |
+| `npm run typecheck` | Check TypeScript without emitting output |
+| `npm run build` | Produce static assets in `dist/` |
+
+## Implementation workflow
+
+Use strict TDD for behavior changes. Confirm the target devices before the first end-to-end product slice, and keep it small.
 
 1. Write a failing test for one acceptance criterion in [spec.md](spec.md).
 2. Implement the minimal behavior and run the focused test.

@@ -1,16 +1,17 @@
 # Project status
 
-**State:** I0 started; the local Git baseline is in place. The frontend scaffold is blocked before its first test, and no backend or operational setup is running. See the [iteration roadmap](docs/iterations.md) and [I0 task log](odd/tasks/i0-foundation.md).
+**State:** I0 started; the local Git baseline is in place. The frontend scaffold and its test harness are verified locally. No backend or operational setup is running. See the [iteration roadmap](docs/iterations.md) and [I0 task log](odd/tasks/i0-foundation.md).
 
 ## What exists
 
 - Product scope, acceptance criteria, proposed architecture, development guidance, and a candidate media catalog.
 - Two project skills and a generated skill registry.
+- React, TypeScript, Vite, and Vitest scaffold with a pinned lockfile. Its single test covers the local-shell notice and absence of unavailable controls.
 - Local baseline commit `4fdce32` on `codex/miralu-i0`; no remote is configured.
 
 ## What does not exist
 
-No application source, package manifest, selected test runner, automated tests, CI pipeline, cloud account/project, Supabase schema, storage bucket, uploaded media, credentials, device build, deployment, or production validation is present.
+No authentication, parent management, pairing, catalog, playback, Supabase schema, storage bucket, CI pipeline, cloud account/project, uploaded media, credentials, real-device validation, deployment, or production validation is present.
 
 ## Iteration roadmap
 
@@ -20,7 +21,7 @@ See [docs/iterations.md](docs/iterations.md). I0 is in progress; its exit gate i
 
 Build one adult-to-child end-to-end proof: adult signs in, creates/selects one child profile, links a second device with a short-lived single-use pairing code scoped to that profile, previews the video and its associated offline activity prompt, approves one rights-checked video, child plays it and sees the prompt when playback ends without another video autoplaying, adult removes approval, and a new playback authorization is denied. Demonstrate family/profile isolation and state exactly how revocation affects already-issued playback grants. This is a proposed first slice, not an implementation commitment or completed test.
 
-Before implementation, resolve the test runner and local setup while retaining strict TDD. Select exact target devices/browsers, media authorization approach, and current hosting limits; confirm available accounts/quotas and retain a non-free-plan fallback.
+Before the first product slice, configure the local Supabase environment and retain strict TDD. Select exact target devices/browsers, media authorization approach, and current hosting limits; confirm available accounts/quotas and retain a non-free-plan fallback.
 
 ## Prioritized follow-ups
 

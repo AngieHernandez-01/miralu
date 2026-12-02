@@ -2,7 +2,7 @@
 
 ## Project state and scope
 
-This project currently contains planning documentation only. Do not imply that a mobile app, backend, cloud project, database, media pipeline, CI, or production environment has been configured. Keep implementation changes within the approved product scope in [docs/spec.md](docs/spec.md).
+This project contains planning documentation and a local frontend scaffold. Do not imply that a mobile app, working parent/child flows, backend, cloud project, database, media pipeline, CI, or production environment has been configured. Keep implementation changes within the approved product scope in [docs/spec.md](docs/spec.md).
 
 ## Working rules
 
@@ -11,7 +11,7 @@ This project currently contains planning documentation only. Do not imply that a
 - Never expose service-role keys, private storage credentials, or privileged writes to the browser. Use least privilege and test cross-family and wrong-profile access explicitly.
 - Preserve media source, creator, license, and required attribution per item. Do not download or import YouTube videos or assume that a public URL grants reuse rights.
 - Default documentation and technical artifacts to English unless the user explicitly requests another language. Spanish-first localization is only proposed for the pilot and is not enabled without confirmation; no child-facing UI copy exists yet. If later enabled, keep it calm, simple, and accessible.
-- Apply strict TDD for future implementation: establish the failing acceptance test first, implement the smallest behavior, then refactor while preserving passing evidence. No test runner has been selected or installed; resolve that before coding rather than inventing a command.
+- Apply strict TDD for future implementation: establish the failing acceptance test first, implement the smallest behavior, then refactor while preserving passing evidence. Use `npm test` for the current Vitest suite. Establish additional test runners only when needed and record their observed commands.
 - Document assumptions and evidence. Do not claim a requirement is verified merely because it is written down.
 
 ## Project skills

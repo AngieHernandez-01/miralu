@@ -1,6 +1,6 @@
 # Miralú — project guide
 
-Miralú is a planned parent-curated video library for young children. This project is documentation-only: no application, infrastructure, media files, tests, or deployment exists yet.
+Miralú is a planned parent-curated video library for young children. The project has a minimal local frontend and a test harness. No parent or child feature, backend, media, or deployment is configured.
 
 ## Start here
 
@@ -14,6 +14,10 @@ Miralú is a planned parent-curated video library for young children. This proje
 | Planned delivery stages and exit gates | [Iteration roadmap](docs/iterations.md) |
 | Contributor and agent boundaries | [AGENTS.md](AGENTS.md) |
 | Project skill index | [.atl/skill-registry.md](.atl/skill-registry.md) |
+
+## Run the local frontend
+
+With Node and the pinned npm dependencies installed, run `npm run dev` from the project root. Use the install and verification commands in the [development guide](docs/development.md).
 
 ## Product in one sentence
 
