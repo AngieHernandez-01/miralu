@@ -1,0 +1,15 @@
+# Generated skill index
+.atl/
+
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build and local tooling output
+node_modules/
+dist/
+build/
+coverage/
