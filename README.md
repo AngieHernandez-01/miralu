@@ -1,6 +1,6 @@
 # Miralú — project guide
 
-Miralú is a planned parent-curated video library for young children. The local library supports fictional-profile approvals and a separate read-only child list. Sign-in, real media or playback, cross-device sync, and deployment remain unconfigured.
+Miralú is a planned parent-curated video library for young children. The local library supports fictional-profile approvals and a separate read-only child list. It includes one locally generated silent Paper Garden clip: adults can preview the clip and activity prompt before approval; the selected fictional profile can play it after local approval and see the prompt when playback ends. Sign-in, backend authorization, cross-device sync, real licensed media, and deployment remain unconfigured.
 
 ## Start here
 
@@ -17,7 +17,7 @@ Miralú is a planned parent-curated video library for young children. The local 
 
 ## Run the local frontend
 
-With Node and the pinned npm dependencies installed, run `npm run dev` from the project root. Choose a fictional profile, approve a catalog record, and switch to its child list. The browser stores approvals locally; the mode switch is not an access-control gate. Use the install and verification commands in the [development guide](docs/development.md).
+With Node and the pinned npm dependencies installed, run `npm run dev` from the project root. Choose a fictional profile, preview Paper Garden and its activity, approve it, then switch to the child list and start the clip with native controls. The activity appears after natural completion; there is no autoplay or next video. The browser stores approvals locally; the mode switch is not an access-control gate. The second sample has no playable video. The bundled animation provenance and regeneration recipe are in [local video fixture](docs/local-video-fixture.md). Use the install and verification commands in the [development guide](docs/development.md).
 
 ## Verify the database authorization slice
 

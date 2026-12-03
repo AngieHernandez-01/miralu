@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import type { ApprovalRepository } from "./approval-repository";
 import type { LibraryMode, LibrarySnapshot, SampleItem } from "./library-controller";
 import { createLocalLibraryController } from "./library-controller";
+import { activityIsVisible, transitionPlayback } from "./playback-state";
 
 interface AppProps {
   repository: ApprovalRepository;
@@ -9,12 +10,50 @@ interface AppProps {
 }
 
 interface ChildLibraryProps {
+  profileId: string;
   profileLabel: string;
   items: readonly SampleItem[];
   readError?: string | null;
 }
 
-export function ChildLibrary({ profileLabel, items, readError = null }: ChildLibraryProps) {
+function LocalVideoPlayer({ item, context }: { item: SampleItem; context: "adult" | "child" }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playbackStatus, dispatch] = useReducer(transitionPlayback, "ready");
+
+  useEffect(() => {
+    const video = videoRef.current;
+    return () => video?.pause();
+  }, []);
+
+  return (
+    <div className="local-player">
+      <video
+        ref={videoRef}
+        className="local-video"
+        src={item.videoUrl}
+        controls
+        playsInline
+        preload="metadata"
+        aria-label={`${context === "adult" ? "Adult preview" : "Child video"}: ${item.title}`}
+        onPlay={() => dispatch("play")}
+        onEnded={() => dispatch("ended")}
+        onError={() => dispatch("error")}
+      />
+      {playbackStatus === "error" && (
+        <p className="feedback" role="alert">
+          {context === "adult" ? "This local preview could not be loaded." : "This video could not be played. The activity is not marked complete."}
+        </p>
+      )}
+      {context === "child" && activityIsVisible(playbackStatus) && (
+        <p className="activity-prompt" role="status" aria-live="polite">
+          <strong>Offline activity:</strong> {item.activityPrompt}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function ChildLibrary({ profileId, profileLabel, items, readError = null }: ChildLibraryProps) {
   return (
     <section className="child-library" aria-labelledby="child-library-title">
       <h2 id="child-library-title">{profileLabel}'s approved library</h2>
@@ -28,8 +67,11 @@ export function ChildLibrary({ profileLabel, items, readError = null }: ChildLib
           {items.map((item) => (
             <li className="catalog-card" key={item.id}>
               <h3>{item.title}</h3>
-              <p>{item.activityPrompt}</p>
-              <p className="item-note">No media is attached; playback is unavailable.</p>
+              {item.videoUrl ? (
+                <LocalVideoPlayer key={`${profileId}:${item.id}`} item={item} context="child" />
+              ) : (
+                <p className="item-note">This sample does not have a local video attached.</p>
+              )}
             </li>
           ))}
         </ul>
@@ -71,8 +113,14 @@ function AdultLibrary({
           return (
             <li className="catalog-card" key={item.id}>
               <h3>{item.title}</h3>
-              <p>{item.activityPrompt}</p>
-              <p className="item-note">Fictional sample record; no media is attached.</p>
+              {item.videoUrl ? (
+                <div className="adult-preview">
+                  <LocalVideoPlayer key={state.selectedProfile.id} item={item} context="adult" />
+                  <p className="activity-prompt"><strong>Offline activity prompt:</strong> {item.activityPrompt}</p>
+                </div>
+              ) : (
+                <p className="item-note">Fictional sample record; no local video is attached.</p>
+              )}
               <button
                 type="button"
                 disabled={state.readError !== null}
@@ -102,7 +150,7 @@ export function App({ repository, initialMode = "adult" }: AppProps) {
         <p className="eyebrow">Miralú · local preview</p>
         <h1 id="app-title">A small library, chosen by an adult</h1>
         <p className="notice">
-          Fictional sample profiles and catalog only. No sign-in, real media, or playback is configured.
+          Fictional sample profiles and catalog only. No sign-in, accounts, or backend are configured.
         </p>
       </header>
       <nav className="mode-switch" aria-label="Local preview mode">
@@ -135,6 +183,7 @@ export function App({ repository, initialMode = "adult" }: AppProps) {
         />
       ) : (
         <ChildLibrary
+          profileId={state.selectedProfile.id}
           profileLabel={state.selectedProfile.label}
           items={state.approvedItems}
           readError={state.readError}

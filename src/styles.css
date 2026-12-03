@@ -157,3 +157,24 @@ button:disabled {
     flex: 1 1 100%;
   }
 }
+
+.local-player {
+  margin-top: 0.8rem;
+}
+
+.local-video {
+  display: block;
+  width: 100%;
+  max-height: 15rem;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.5rem;
+  background: #17352d;
+}
+
+.activity-prompt {
+  margin: 0.8rem 0 0;
+  padding: 0.8rem 1rem;
+  border-radius: 0.5rem;
+  background: #eef4f0;
+  line-height: 1.5;
+}

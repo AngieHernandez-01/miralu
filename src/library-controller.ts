@@ -1,3 +1,4 @@
+import paperGardenVideo from "./assets/paper-garden.mp4?no-inline";
 import type { ApprovalRepository } from "./approval-repository";
 
 export interface LocalProfile {
@@ -9,6 +10,7 @@ export interface SampleItem {
   id: string;
   title: string;
   activityPrompt: string;
+  videoUrl?: string;
 }
 
 export type LibraryMode = "adult" | "child";
@@ -20,7 +22,12 @@ export const LOCAL_PROFILES: readonly LocalProfile[] = [
 ];
 
 export const SAMPLE_CATALOG: readonly SampleItem[] = [
-  { id: "sample-item-1", title: "Paper Garden", activityPrompt: "Draw a leaf and a flower." },
+  {
+    id: "sample-item-1",
+    title: "Paper Garden",
+    activityPrompt: "Draw a leaf and a flower.",
+    videoUrl: paperGardenVideo,
+  },
   { id: "sample-item-2", title: "Color Shapes", activityPrompt: "Sort three colored shapes." },
 ];
 
