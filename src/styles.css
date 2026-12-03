@@ -50,3 +50,110 @@ h1 {
   font-size: 1rem;
   line-height: 1.6;
 }
+
+.page-header h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 2.7rem);
+  line-height: 1.15;
+}
+
+.page-header .eyebrow {
+  margin-bottom: 0.75rem;
+}
+
+.mode-switch,
+.adult-library,
+.child-library {
+  margin-top: 1.5rem;
+}
+
+.mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mode-switch p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+button,
+select {
+  min-height: 2.75rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #9bb3a7;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+button[aria-pressed="true"] {
+  border-color: #315b49;
+  background: #e8f1eb;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.adult-library label {
+  display: block;
+  margin: 1rem 0 0.4rem;
+  font-weight: 650;
+}
+
+.helper-text,
+.item-note {
+  color: #425b51;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog-card {
+  padding: 1.1rem;
+  border: 1px solid #cfddd5;
+  border-radius: 0.75rem;
+  background: #fbfdfb;
+}
+
+.catalog-card h3 {
+  margin-top: 0;
+}
+
+.feedback,
+.empty-state {
+  margin: 1rem 0 0;
+  padding: 0.8rem 1rem;
+  border-radius: 0.5rem;
+  background: #eef4f0;
+  line-height: 1.5;
+}
+
+.feedback[role="alert"] {
+  background: #fff1ed;
+  color: #7b2d1e;
+}
+
+@media (max-width: 34rem) {
+  .mode-switch button {
+    flex: 1 1 100%;
+  }
+}

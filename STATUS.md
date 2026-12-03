@@ -1,18 +1,18 @@
 # Project status
 
-**State:** I0 started; the local frontend scaffold and its harness are verified. Parent-approval and child-profile management SQL migrations, plus offline PostgreSQL authorization suites, are implemented and verified in disposable local containers. No Supabase project, Auth integration, or deployed backend is configured. See the [iteration roadmap](docs/iterations.md), [database reference](docs/database.md), and [B1 task log](odd/tasks/parent-approval-backend.md). The B2 candidate is scoped to PostgreSQL profile-write authorization; it does not establish Supabase Auth or an onboarding UI.
+**State:** I0 started; the local library can approve or remove fictional catalog records for each sample profile and display that profile's approved list. The browser stores approvals locally. Parent-approval and child-profile management SQL migrations, plus offline PostgreSQL authorization suites, are implemented and verified in disposable local containers. No Supabase project, Auth integration, or deployed backend is configured. See the [iteration roadmap](docs/iterations.md), [database reference](docs/database.md), and [B1 task log](odd/tasks/parent-approval-backend.md). The B2 candidate is scoped to PostgreSQL profile-write authorization; it does not establish Supabase Auth or an onboarding UI.
 
 ## What exists
 
 - Product scope, acceptance criteria, proposed architecture, development guidance, and a candidate media catalog.
 - Two project skills and a generated skill registry.
-- React, TypeScript, Vite, and Vitest scaffold with a pinned lockfile. Its single test covers the local-shell notice and absence of unavailable controls.
+- React, TypeScript, Vite, and Vitest scaffold with a pinned lockfile. Tests cover local persistence, profile isolation, approval changes, storage errors, and the read-only child list.
 - Versioned SQL for adult-owned families, family-scoped child profiles, rights-cleared catalog reads, and per-profile approvals, with RLS and explicit browser-role grants. A follow-up migration lets an authenticated current family owner create a profile and rename it, with column-limited privileges, bounded nicknames, cross-family isolation, and no delete or family provisioning. B3 adds non-unique indexes for family ownership and approval-account references. Offline PostgreSQL tests cover the B1/B2 authorization boundaries and B3 index definitions.
 - Local baseline commit `4fdce32` on `codex/miralu-i0`; no remote is configured.
 
 ## What does not exist
 
-No user-facing authentication or management flows, pairing, playback, Supabase Auth/PostgREST integration, storage bucket, CI pipeline, cloud account/project, uploaded media, credentials, real-device validation, deployment, or production validation is present. The local schema shim is not a production authenticator.
+No real-account authentication or remote management flows, pairing, playback, Supabase Auth/PostgREST integration, storage bucket, CI pipeline, cloud account/project, uploaded media, credentials, real-device validation, deployment, or production validation is present. The local schema shim is not a production authenticator.
 
 ## Iteration roadmap
 
@@ -22,7 +22,7 @@ See [docs/iterations.md](docs/iterations.md). I0 is in progress; its exit gate i
 
 Build one adult-to-child end-to-end proof: adult signs in, creates/selects one child profile, links a second device with a short-lived single-use pairing code scoped to that profile, previews the video and its associated offline activity prompt, approves one rights-checked video, child plays it and sees the prompt when playback ends without another video autoplaying, adult removes approval, and a new playback authorization is denied. Demonstrate family/profile isolation and state exactly how revocation affects already-issued playback grants. This is a proposed first slice, not an implementation commitment or completed test.
 
-Before the first product slice, configure the local Supabase environment and retain strict TDD. Select exact target devices/browsers, media authorization approach, and current hosting limits; confirm available accounts/quotas and retain a non-free-plan fallback.
+The local library runs before sign-in. Before a real-family pilot, configure and verify Supabase Auth and role isolation, connect the real backend, and retain strict TDD. Select exact target devices/browsers, media authorization approach, and current hosting limits; confirm available accounts/quotas and retain a non-free-plan fallback.
 
 ## Prioritized follow-ups
 

@@ -1,6 +1,6 @@
 # Miralú — project guide
 
-Miralú is a planned parent-curated video library for young children. The project has a minimal local frontend and a test harness. No parent or child feature, backend, media, or deployment is configured.
+Miralú is a planned parent-curated video library for young children. The local library supports fictional-profile approvals and a separate read-only child list. Sign-in, real media or playback, cross-device sync, and deployment remain unconfigured.
 
 ## Start here
 
@@ -17,7 +17,7 @@ Miralú is a planned parent-curated video library for young children. The projec
 
 ## Run the local frontend
 
-With Node and the pinned npm dependencies installed, run `npm run dev` from the project root. Use the install and verification commands in the [development guide](docs/development.md).
+With Node and the pinned npm dependencies installed, run `npm run dev` from the project root. Choose a fictional profile, approve a catalog record, and switch to its child list. The browser stores approvals locally; the mode switch is not an access-control gate. Use the install and verification commands in the [development guide](docs/development.md).
 
 ## Verify the database authorization slice
 
