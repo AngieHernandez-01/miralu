@@ -25,6 +25,8 @@ The generated [skill registry](.atl/skill-registry.md) is an index, not a substi
 
 ## Change conventions
 
+Use the local `test` branch for product development and incremental commits. Leave `main` untouched. Creating a GitHub repository, configuring a remote, pushing, or opening a pull request requires separate explicit authorization.
+
 When a Git repository exists, use Conventional Commits and never add AI attribution or `Co-Authored-By` lines. If receipt-driven development (RDD) is available, respect its user-owned mode and candidate consent; this documentation does not enable or override those choices.
 
 ## Change boundaries
