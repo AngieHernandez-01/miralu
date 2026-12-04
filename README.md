@@ -17,7 +17,7 @@ Miralú is a planned parent-curated video library for young children. The local 
 
 ## Run the local frontend
 
-With Node and the pinned npm dependencies installed, run `npm run dev` from the project root. Choose a fictional profile, preview either clip and its activity, then approve it. In child mode, open one approved video card, use native controls, and return with Back; the activity appears after natural completion, with no autoplay or next video. The browser stores approvals locally; profile and mode controls are not access gates. Both sample clips are synthetic local fixtures. Their provenance and regeneration recipes are in [local video fixtures](docs/local-video-fixture.md). Use the install and verification commands in the [development guide](docs/development.md).
+With Node and the pinned npm dependencies installed, run `npm run dev` from the project root. Choose a fictional profile, scan its approval count and per-item status, then open a preview on demand before approving. Only one adult preview is mounted at a time. In child mode, open one approved video card, use native controls, and return with Back; the activity appears after natural completion, with no autoplay or next video. The browser stores approvals locally; profile and mode controls are not access gates. Both sample clips are synthetic local fixtures. Their provenance and regeneration recipes are in [local video fixtures](docs/local-video-fixture.md). Use the install and verification commands in the [development guide](docs/development.md).
 
 ## Verify the database authorization slice
 

@@ -153,7 +153,15 @@ function AdultLibrary({
   onApprove(itemId: string): void;
   onRemove(itemId: string): void;
 }) {
+  const [preview, setPreview] = useState<{ profileId: string; itemId: string } | null>(null);
   const approvedIds = new Set(state.approvedItems.map((item) => item.id));
+  const activePreview = preview?.profileId === state.selectedProfile.id
+    ? state.catalog.find((item) => item.id === preview.itemId && item.videoUrl)
+    : undefined;
+
+  useEffect(() => {
+    if (preview && preview.profileId !== state.selectedProfile.id) setPreview(null);
+  }, [preview, state.selectedProfile.id]);
 
   return (
     <section className="adult-library" aria-labelledby="adult-library-title">
@@ -171,22 +179,21 @@ function AdultLibrary({
       <p className="active-profile" role="status" aria-live="polite">
         Active profile: {state.selectedProfile.label}
       </p>
-      <p className="helper-text">Approvals are stored separately for each fictional profile.</p>
+      <p className="approval-summary" role="status" aria-live="polite">
+        {state.readError
+          ? "Approval count unavailable"
+          : `${state.approvedItems.length} approved ${state.approvedItems.length === 1 ? "item" : "items"} for ${state.selectedProfile.label}`}
+      </p>
       <ul className="catalog-grid">
         {state.catalog.map((item) => {
           const approved = approvedIds.has(item.id);
+          const previewOpen = activePreview?.id === item.id;
+          const previewAction = previewOpen ? "Close preview" : "Preview video";
+          const previewId = `adult-preview-${item.id}`;
           return (
             <li className="catalog-card" key={item.id}>
               <h3>{item.title}</h3>
-              {item.videoUrl ? (
-                <div className="adult-preview">
-                  <LocalVideoPlayer key={state.selectedProfile.id} item={item} context="adult" />
-                  <p className="activity-prompt"><strong>Offline activity prompt:</strong> {item.activityPrompt}</p>
-                </div>
-              ) : (
-                <p className="item-note">Fictional sample record; no local video is attached.</p>
-              )}
-              <p className="approval-status" role={state.readError ? "alert" : "status"}>
+              <p className="approval-status" role="status">
                 {state.readError
                   ? "Approval status unavailable"
                   : `${approved ? "Approved" : "Not approved"} for ${state.selectedProfile.label}`}
@@ -200,6 +207,32 @@ function AdultLibrary({
                   ? `Remove approval for ${item.title} for ${state.selectedProfile.label}`
                   : `Approve ${item.title} for ${state.selectedProfile.label}`}
               </button>
+              {item.videoUrl && (
+                <>
+                  <button
+                    type="button"
+                    className="preview-toggle"
+                    aria-expanded={previewOpen}
+                    aria-controls={previewId}
+                    aria-label={`${previewAction} for ${item.title}`}
+                    onClick={() => setPreview(
+                      previewOpen ? null : { profileId: state.selectedProfile.id, itemId: item.id },
+                    )}
+                  >
+                    {previewAction}
+                  </button>
+                  <div id={previewId} className="adult-preview" hidden={!previewOpen}>
+                    {previewOpen && activePreview && (
+                      <>
+                        <LocalVideoPlayer key={`${state.selectedProfile.id}:${item.id}`} item={item} context="adult" />
+                        <p className="activity-prompt">
+                          <strong>Offline activity prompt:</strong> {activePreview.activityPrompt}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </>
+              )}
             </li>
           );
         })}

@@ -236,3 +236,30 @@ select:focus-visible,
     min-height: 4rem;
   }
 }
+
+.approval-summary {
+  margin: 0.8rem 0;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  background: #e8f1eb;
+  font-weight: 700;
+}
+
+.approval-status {
+  overflow-wrap: anywhere;
+}
+
+.adult-preview[hidden] {
+  display: none;
+}
+
+.preview-toggle {
+  margin: 0.5rem 0 0 0.5rem;
+}
+
+@media (max-width: 34rem) {
+  .adult-library .catalog-card > button {
+    width: 100%;
+    margin: 0.45rem 0 0;
+  }
+}

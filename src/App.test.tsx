@@ -30,21 +30,39 @@ describe("local approval library UI", () => {
     );
 
     expect(markup).toContain(`Active profile: ${LOCAL_PROFILES[0].label}`);
+    expect(markup).toContain(`1 approved item for ${LOCAL_PROFILES[0].label}`);
     expect(markup).toContain(`Approved for ${LOCAL_PROFILES[0].label}`);
     expect(markup).toContain(`Not approved for ${LOCAL_PROFILES[0].label}`);
     expect(markup).toContain(firstItem.title);
     expect(markup).toContain(secondItem.title);
   });
 
-  it("renders adult preview and prompt before approval", () => {
+  it("starts with a compact adult catalog and a collapsed labelled preview", () => {
     const markup = renderToStaticMarkup(
       createElement(App, { repository: memoryRepository() }),
     );
 
+    expect(markup).toContain(`0 approved items for ${LOCAL_PROFILES[0].label}`);
     expect(markup).toContain(`Approve ${SAMPLE_CATALOG[0].title} for ${LOCAL_PROFILES[0].label}`);
-    expect(markup).toMatch(/<video\b[^>]*controls/);
-    expect(markup).not.toMatch(/<video\b[^>]*(?:autoplay|loop)/);
-    expect(markup).toContain(SAMPLE_CATALOG[0].activityPrompt);
+    expect(markup).toContain(`Preview video for ${SAMPLE_CATALOG[0].title}`);
+    expect(markup).toContain('aria-expanded="false"');
+    expect(markup).not.toMatch(/<video\b/i);
+    expect(markup).not.toContain(SAMPLE_CATALOG[0].activityPrompt);
+  });
+
+  it("keeps read-error summary unavailable, disables writes, and emits one alert", () => {
+    const markup = renderToStaticMarkup(
+      createElement(App, {
+        repository: memoryRepository(new Error("storage denied")),
+      }),
+    );
+
+    expect(markup).toContain("Approval count unavailable");
+    expect(markup).not.toContain("0 approved items");
+    expect(markup).toContain("Approval status unavailable");
+    expect(markup.match(/role="alert"/g)).toHaveLength(1);
+    expect(markup).toMatch(/<button[^>]*disabled/);
+    expect(markup).not.toMatch(/<video\b/i);
   });
 
   it("renders only approved playable child cards, with no player before selection", () => {
