@@ -6,13 +6,13 @@
 
 - Product scope, acceptance criteria, proposed architecture, development guidance, and a candidate media catalog.
 - Two project skills and a generated skill registry.
-- React, TypeScript, Vite, and Vitest scaffold with a pinned lockfile. Local UI tests cover persistence, profile isolation, approval changes, storage errors, the adult preview, approved-only child playback, and activity timing. One original silent synthetic clip supports a complete local approval/play/activity loop for Paper Garden; it is bundled in the frontend and is not rights-cleared production media.
+- React, TypeScript, Vite, and Vitest scaffold with a pinned lockfile. Local UI tests cover persistence, profile isolation, approval changes, storage errors, the adult preview, approved-only child playback, and activity timing. Two original silent synthetic clips support the local approval, one-player-at-a-time, and activity-after-completion flow; they are bundled fixtures, not rights-cleared production media. Child mode opens only approved playable cards, while the adult view labels the active profile and each approval status.
 - Versioned SQL for adult-owned families, family-scoped child profiles, rights-cleared catalog reads, and per-profile approvals, with RLS and explicit browser-role grants. A follow-up migration lets an authenticated current family owner create a profile and rename it, with column-limited privileges, bounded nicknames, cross-family isolation, and no delete or family provisioning. B3 adds non-unique indexes for family ownership and approval-account references. Offline PostgreSQL tests cover the B1/B2 authorization boundaries and B3 index definitions.
 - Local baseline commit `4fdce32` on `codex/miralu-i0`; no remote is configured.
 
 ## What does not exist
 
-No real-account authentication or remote management flows, pairing, private playback authorization, Supabase Auth/PostgREST integration, storage bucket, CI pipeline, cloud account/project, uploaded or licensed production media, credentials, real-device validation, deployment, or production validation is present. The local bundled clip is a synthetic UI fixture only. The local schema shim is not a production authenticator.
+No real-account authentication or remote management flows, pairing, private playback authorization, Supabase Auth/PostgREST integration, storage bucket, CI pipeline, cloud account/project, uploaded or licensed production media, credentials, real-device validation, deployment, or production validation is present. The two bundled clips are synthetic UI fixtures only. The local schema shim is not a production authenticator.
 
 ## Iteration roadmap
 
@@ -20,7 +20,7 @@ See [docs/iterations.md](docs/iterations.md). I0 is in progress; its exit gate i
 
 ## First vertical slice
 
-The local browser-only subset is implemented for fictional profiles and one generated clip: preview and activity prompt → local approval → child playback → activity after completion → local removal. The full first vertical slice remains pending: real adult sign-in, profile creation, device pairing, rights-cleared media, server-side family/profile authorization, denial of new grants after removal, and bounded behavior for already-issued playback grants.
+The local browser-only subset is implemented for fictional profiles and two generated clips: preview and activity prompt → local approval → child playback → activity after completion → local removal. The full first vertical slice remains pending: real adult sign-in, profile creation, device pairing, rights-cleared media, server-side family/profile authorization, denial of new grants after removal, and bounded behavior for already-issued playback grants.
 
 The local library runs before sign-in. Before a real-family pilot, configure and verify Supabase Auth and role isolation, connect the real backend, and retain strict TDD. Select exact target devices/browsers, media authorization approach, and current hosting limits; confirm available accounts/quotas and retain a non-free-plan fallback.
 

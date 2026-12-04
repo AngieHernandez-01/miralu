@@ -1,4 +1,5 @@
 import paperGardenVideo from "./assets/paper-garden.mp4?no-inline";
+import colorShapesVideo from "./assets/color-shapes.mp4?no-inline";
 import type { ApprovalRepository } from "./approval-repository";
 
 export interface LocalProfile {
@@ -28,7 +29,12 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     activityPrompt: "Draw a leaf and a flower.",
     videoUrl: paperGardenVideo,
   },
-  { id: "sample-item-2", title: "Color Shapes", activityPrompt: "Sort three colored shapes." },
+  {
+    id: "sample-item-2",
+    title: "Color Shapes",
+    activityPrompt: "Sort three colored shapes.",
+    videoUrl: colorShapesVideo,
+  },
 ];
 
 export interface LibrarySnapshot {

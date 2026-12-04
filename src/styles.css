@@ -178,3 +178,61 @@ button:disabled {
   background: #eef4f0;
   line-height: 1.5;
 }
+
+.active-profile {
+  margin: 1rem 0 0;
+  padding: 0.8rem 1rem;
+  border-left: 0.3rem solid #315b49;
+  background: #e8f1eb;
+  font-weight: 700;
+}
+
+.approval-status {
+  margin: 0.75rem 0;
+  font-weight: 650;
+}
+
+.child-card-list[hidden] {
+  display: none;
+}
+
+.child-video-card {
+  display: flex;
+  width: 100%;
+  min-height: 4rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.35rem;
+  text-align: left;
+}
+
+.child-card-title {
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.child-player-view {
+  margin-top: 1rem;
+}
+
+.child-player-view h3 {
+  overflow-wrap: anywhere;
+}
+
+button:focus-visible,
+select:focus-visible,
+[tabindex="-1"]:focus-visible {
+  outline: 3px solid #315b49;
+  outline-offset: 3px;
+}
+
+@media (max-width: 34rem) {
+  .catalog-card {
+    min-width: 0;
+  }
+
+  .child-video-card {
+    min-height: 4rem;
+  }
+}

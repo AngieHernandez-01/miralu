@@ -1,6 +1,6 @@
 # Miralú — project guide
 
-Miralú is a planned parent-curated video library for young children. The local library supports fictional-profile approvals and a separate read-only child list. It includes one locally generated silent Paper Garden clip: adults can preview the clip and activity prompt before approval; the selected fictional profile can play it after local approval and see the prompt when playback ends. Sign-in, backend authorization, cross-device sync, real licensed media, and deployment remain unconfigured.
+Miralú is a planned parent-curated video library for young children. The local library supports fictional-profile approvals and a separate child library with one player at a time. Adults can preview two locally generated silent clips, Paper Garden and Color Shapes, and their activity prompts before approval. The selected fictional profile can open approved clips and see each prompt after playback. Sign-in, backend authorization, cross-device sync, real licensed media, and deployment remain unconfigured.
 
 ## Start here
 
@@ -17,7 +17,7 @@ Miralú is a planned parent-curated video library for young children. The local 
 
 ## Run the local frontend
 
-With Node and the pinned npm dependencies installed, run `npm run dev` from the project root. Choose a fictional profile, preview Paper Garden and its activity, approve it, then switch to the child list and start the clip with native controls. The activity appears after natural completion; there is no autoplay or next video. The browser stores approvals locally; the mode switch is not an access-control gate. The second sample has no playable video. The bundled animation provenance and regeneration recipe are in [local video fixture](docs/local-video-fixture.md). Use the install and verification commands in the [development guide](docs/development.md).
+With Node and the pinned npm dependencies installed, run `npm run dev` from the project root. Choose a fictional profile, preview either clip and its activity, then approve it. In child mode, open one approved video card, use native controls, and return with Back; the activity appears after natural completion, with no autoplay or next video. The browser stores approvals locally; profile and mode controls are not access gates. Both sample clips are synthetic local fixtures. Their provenance and regeneration recipes are in [local video fixtures](docs/local-video-fixture.md). Use the install and verification commands in the [development guide](docs/development.md).
 
 ## Verify the database authorization slice
 

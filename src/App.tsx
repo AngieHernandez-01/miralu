@@ -53,28 +53,90 @@ function LocalVideoPlayer({ item, context }: { item: SampleItem; context: "adult
   );
 }
 
-export function ChildLibrary({ profileId, profileLabel, items, readError = null }: ChildLibraryProps) {
+export function ChildLibrary({
+  profileId,
+  profileLabel,
+  items,
+  readError = null,
+}: ChildLibraryProps) {
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const libraryHeading = useRef<HTMLHeadingElement>(null);
+  const playerHeading = useRef<HTMLHeadingElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const restoreFocus = useRef(false);
+  const playableItems = items.filter((item) => item.videoUrl);
+  const activeItem = readError
+    ? undefined
+    : playableItems.find((item) => item.id === selectedItemId);
+
+  useEffect(() => {
+    if (selectedItemId && !activeItem) {
+      setSelectedItemId(null);
+      opener.current = null;
+      libraryHeading.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (activeItem) {
+      playerHeading.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (restoreFocus.current) {
+      if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
+      else libraryHeading.current?.focus({ preventScroll: true });
+      opener.current = null;
+      restoreFocus.current = false;
+    }
+  }, [activeItem?.id, selectedItemId]);
+
   return (
     <section className="child-library" aria-labelledby="child-library-title">
-      <h2 id="child-library-title">{profileLabel}'s approved library</h2>
-      <p>Only items approved for this fictional profile appear in this local preview.</p>
+      <h2 id="child-library-title" ref={libraryHeading} tabIndex={-1}>
+        {profileLabel}'s approved library
+      </h2>
+      <p>Only approved local videos for this fictional profile are shown here.</p>
       {readError ? (
         <p className="feedback" role="alert">{readError}</p>
-      ) : items.length === 0 ? (
-        <p className="empty-state">No items are approved for this profile yet.</p>
       ) : (
-        <ul className="catalog-grid">
-          {items.map((item) => (
-            <li className="catalog-card" key={item.id}>
-              <h3>{item.title}</h3>
-              {item.videoUrl ? (
-                <LocalVideoPlayer key={`${profileId}:${item.id}`} item={item} context="child" />
-              ) : (
-                <p className="item-note">This sample does not have a local video attached.</p>
-              )}
-            </li>
-          ))}
-        </ul>
+        <>
+          {playableItems.length === 0 ? (
+            <p className="empty-state">No approved videos are available for this profile.</p>
+          ) : (
+            <ul className="catalog-grid child-card-list" hidden={Boolean(activeItem)}>
+              {playableItems.map((item) => (
+                <li className="catalog-card" key={item.id}>
+                  <button
+                    type="button"
+                    className="child-video-card"
+                    aria-label={`Open video: ${item.title}`}
+                    onClick={(event) => {
+                      opener.current = event.currentTarget;
+                      setSelectedItemId(item.id);
+                    }}
+                  >
+                    <span className="child-card-title">{item.title}</span>
+                    <span>Open video</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {activeItem && (
+            <div className="child-player-view">
+              <button
+                type="button"
+                className="back-to-library"
+                onClick={() => {
+                  restoreFocus.current = true;
+                  setSelectedItemId(null);
+                }}
+              >
+                Back to videos
+              </button>
+              <h3 ref={playerHeading} tabIndex={-1}>{activeItem.title}</h3>
+              <LocalVideoPlayer key={`${profileId}:${activeItem.id}`} item={activeItem} context="child" />
+            </div>
+          )}
+        </>
       )}
     </section>
   );
@@ -106,6 +168,9 @@ function AdultLibrary({
           <option key={profile.id} value={profile.id}>{profile.label}</option>
         ))}
       </select>
+      <p className="active-profile" role="status" aria-live="polite">
+        Active profile: {state.selectedProfile.label}
+      </p>
       <p className="helper-text">Approvals are stored separately for each fictional profile.</p>
       <ul className="catalog-grid">
         {state.catalog.map((item) => {
@@ -121,6 +186,11 @@ function AdultLibrary({
               ) : (
                 <p className="item-note">Fictional sample record; no local video is attached.</p>
               )}
+              <p className="approval-status" role={state.readError ? "alert" : "status"}>
+                {state.readError
+                  ? "Approval status unavailable"
+                  : `${approved ? "Approved" : "Not approved"} for ${state.selectedProfile.label}`}
+              </p>
               <button
                 type="button"
                 disabled={state.readError !== null}
@@ -183,6 +253,7 @@ export function App({ repository, initialMode = "adult" }: AppProps) {
         />
       ) : (
         <ChildLibrary
+          key={state.selectedProfile.id}
           profileId={state.selectedProfile.id}
           profileLabel={state.selectedProfile.label}
           items={state.approvedItems}
