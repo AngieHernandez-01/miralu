@@ -5,8 +5,8 @@ These are candidate references only. Files have not been downloaded, inspected, 
 | Candidate | Creator / source | Declared license | Duration / size | Status |
 |---|---|---|---|---|
 | [Monarch caterpillars](https://commons.wikimedia.org/wiki/File:Monarch_caterpillars.webm) | Dennis.insect.filmer; Wikimedia Commons | CC BY-SA 4.0 | 3:54 / 10.48 MB | Candidate; verify attribution/share-alike obligations and source file |
-| [Monarch butterfly emerging from chrysalis](https://commons.wikimedia.org/wiki/File:Monarch_Butterfly_Emerging_from_Chrysalis.webm) | Danmation; Wikimedia Commons | CC BY 3.0 | 1:51 / 4.12 MB | Candidate; Commons page notes license was previously reviewed; re-check details |
-| [Monarch butterfly 2](https://commons.wikimedia.org/wiki/File:Monarch_butterfly_2.webm) | Truem; Wikimedia Commons | CC0 | 0:22 / 8.43 MB | Candidate; verify source and file integrity |
+| [Monarch butterfly emerging from chrysalis](https://commons.wikimedia.org/wiki/File:Monarch_Butterfly_Emerging_from_Chrysalis.webm) | Danmation; Wikimedia Commons | CC BY 3.0 | 1:51 / 4.12 MB | Secondary candidate; Commons page notes license was previously reviewed; re-check details before use |
+| [Monarch butterfly 2](https://commons.wikimedia.org/wiki/File:Monarch_butterfly_2.webm) | Truem; Wikimedia Commons | CC0 | 0:22 / 8.43 MB | Primary I0 candidate selected for rights review; source-page check and file inspection still pending |
 
 ## Per-item rights and readiness checklist
 

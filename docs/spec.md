@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-Miralú is a parent-curated video library for young children. The adult chooses approved, licensed files; the child receives a deliberately small, safe playback surface. First pilot audience is Spanish-first; age 4–5 is a working assumption, not a settled constraint.
+Miralú is a parent-curated video library for young children. The adult chooses approved, licensed files; the child receives a deliberately small, safe playback surface. Confirmed pilot audience: Spanish-first UI for children under age 6.
 
 ### In scope
 
@@ -36,10 +36,17 @@ Games, analytics, social features, multiple adult roles, native apps, recommenda
 
 One adult, one family, one child profile, two devices, and one rights-checked video must demonstrate: preview the associated prompt → approve → link → play → see the offline activity prompt at the end with no next-video autoplay → remove approval → deny a fresh playback grant. Also test expired/replayed pairing, cross-family access, wrong-child access, and revoked-device requests. Record whether a stream already in progress can continue until grant expiry; never promise immediate revocation of an issued URL or bytes already downloaded by a client.
 
+## Confirmed I0 baseline decisions
+
+- **Pilot language and audience:** Spanish-first UI for children under age 6.
+- **I1 target device/browser matrix:** Android mobile Chrome and desktop Chrome. Smart TVs are deferred past I1 (preserving keyboard/focus navigation where practical).
+- **Adult authentication (I1):** Supabase Auth with email/password first (Google OAuth optional later).
+- **Media playback grant mechanism (I1):** Short-lived signed URLs from private Supabase Storage (initial target TTL: 2–5 minutes), with documented residual-access window until expiry (`MIR-P-007`).
+- **Primary I0 media candidate for rights review:** *Monarch butterfly 2* (`CC0`, Wikimedia Commons), with *Monarch butterfly emerging from chrysalis* (`CC BY 3.0`) as secondary candidate. Neither file has been downloaded or cleared yet.
+
 ## Open decisions
 
-- Exact audience/age range and pilot device/browser matrix.
-- Adult identity provider and account-recovery UX.
-- Media grant design and grant duration; authenticated range proxy vs short-lived signed URL.
-- Catalog governance and rights-review owner.
-- Accessibility and caption coverage required for launch.
+- Final signed-URL TTL after testing seeking and background playback on Android Chrome and desktop Chrome.
+- Adult account-recovery UX for email/password sign-in.
+- Catalog governance, rights-review owner, and completion of the source-page rights check to close `I0-E1`.
+- Accessibility and caption coverage required for launch, and whether Smart TV browser/casting enters I2 or I3.

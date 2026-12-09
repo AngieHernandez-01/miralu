@@ -22,15 +22,14 @@ See [docs/iterations.md](docs/iterations.md). I0 is in progress; its exit gate i
 
 The local browser-only subset is implemented for fictional profiles and two generated clips: preview and activity prompt → local approval → child playback → activity after completion → local removal. The full first vertical slice remains pending: real adult sign-in, profile creation, device pairing, rights-cleared media, server-side family/profile authorization, denial of new grants after removal, and bounded behavior for already-issued playback grants.
 
-The local library runs before sign-in. Before a real-family pilot, configure and verify Supabase Auth and role isolation, connect the real backend, and retain strict TDD. Select exact target devices/browsers, media authorization approach, and current hosting limits; confirm available accounts/quotas and retain a non-free-plan fallback.
+The local library runs before sign-in. Confirmed I0 baseline decisions: Spanish-first pilot UI for children under age 6; Android mobile Chrome and desktop Chrome as the I1 target device matrix (Smart TVs deferred past I1 while preserving keyboard/focus navigation); Supabase Auth with email/password first; short-lived signed URLs (2–5 minute target TTL) from private Supabase Storage; and *Monarch butterfly 2* (`CC0`) selected as the primary I0 media candidate (not yet downloaded or rights-cleared). Before a real-family pilot, complete the source-page rights review for `I0-E1`, configure and verify Supabase Auth and role isolation, connect the real backend, retain strict TDD, confirm current hosting limits/quotas, and retain a non-free-plan fallback.
 
 ## Prioritized follow-ups
 
-1. Confirm pilot audience, age range (4–5 is only an initial assumption), supported devices, and adult account flow.
-2. Validate licensing/attribution and compatibility of each media candidate; do not treat catalog entries as cleared assets.
-3. Choose and document the media grant mechanism and bounded revocation semantics before exposing playback.
-4. Implement the vertical slice with automated authorization tests and a real-device playback check.
-5. Add CI, operational monitoring with no child-behavior tracking, backup/recovery, and a release checklist before any pilot.
+1. Complete the source-page rights/attribution review for *Monarch butterfly 2* (and optionally *Monarch butterfly emerging from chrysalis*) in [docs/media-catalog.md](docs/media-catalog.md) to close `I0-E1`; do not treat catalog entries as cleared assets until verified.
+2. Implement and verify the pairing and device-revocation authorization slice (`pairing_codes`, `linked_devices`) and connect Supabase Auth, Postgres RLS, and private Storage signed URLs with measured TTL/revocation behavior.
+3. Implement the Spanish-first I1 vertical slice with automated authorization tests (`I1-E1`–`I1-E5`) and manual verification on Android Chrome and desktop Chrome.
+4. Add CI, operational monitoring with no child-behavior tracking, backup/recovery, and a release checklist before any pilot.
 
 ## Evidence and limitations
 
