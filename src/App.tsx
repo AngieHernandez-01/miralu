@@ -34,19 +34,21 @@ function LocalVideoPlayer({ item, context }: { item: SampleItem; context: "adult
         controls
         playsInline
         preload="metadata"
-        aria-label={`${context === "adult" ? "Adult preview" : "Child video"}: ${item.title}`}
+        aria-label={`${context === "adult" ? "Vista previa adulta" : "Video infantil"}: ${item.title}`}
         onPlay={() => dispatch("play")}
         onEnded={() => dispatch("ended")}
         onError={() => dispatch("error")}
       />
       {playbackStatus === "error" && (
         <p className="feedback" role="alert">
-          {context === "adult" ? "This local preview could not be loaded." : "This video could not be played. The activity is not marked complete."}
+          {context === "adult"
+            ? "No se pudo cargar esta vista previa local."
+            : "No se pudo reproducir este video. La actividad no se marca como completada."}
         </p>
       )}
       {context === "child" && activityIsVisible(playbackStatus) && (
         <p className="activity-prompt" role="status" aria-live="polite">
-          <strong>Offline activity:</strong> {item.activityPrompt}
+          <strong>Actividad sin pantalla:</strong> {item.activityPrompt}
         </p>
       )}
     </div>
@@ -91,15 +93,15 @@ export function ChildLibrary({
   return (
     <section className="child-library" aria-labelledby="child-library-title">
       <h2 id="child-library-title" ref={libraryHeading} tabIndex={-1}>
-        {profileLabel}'s approved library
+        Biblioteca aprobada de {profileLabel}
       </h2>
-      <p>Only approved local videos for this fictional profile are shown here.</p>
+      <p>Aquí solo aparecen los videos aprobados para este perfil de prueba.</p>
       {readError ? (
         <p className="feedback" role="alert">{readError}</p>
       ) : (
         <>
           {playableItems.length === 0 ? (
-            <p className="empty-state">No approved videos are available for this profile.</p>
+            <p className="empty-state">No hay videos aprobados para este perfil.</p>
           ) : (
             <ul className="catalog-grid child-card-list" hidden={Boolean(activeItem)}>
               {playableItems.map((item) => (
@@ -107,14 +109,14 @@ export function ChildLibrary({
                   <button
                     type="button"
                     className="child-video-card"
-                    aria-label={`Open video: ${item.title}`}
+                    aria-label={`Ver video: ${item.title}`}
                     onClick={(event) => {
                       opener.current = event.currentTarget;
                       setSelectedItemId(item.id);
                     }}
                   >
                     <span className="child-card-title">{item.title}</span>
-                    <span>Open video</span>
+                    <span>Ver video</span>
                   </button>
                 </li>
               ))}
@@ -130,7 +132,7 @@ export function ChildLibrary({
                   setSelectedItemId(null);
                 }}
               >
-                Back to videos
+                Volver a los videos
               </button>
               <h3 ref={playerHeading} tabIndex={-1}>{activeItem.title}</h3>
               <LocalVideoPlayer key={`${profileId}:${activeItem.id}`} item={activeItem} context="child" />
@@ -165,8 +167,8 @@ function AdultLibrary({
 
   return (
     <section className="adult-library" aria-labelledby="adult-library-title">
-      <h2 id="adult-library-title">Adult approval</h2>
-      <label htmlFor="profile-select">Profile for this local preview</label>
+      <h2 id="adult-library-title">Aprobación adulta</h2>
+      <label htmlFor="profile-select">Perfil para esta vista previa local</label>
       <select
         id="profile-select"
         value={state.selectedProfile.id}
@@ -177,61 +179,66 @@ function AdultLibrary({
         ))}
       </select>
       <p className="active-profile" role="status" aria-live="polite">
-        Active profile: {state.selectedProfile.label}
+        Perfil activo: {state.selectedProfile.label}
       </p>
       <p className="approval-summary" role="status" aria-live="polite">
         {state.readError
-          ? "Approval count unavailable"
-          : `${state.approvedItems.length} approved ${state.approvedItems.length === 1 ? "item" : "items"} for ${state.selectedProfile.label}`}
+          ? "Conteo de aprobaciones no disponible"
+          : `${state.approvedItems.length} ${state.approvedItems.length === 1 ? "video aprobado" : "videos aprobados"} para ${state.selectedProfile.label}`}
       </p>
       <ul className="catalog-grid">
         {state.catalog.map((item) => {
           const approved = approvedIds.has(item.id);
           const previewOpen = activePreview?.id === item.id;
-          const previewAction = previewOpen ? "Close preview" : "Preview video";
+          const approvalLabel = approved ? "Quitar aprobación" : "Aprobar";
+          const approvalAriaLabel = approved
+            ? `Quitar aprobación de ${item.title} para ${state.selectedProfile.label}`
+            : `Aprobar ${item.title} para ${state.selectedProfile.label}`;
+          const previewAction = previewOpen ? "Cerrar vista previa" : "Ver vista previa";
           const previewId = `adult-preview-${item.id}`;
           return (
             <li className="catalog-card" key={item.id}>
               <h3>{item.title}</h3>
               <p className="approval-status" role="status">
                 {state.readError
-                  ? "Approval status unavailable"
-                  : `${approved ? "Approved" : "Not approved"} for ${state.selectedProfile.label}`}
+                  ? "Estado de aprobación no disponible"
+                  : `${approved ? "Aprobado" : "No aprobado"} para ${state.selectedProfile.label}`}
               </p>
-              <button
-                type="button"
-                disabled={state.readError !== null}
-                onClick={() => approved ? onRemove(item.id) : onApprove(item.id)}
-              >
-                {approved
-                  ? `Remove approval for ${item.title} for ${state.selectedProfile.label}`
-                  : `Approve ${item.title} for ${state.selectedProfile.label}`}
-              </button>
-              {item.videoUrl && (
-                <>
+              <div className="card-actions">
+                <button
+                  type="button"
+                  disabled={state.readError !== null}
+                  aria-label={approvalAriaLabel}
+                  onClick={() => approved ? onRemove(item.id) : onApprove(item.id)}
+                >
+                  {approvalLabel}
+                </button>
+                {item.videoUrl && (
                   <button
                     type="button"
                     className="preview-toggle"
                     aria-expanded={previewOpen}
                     aria-controls={previewId}
-                    aria-label={`${previewAction} for ${item.title}`}
+                    aria-label={`${previewAction} de ${item.title}`}
                     onClick={() => setPreview(
                       previewOpen ? null : { profileId: state.selectedProfile.id, itemId: item.id },
                     )}
                   >
                     {previewAction}
                   </button>
-                  <div id={previewId} className="adult-preview" hidden={!previewOpen}>
-                    {previewOpen && activePreview && (
-                      <>
-                        <LocalVideoPlayer key={`${state.selectedProfile.id}:${item.id}`} item={item} context="adult" />
-                        <p className="activity-prompt">
-                          <strong>Offline activity prompt:</strong> {activePreview.activityPrompt}
-                        </p>
-                      </>
-                    )}
-                  </div>
-                </>
+                )}
+              </div>
+              {item.videoUrl && (
+                <div id={previewId} className="adult-preview" hidden={!previewOpen}>
+                  {previewOpen && activePreview && (
+                    <>
+                      <LocalVideoPlayer key={`${state.selectedProfile.id}:${item.id}`} item={item} context="adult" />
+                      <p className="activity-prompt">
+                        <strong>Actividad sin pantalla:</strong> {activePreview.activityPrompt}
+                      </p>
+                    </>
+                  )}
+                </div>
               )}
             </li>
           );
@@ -250,24 +257,24 @@ export function App({ repository, initialMode = "adult" }: AppProps) {
   return (
     <main className="shell" aria-labelledby="app-title">
       <header className="page-header">
-        <p className="eyebrow">Miralú · local preview</p>
-        <h1 id="app-title">A small library, chosen by an adult</h1>
+        <p className="eyebrow">Miralú · vista previa local</p>
+        <h1 id="app-title">Una pequeña biblioteca elegida por un adulto</h1>
         <p className="notice">
-          Fictional sample profiles and catalog only. No sign-in, accounts, or backend are configured.
+          Solo perfiles y catálogo de prueba. Sin inicio de sesión, cuentas ni backend configurados.
         </p>
       </header>
-      <nav className="mode-switch" aria-label="Local preview mode">
+      <nav className="mode-switch" aria-label="Modo de vista previa local">
         <button
           type="button"
           aria-pressed={state.mode === "adult"}
           onClick={() => { controller.setMode("adult"); refresh(); }}
-        >Adult approval</button>
+        >Aprobación adulta</button>
         <button
           type="button"
           aria-pressed={state.mode === "child"}
           onClick={() => { controller.setMode("child"); refresh(); }}
-        >Child library preview</button>
-        <p className="helper-text">This switch changes the local view only; it is not authentication or authorization.</p>
+        >Vista infantil</button>
+        <p className="helper-text">Este selector solo cambia la vista local; no es autenticación ni autorización.</p>
       </nav>
       {state.mode === "adult" && state.readError && (
         <p className="feedback" role="alert">{state.readError}</p>

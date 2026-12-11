@@ -47,6 +47,6 @@ describe("local library controller", () => {
     const state = controller.snapshot();
     expect(state.approvedItems).toEqual([]);
     expect(state.feedback?.kind).toBe("error");
-    expect(state.feedback?.message).toContain("could not be saved");
+    expect(state.feedback?.message).toContain("No se pudo guardar");
   });
 });

@@ -18,21 +18,21 @@ export type LibraryMode = "adult" | "child";
 type Feedback = { kind: "status" | "error"; message: string };
 
 export const LOCAL_PROFILES: readonly LocalProfile[] = [
-  { id: "sample-profile-1", label: "Fictional profile one" },
-  { id: "sample-profile-2", label: "Fictional profile two" },
+  { id: "sample-profile-1", label: "Perfil de prueba 1" },
+  { id: "sample-profile-2", label: "Perfil de prueba 2" },
 ];
 
 export const SAMPLE_CATALOG: readonly SampleItem[] = [
   {
     id: "sample-item-1",
-    title: "Paper Garden",
-    activityPrompt: "Draw a leaf and a flower.",
+    title: "Jardín de papel",
+    activityPrompt: "Dibuja una hoja y una flor.",
     videoUrl: paperGardenVideo,
   },
   {
     id: "sample-item-2",
-    title: "Color Shapes",
-    activityPrompt: "Sort three colored shapes.",
+    title: "Formas de colores",
+    activityPrompt: "Ordena tres formas de colores.",
     videoUrl: colorShapesVideo,
   },
 ];
@@ -87,7 +87,7 @@ export class LocalLibraryController {
         profiles: this.profiles,
         catalog: this.catalog,
         approvedItems: [],
-        readError: "Local approvals could not be read. No items are shown.",
+        readError: "No se pudieron leer las aprobaciones locales. No se muestran videos.",
         feedback: null,
       };
     }
@@ -125,12 +125,14 @@ export class LocalLibraryController {
       }
       this.feedback = {
         kind: "status",
-        message: operation === "approve" ? "Approval saved locally." : "Approval removed locally.",
+        message: operation === "approve"
+          ? "Aprobación guardada en este dispositivo."
+          : "Aprobación retirada en este dispositivo.",
       };
     } catch {
       this.feedback = {
         kind: "error",
-        message: "Local change could not be saved; saved approvals were not changed.",
+        message: "No se pudo guardar el cambio local; las aprobaciones guardadas no cambiaron.",
       };
     }
   }

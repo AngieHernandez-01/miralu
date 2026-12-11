@@ -21,7 +21,7 @@ function memoryRepository(readError?: Error, approvedIds: string[] = []) {
 }
 
 describe("local approval library UI", () => {
-  it("shows the active fictional profile and each adult approval status", () => {
+  it("shows the active fictional profile and each adult approval status in Spanish", () => {
     const [firstItem, secondItem] = SAMPLE_CATALOG;
     const markup = renderToStaticMarkup(
       createElement(App, {
@@ -29,10 +29,10 @@ describe("local approval library UI", () => {
       }),
     );
 
-    expect(markup).toContain(`Active profile: ${LOCAL_PROFILES[0].label}`);
-    expect(markup).toContain(`1 approved item for ${LOCAL_PROFILES[0].label}`);
-    expect(markup).toContain(`Approved for ${LOCAL_PROFILES[0].label}`);
-    expect(markup).toContain(`Not approved for ${LOCAL_PROFILES[0].label}`);
+    expect(markup).toContain(`Perfil activo: ${LOCAL_PROFILES[0].label}`);
+    expect(markup).toContain(`1 video aprobado para ${LOCAL_PROFILES[0].label}`);
+    expect(markup).toContain(`Aprobado para ${LOCAL_PROFILES[0].label}`);
+    expect(markup).toContain(`No aprobado para ${LOCAL_PROFILES[0].label}`);
     expect(markup).toContain(firstItem.title);
     expect(markup).toContain(secondItem.title);
   });
@@ -42,9 +42,10 @@ describe("local approval library UI", () => {
       createElement(App, { repository: memoryRepository() }),
     );
 
-    expect(markup).toContain(`0 approved items for ${LOCAL_PROFILES[0].label}`);
-    expect(markup).toContain(`Approve ${SAMPLE_CATALOG[0].title} for ${LOCAL_PROFILES[0].label}`);
-    expect(markup).toContain(`Preview video for ${SAMPLE_CATALOG[0].title}`);
+    expect(markup).toContain(`0 videos aprobados para ${LOCAL_PROFILES[0].label}`);
+    expect(markup).toContain(`aria-label="Aprobar ${SAMPLE_CATALOG[0].title} para ${LOCAL_PROFILES[0].label}"`);
+    expect(markup).toContain(">Aprobar</button>");
+    expect(markup).toContain(`Ver vista previa de ${SAMPLE_CATALOG[0].title}`);
     expect(markup).toContain('aria-expanded="false"');
     expect(markup).not.toMatch(/<video\b/i);
     expect(markup).not.toContain(SAMPLE_CATALOG[0].activityPrompt);
@@ -57,9 +58,9 @@ describe("local approval library UI", () => {
       }),
     );
 
-    expect(markup).toContain("Approval count unavailable");
-    expect(markup).not.toContain("0 approved items");
-    expect(markup).toContain("Approval status unavailable");
+    expect(markup).toContain("Conteo de aprobaciones no disponible");
+    expect(markup).not.toContain("0 videos aprobados");
+    expect(markup).toContain("Estado de aprobación no disponible");
     expect(markup.match(/role="alert"/g)).toHaveLength(1);
     expect(markup).toMatch(/<button[^>]*disabled/);
     expect(markup).not.toMatch(/<video\b/i);
@@ -80,7 +81,7 @@ describe("local approval library UI", () => {
     expect(childRegion).toContain(secondItem.title);
     expect(childRegion.match(/<button\b/g)).toHaveLength(2);
     expect(childRegion).not.toMatch(/<(?:video|source)\b/i);
-    expect(childRegion).toContain("Open video");
+    expect(childRegion).toContain("Ver video");
     expect(childRegion).not.toMatch(/<(?:a|input|select|iframe)\b/i);
   });
 
@@ -89,7 +90,7 @@ describe("local approval library UI", () => {
       createElement(App, { repository: memoryRepository(), initialMode: "child" }),
     );
 
-    expect(markup).toContain("No approved videos are available for this profile.");
+    expect(markup).toContain("No hay videos aprobados para este perfil.");
     expect(markup).not.toMatch(/<(?:video|source)\b/i);
   });
 
@@ -101,7 +102,7 @@ describe("local approval library UI", () => {
       }),
     );
 
-    expect(markup).toContain("Local approvals could not be read. No items are shown.");
+    expect(markup).toContain("No se pudieron leer las aprobaciones locales. No se muestran videos.");
     expect(markup).not.toContain(SAMPLE_CATALOG[0].title);
     expect(markup).not.toMatch(/<(?:video|source)\b/i);
   });
@@ -116,7 +117,7 @@ describe("local approval library UI", () => {
     );
 
     expect(markup).toContain(firstItem.title);
-    expect(markup).toContain("Open video");
+    expect(markup).toContain("Ver video");
     expect(markup).not.toContain(SAMPLE_CATALOG[1].title);
     expect(markup).not.toMatch(/<(?:video|source)\b/i);
   });

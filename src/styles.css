@@ -19,6 +19,12 @@ body {
   padding: 1.5rem;
 }
 
+#root {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
 .shell {
   width: min(100%, 40rem);
   padding: clamp(1.5rem, 6vw, 3rem);
@@ -253,13 +259,14 @@ select:focus-visible,
   display: none;
 }
 
-.preview-toggle {
-  margin: 0.5rem 0 0 0.5rem;
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 @media (max-width: 34rem) {
-  .adult-library .catalog-card > button {
+  .card-actions button {
     width: 100%;
-    margin: 0.45rem 0 0;
   }
 }
