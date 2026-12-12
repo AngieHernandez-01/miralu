@@ -108,22 +108,25 @@ export function ChildLibrary({
 
   return (
     <section className="child-library" aria-labelledby="child-library-title">
-      <div className="section-heading">
+      <div className="child-hero">
+        <span className="child-badge">
+          <Baby size={18} weight="duotone" aria-hidden="true" />
+          {profileLabel}
+        </span>
         <h2 id="child-library-title" ref={libraryHeading} tabIndex={-1}>
           Biblioteca aprobada de {profileLabel}
         </h2>
-        <p className="section-subtitle">
-          Aquí solo aparecen los videos aprobados para este perfil de prueba.
-        </p>
       </div>
       {readError ? (
         <p className="feedback" role="alert">{readError}</p>
       ) : (
         <>
           {playableItems.length === 0 ? (
-            <p className="empty-state">No hay videos aprobados para este perfil.</p>
+            <div className="empty-state-card">
+              <p className="empty-state">No hay videos aprobados para este perfil.</p>
+            </div>
           ) : (
-            <ul className="catalog-grid child-card-list" hidden={Boolean(activeItem)}>
+            <ul className="child-shelf child-card-list" hidden={Boolean(activeItem)}>
               {playableItems.map((item) => (
                 <li className="child-card-item" key={item.id}>
                   <button
@@ -139,7 +142,7 @@ export function ChildLibrary({
                     <span className="child-card-body">
                       <span className="child-card-title">{item.title}</span>
                       <span className="child-play-pill">
-                        <PlayCircle size={22} weight="duotone" aria-hidden="true" />
+                        <PlayCircle size={22} weight="fill" aria-hidden="true" />
                         Ver video
                       </span>
                     </span>
@@ -150,18 +153,20 @@ export function ChildLibrary({
           )}
           {activeItem && (
             <div className="child-player-view">
-              <button
-                type="button"
-                className="back-to-library"
-                onClick={() => {
-                  restoreFocus.current = true;
-                  setSelectedItemId(null);
-                }}
-              >
-                <ArrowLeft size={20} weight="bold" aria-hidden="true" />
-                Volver a los videos
-              </button>
-              <h3 ref={playerHeading} tabIndex={-1}>{activeItem.title}</h3>
+              <div className="child-player-header">
+                <button
+                  type="button"
+                  className="back-to-library"
+                  onClick={() => {
+                    restoreFocus.current = true;
+                    setSelectedItemId(null);
+                  }}
+                >
+                  <ArrowLeft size={20} weight="bold" aria-hidden="true" />
+                  Volver a los videos
+                </button>
+                <h3 ref={playerHeading} tabIndex={-1}>{activeItem.title}</h3>
+              </div>
               <LocalVideoPlayer key={`${profileId}:${activeItem.id}`} item={activeItem} context="child" />
             </div>
           )}
@@ -194,36 +199,43 @@ function AdultLibrary({
 
   return (
     <section className="adult-library" aria-labelledby="adult-library-title">
-      <div className="section-heading">
-        <h2 id="adult-library-title">Aprobación adulta</h2>
-      </div>
-      <div className="profile-panel">
-        <div className="profile-picker">
-          <label htmlFor="profile-select">
-            <UserCircle size={20} weight="duotone" aria-hidden="true" />
-            Perfil para esta vista previa local
-          </label>
-          <select
-            id="profile-select"
-            value={state.selectedProfile.id}
-            onChange={(event) => onSelectProfile(event.currentTarget.value)}
-          >
-            {state.profiles.map((profile) => (
-              <option key={profile.id} value={profile.id}>{profile.label}</option>
-            ))}
-          </select>
-        </div>
-        <div className="profile-meta">
-          <p className="active-profile" role="status" aria-live="polite">
-            Perfil activo: {state.selectedProfile.label}
-          </p>
-          <p className="approval-summary" role="status" aria-live="polite">
-            {state.readError
-              ? "Conteo de aprobaciones no disponible"
-              : `${state.approvedItems.length} ${state.approvedItems.length === 1 ? "video aprobado" : "videos aprobados"} para ${state.selectedProfile.label}`}
+      <div className="adult-hero">
+        <div>
+          <h2 id="adult-library-title">Biblioteca familiar</h2>
+          <p className="section-subtitle">
+            Elige qué videos puede ver cada perfil y revisa su actividad sin pantalla antes de aprobar.
           </p>
         </div>
+        <p className="approval-summary" role="status" aria-live="polite">
+          {state.readError
+            ? "Conteo de aprobaciones no disponible"
+            : `${state.approvedItems.length} ${state.approvedItems.length === 1 ? "video aprobado" : "videos aprobados"} para ${state.selectedProfile.label}`}
+        </p>
       </div>
+
+      <div className="profile-bar" role="region" aria-label="Perfiles infantiles">
+        <div className="profile-tabs" role="group" aria-label="Seleccionar perfil">
+          {state.profiles.map((profile) => {
+            const active = profile.id === state.selectedProfile.id;
+            return (
+              <button
+                key={profile.id}
+                type="button"
+                className={`profile-chip${active ? " profile-chip--active" : ""}`}
+                aria-pressed={active}
+                onClick={() => onSelectProfile(profile.id)}
+              >
+                <UserCircle size={22} weight="duotone" aria-hidden="true" />
+                {profile.label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="active-profile" role="status" aria-live="polite">
+          Perfil activo: {state.selectedProfile.label}
+        </p>
+      </div>
+
       <ul className="catalog-grid">
         {state.catalog.map((item) => {
           const approved = approvedIds.has(item.id);
@@ -236,17 +248,19 @@ function AdultLibrary({
           const previewId = `adult-preview-${item.id}`;
           return (
             <li className={`catalog-card${approved ? " catalog-card--approved" : ""}`} key={item.id}>
-              <VideoCover itemId={item.id} />
-              <div className="catalog-card-content">
-                <h3>{item.title}</h3>
-                <p
+              <div className="catalog-card-media">
+                <VideoCover itemId={item.id} />
+                <span
                   className={`approval-status${approved ? " approval-status--approved" : ""}`}
                   role="status"
                 >
                   {state.readError
                     ? "Estado de aprobación no disponible"
                     : `${approved ? "Aprobado" : "No aprobado"} para ${state.selectedProfile.label}`}
-                </p>
+                </span>
+              </div>
+              <div className="catalog-card-content">
+                <h3>{item.title}</h3>
                 <div className="card-actions">
                   <button
                     type="button"
@@ -309,59 +323,73 @@ export function App({ repository, initialMode = "adult" }: AppProps) {
   const refresh = () => setRevision((revision) => revision + 1);
 
   return (
-    <main className={`shell shell--${state.mode}`} aria-labelledby="app-title">
-      <header className="page-header">
-        <p className="eyebrow">Miralú · vista previa local</p>
-        <h1 id="app-title">Una pequeña biblioteca elegida por un adulto</h1>
-        <p className="notice">
-          Solo perfiles y catálogo de prueba. Sin inicio de sesión, cuentas ni backend configurados.
-        </p>
-      </header>
-      <nav className="mode-switch" aria-label="Modo de vista previa local">
-        <div className="mode-switch-group">
-          <button
-            type="button"
-            aria-pressed={state.mode === "adult"}
-            onClick={() => { controller.setMode("adult"); refresh(); }}
-          >
-            <ShieldCheck size={19} weight="duotone" aria-hidden="true" />
-            Aprobación adulta
-          </button>
-          <button
-            type="button"
-            aria-pressed={state.mode === "child"}
-            onClick={() => { controller.setMode("child"); refresh(); }}
-          >
-            <Baby size={19} weight="duotone" aria-hidden="true" />
-            Vista infantil
-          </button>
+    <div className={`app-frame app-frame--${state.mode}`}>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">M</span>
+            <div>
+              <h1 id="app-title" className="brand-name">Miralú</h1>
+              <p className="brand-tagline">
+                {state.mode === "adult" ? "Espacio adulto" : "Biblioteca infantil"}
+              </p>
+            </div>
+          </div>
+          <nav className="mode-switch" aria-label="Modo de vista previa local">
+            <div className="mode-switch-group">
+              <button
+                type="button"
+                aria-pressed={state.mode === "adult"}
+                onClick={() => { controller.setMode("adult"); refresh(); }}
+              >
+                <ShieldCheck size={18} weight="duotone" aria-hidden="true" />
+                Adulto
+              </button>
+              <button
+                type="button"
+                aria-pressed={state.mode === "child"}
+                onClick={() => { controller.setMode("child"); refresh(); }}
+              >
+                <Baby size={18} weight="duotone" aria-hidden="true" />
+                Niño
+              </button>
+            </div>
+          </nav>
         </div>
-        <p className="helper-text">Este selector solo cambia la vista local; no es autenticación ni autorización.</p>
-      </nav>
-      {state.mode === "adult" && state.readError && (
-        <p className="feedback" role="alert">{state.readError}</p>
-      )}
-      {state.feedback && (
-        <p className="feedback" role={state.feedback.kind === "error" ? "alert" : "status"}>
-          {state.feedback.message}
+      </header>
+
+      <main className="app-content" aria-labelledby="app-title">
+        {state.mode === "adult" && state.readError && (
+          <p className="feedback" role="alert">{state.readError}</p>
+        )}
+        {state.feedback && (
+          <p className="feedback" role={state.feedback.kind === "error" ? "alert" : "status"}>
+            {state.feedback.message}
+          </p>
+        )}
+        {state.mode === "adult" ? (
+          <AdultLibrary
+            state={state}
+            onSelectProfile={(profileId) => { controller.selectProfile(profileId); refresh(); }}
+            onApprove={(itemId) => { controller.approve(itemId); refresh(); }}
+            onRemove={(itemId) => { controller.remove(itemId); refresh(); }}
+          />
+        ) : (
+          <ChildLibrary
+            key={state.selectedProfile.id}
+            profileId={state.selectedProfile.id}
+            profileLabel={state.selectedProfile.label}
+            items={state.approvedItems}
+            readError={state.readError}
+          />
+        )}
+      </main>
+
+      <footer className="app-footer">
+        <p>
+          Vista previa local con perfiles y catálogo de prueba · Este selector solo cambia la vista local; no es autenticación ni autorización.
         </p>
-      )}
-      {state.mode === "adult" ? (
-        <AdultLibrary
-          state={state}
-          onSelectProfile={(profileId) => { controller.selectProfile(profileId); refresh(); }}
-          onApprove={(itemId) => { controller.approve(itemId); refresh(); }}
-          onRemove={(itemId) => { controller.remove(itemId); refresh(); }}
-        />
-      ) : (
-        <ChildLibrary
-          key={state.selectedProfile.id}
-          profileId={state.selectedProfile.id}
-          profileLabel={state.selectedProfile.label}
-          items={state.approvedItems}
-          readError={state.readError}
-        />
-      )}
-    </main>
+      </footer>
+    </div>
   );
 }
