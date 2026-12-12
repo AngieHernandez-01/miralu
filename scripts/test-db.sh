@@ -83,4 +83,18 @@ if [ "${1:-}" = "indexes-red" ]; then
 fi
 psql < "$root/supabase/migrations/20261202000200_index_family_and_approval_references.sql"
 psql < "$root/tests/sql/indexes.sql"
-echo "PASS: isolated PostgreSQL B1, B2, and B3 authorization/index integration checks"
+if [ "${1:-}" = "pairing-red" ]; then
+  if output=$(psql < "$root/tests/sql/pairing-red.sql" 2>&1); then
+    echo "Unexpected pass: pairing_codes must not exist before B4." >&2
+    exit 1
+  elif ! printf '%s\n' "$output" | grep -qi 'relation "public.pairing_codes" does not exist'; then
+    printf '%s\n' "$output" >&2
+    echo "Pairing RED failed for a reason other than missing pairing_codes table." >&2
+    exit 1
+  fi
+  echo "PASS: pairing-red observed missing public.pairing_codes before B4"
+  exit 0
+fi
+psql < "$root/supabase/migrations/20261212000000_device_pairing_and_revocation.sql"
+psql < "$root/tests/sql/pairing-authorization.sql"
+echo "PASS: isolated PostgreSQL B1, B2, B3, and B4 authorization/index integration checks"
