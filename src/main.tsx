@@ -3,6 +3,10 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { createLocalApprovalRepository } from "./approval-repository";
 import type { ApprovalStorage } from "./approval-repository";
+import "@fontsource/nunito/500.css";
+import "@fontsource/nunito/600.css";
+import "@fontsource/nunito/700.css";
+import "@fontsource/nunito/800.css";
 import "./styles.css";
 
 const rootElement = document.getElementById("root");

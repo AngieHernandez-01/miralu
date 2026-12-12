@@ -80,6 +80,8 @@ describe("local approval library UI", () => {
     expect(childRegion).toContain(firstItem.title);
     expect(childRegion).toContain(secondItem.title);
     expect(childRegion.match(/<button\b/g)).toHaveLength(2);
+    expect(childRegion).toContain(`data-cover="${firstItem.id}"`);
+    expect(childRegion).toContain(`data-cover="${secondItem.id}"`);
     expect(childRegion).not.toMatch(/<(?:video|source)\b/i);
     expect(childRegion).toContain("Ver video");
     expect(childRegion).not.toMatch(/<(?:a|input|select|iframe)\b/i);

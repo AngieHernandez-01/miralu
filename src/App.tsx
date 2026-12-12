@@ -1,8 +1,21 @@
 import { useEffect, useReducer, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  Baby,
+  CheckCircle,
+  Eye,
+  EyeSlash,
+  PaintBrush,
+  PlayCircle,
+  ShieldCheck,
+  UserCircle,
+  XCircle,
+} from "@phosphor-icons/react";
 import type { ApprovalRepository } from "./approval-repository";
 import type { LibraryMode, LibrarySnapshot, SampleItem } from "./library-controller";
 import { createLocalLibraryController } from "./library-controller";
 import { activityIsVisible, transitionPlayback } from "./playback-state";
+import { VideoCover } from "./VideoCover";
 
 interface AppProps {
   repository: ApprovalRepository;
@@ -47,9 +60,12 @@ function LocalVideoPlayer({ item, context }: { item: SampleItem; context: "adult
         </p>
       )}
       {context === "child" && activityIsVisible(playbackStatus) && (
-        <p className="activity-prompt" role="status" aria-live="polite">
-          <strong>Actividad sin pantalla:</strong> {item.activityPrompt}
-        </p>
+        <div className="activity-prompt" role="status" aria-live="polite">
+          <PaintBrush size={22} weight="duotone" aria-hidden="true" className="activity-icon" />
+          <p>
+            <strong>Actividad sin pantalla:</strong> {item.activityPrompt}
+          </p>
+        </div>
       )}
     </div>
   );
@@ -92,10 +108,14 @@ export function ChildLibrary({
 
   return (
     <section className="child-library" aria-labelledby="child-library-title">
-      <h2 id="child-library-title" ref={libraryHeading} tabIndex={-1}>
-        Biblioteca aprobada de {profileLabel}
-      </h2>
-      <p>Aquí solo aparecen los videos aprobados para este perfil de prueba.</p>
+      <div className="section-heading">
+        <h2 id="child-library-title" ref={libraryHeading} tabIndex={-1}>
+          Biblioteca aprobada de {profileLabel}
+        </h2>
+        <p className="section-subtitle">
+          Aquí solo aparecen los videos aprobados para este perfil de prueba.
+        </p>
+      </div>
       {readError ? (
         <p className="feedback" role="alert">{readError}</p>
       ) : (
@@ -105,7 +125,7 @@ export function ChildLibrary({
           ) : (
             <ul className="catalog-grid child-card-list" hidden={Boolean(activeItem)}>
               {playableItems.map((item) => (
-                <li className="catalog-card" key={item.id}>
+                <li className="child-card-item" key={item.id}>
                   <button
                     type="button"
                     className="child-video-card"
@@ -115,8 +135,14 @@ export function ChildLibrary({
                       setSelectedItemId(item.id);
                     }}
                   >
-                    <span className="child-card-title">{item.title}</span>
-                    <span>Ver video</span>
+                    <VideoCover itemId={item.id} />
+                    <span className="child-card-body">
+                      <span className="child-card-title">{item.title}</span>
+                      <span className="child-play-pill">
+                        <PlayCircle size={22} weight="duotone" aria-hidden="true" />
+                        Ver video
+                      </span>
+                    </span>
                   </button>
                 </li>
               ))}
@@ -132,6 +158,7 @@ export function ChildLibrary({
                   setSelectedItemId(null);
                 }}
               >
+                <ArrowLeft size={20} weight="bold" aria-hidden="true" />
                 Volver a los videos
               </button>
               <h3 ref={playerHeading} tabIndex={-1}>{activeItem.title}</h3>
@@ -167,25 +194,36 @@ function AdultLibrary({
 
   return (
     <section className="adult-library" aria-labelledby="adult-library-title">
-      <h2 id="adult-library-title">Aprobación adulta</h2>
-      <label htmlFor="profile-select">Perfil para esta vista previa local</label>
-      <select
-        id="profile-select"
-        value={state.selectedProfile.id}
-        onChange={(event) => onSelectProfile(event.currentTarget.value)}
-      >
-        {state.profiles.map((profile) => (
-          <option key={profile.id} value={profile.id}>{profile.label}</option>
-        ))}
-      </select>
-      <p className="active-profile" role="status" aria-live="polite">
-        Perfil activo: {state.selectedProfile.label}
-      </p>
-      <p className="approval-summary" role="status" aria-live="polite">
-        {state.readError
-          ? "Conteo de aprobaciones no disponible"
-          : `${state.approvedItems.length} ${state.approvedItems.length === 1 ? "video aprobado" : "videos aprobados"} para ${state.selectedProfile.label}`}
-      </p>
+      <div className="section-heading">
+        <h2 id="adult-library-title">Aprobación adulta</h2>
+      </div>
+      <div className="profile-panel">
+        <div className="profile-picker">
+          <label htmlFor="profile-select">
+            <UserCircle size={20} weight="duotone" aria-hidden="true" />
+            Perfil para esta vista previa local
+          </label>
+          <select
+            id="profile-select"
+            value={state.selectedProfile.id}
+            onChange={(event) => onSelectProfile(event.currentTarget.value)}
+          >
+            {state.profiles.map((profile) => (
+              <option key={profile.id} value={profile.id}>{profile.label}</option>
+            ))}
+          </select>
+        </div>
+        <div className="profile-meta">
+          <p className="active-profile" role="status" aria-live="polite">
+            Perfil activo: {state.selectedProfile.label}
+          </p>
+          <p className="approval-summary" role="status" aria-live="polite">
+            {state.readError
+              ? "Conteo de aprobaciones no disponible"
+              : `${state.approvedItems.length} ${state.approvedItems.length === 1 ? "video aprobado" : "videos aprobados"} para ${state.selectedProfile.label}`}
+          </p>
+        </div>
+      </div>
       <ul className="catalog-grid">
         {state.catalog.map((item) => {
           const approved = approvedIds.has(item.id);
@@ -197,49 +235,65 @@ function AdultLibrary({
           const previewAction = previewOpen ? "Cerrar vista previa" : "Ver vista previa";
           const previewId = `adult-preview-${item.id}`;
           return (
-            <li className="catalog-card" key={item.id}>
-              <h3>{item.title}</h3>
-              <p className="approval-status" role="status">
-                {state.readError
-                  ? "Estado de aprobación no disponible"
-                  : `${approved ? "Aprobado" : "No aprobado"} para ${state.selectedProfile.label}`}
-              </p>
-              <div className="card-actions">
-                <button
-                  type="button"
-                  disabled={state.readError !== null}
-                  aria-label={approvalAriaLabel}
-                  onClick={() => approved ? onRemove(item.id) : onApprove(item.id)}
+            <li className={`catalog-card${approved ? " catalog-card--approved" : ""}`} key={item.id}>
+              <VideoCover itemId={item.id} />
+              <div className="catalog-card-content">
+                <h3>{item.title}</h3>
+                <p
+                  className={`approval-status${approved ? " approval-status--approved" : ""}`}
+                  role="status"
                 >
-                  {approvalLabel}
-                </button>
-                {item.videoUrl && (
+                  {state.readError
+                    ? "Estado de aprobación no disponible"
+                    : `${approved ? "Aprobado" : "No aprobado"} para ${state.selectedProfile.label}`}
+                </p>
+                <div className="card-actions">
                   <button
                     type="button"
-                    className="preview-toggle"
-                    aria-expanded={previewOpen}
-                    aria-controls={previewId}
-                    aria-label={`${previewAction} de ${item.title}`}
-                    onClick={() => setPreview(
-                      previewOpen ? null : { profileId: state.selectedProfile.id, itemId: item.id },
-                    )}
+                    className={approved ? "btn-secondary" : "btn-primary"}
+                    disabled={state.readError !== null}
+                    aria-label={approvalAriaLabel}
+                    onClick={() => approved ? onRemove(item.id) : onApprove(item.id)}
                   >
-                    {previewAction}
+                    {approved
+                      ? <XCircle size={18} weight="duotone" aria-hidden="true" />
+                      : <CheckCircle size={18} weight="duotone" aria-hidden="true" />}
+                    {approvalLabel}
                   </button>
-                )}
-              </div>
-              {item.videoUrl && (
-                <div id={previewId} className="adult-preview" hidden={!previewOpen}>
-                  {previewOpen && activePreview && (
-                    <>
-                      <LocalVideoPlayer key={`${state.selectedProfile.id}:${item.id}`} item={item} context="adult" />
-                      <p className="activity-prompt">
-                        <strong>Actividad sin pantalla:</strong> {activePreview.activityPrompt}
-                      </p>
-                    </>
+                  {item.videoUrl && (
+                    <button
+                      type="button"
+                      className="preview-toggle"
+                      aria-expanded={previewOpen}
+                      aria-controls={previewId}
+                      aria-label={`${previewAction} de ${item.title}`}
+                      onClick={() => setPreview(
+                        previewOpen ? null : { profileId: state.selectedProfile.id, itemId: item.id },
+                      )}
+                    >
+                      {previewOpen
+                        ? <EyeSlash size={18} weight="duotone" aria-hidden="true" />
+                        : <Eye size={18} weight="duotone" aria-hidden="true" />}
+                      {previewAction}
+                    </button>
                   )}
                 </div>
-              )}
+                {item.videoUrl && (
+                  <div id={previewId} className="adult-preview" hidden={!previewOpen}>
+                    {previewOpen && activePreview && (
+                      <>
+                        <LocalVideoPlayer key={`${state.selectedProfile.id}:${item.id}`} item={item} context="adult" />
+                        <div className="activity-prompt">
+                          <PaintBrush size={20} weight="duotone" aria-hidden="true" className="activity-icon" />
+                          <p>
+                            <strong>Actividad sin pantalla:</strong> {activePreview.activityPrompt}
+                          </p>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
             </li>
           );
         })}
@@ -255,7 +309,7 @@ export function App({ repository, initialMode = "adult" }: AppProps) {
   const refresh = () => setRevision((revision) => revision + 1);
 
   return (
-    <main className="shell" aria-labelledby="app-title">
+    <main className={`shell shell--${state.mode}`} aria-labelledby="app-title">
       <header className="page-header">
         <p className="eyebrow">Miralú · vista previa local</p>
         <h1 id="app-title">Una pequeña biblioteca elegida por un adulto</h1>
@@ -264,16 +318,24 @@ export function App({ repository, initialMode = "adult" }: AppProps) {
         </p>
       </header>
       <nav className="mode-switch" aria-label="Modo de vista previa local">
-        <button
-          type="button"
-          aria-pressed={state.mode === "adult"}
-          onClick={() => { controller.setMode("adult"); refresh(); }}
-        >Aprobación adulta</button>
-        <button
-          type="button"
-          aria-pressed={state.mode === "child"}
-          onClick={() => { controller.setMode("child"); refresh(); }}
-        >Vista infantil</button>
+        <div className="mode-switch-group">
+          <button
+            type="button"
+            aria-pressed={state.mode === "adult"}
+            onClick={() => { controller.setMode("adult"); refresh(); }}
+          >
+            <ShieldCheck size={19} weight="duotone" aria-hidden="true" />
+            Aprobación adulta
+          </button>
+          <button
+            type="button"
+            aria-pressed={state.mode === "child"}
+            onClick={() => { controller.setMode("child"); refresh(); }}
+          >
+            <Baby size={19} weight="duotone" aria-hidden="true" />
+            Vista infantil
+          </button>
+        </div>
         <p className="helper-text">Este selector solo cambia la vista local; no es autenticación ni autorización.</p>
       </nav>
       {state.mode === "adult" && state.readError && (
