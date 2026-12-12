@@ -16,20 +16,21 @@ No real-account authentication or remote management flows, pairing, private play
 
 ## Iteration roadmap
 
-See [docs/iterations.md](docs/iterations.md). I0 is in progress; its exit gate is pending. Later iterations are unstarted.
+See [docs/iterations.md](docs/iterations.md). **I0 baseline (`I0-E1`) is documented** (tooling/test commands, Spanish-first under-6 audience, Android Chrome + desktop Chrome I1 target matrix, Supabase Auth + short-lived signed URLs, and 2026-12-12 source-page rights review for *Monarch butterfly 2*, `CC0 1.0 Universal`); file download, local checksum/audio-visual inspection, and I1 implementation remain next.
 
 ## First vertical slice
 
-The local browser-only subset is implemented for fictional profiles and two generated clips: preview and activity prompt → local approval → child playback → activity after completion → local removal. The full first vertical slice remains pending: real adult sign-in, profile creation, device pairing, rights-cleared media, server-side family/profile authorization, denial of new grants after removal, and bounded behavior for already-issued playback grants.
+The local browser-only subset is implemented in Spanish for fictional profiles and two generated clips: preview and activity prompt → local approval → child playback → activity after completion → local removal. The full first vertical slice remains pending: real adult sign-in, profile creation, device pairing, inspected/uploaded rights-cleared media, server-side family/profile authorization, denial of new grants after removal, and bounded behavior for already-issued playback grants.
 
-The local library runs before sign-in. Confirmed I0 baseline decisions: Spanish-first pilot UI for children under age 6; Android mobile Chrome and desktop Chrome as the I1 target device matrix (Smart TVs deferred past I1 while preserving keyboard/focus navigation); Supabase Auth with email/password first; short-lived signed URLs (2–5 minute target TTL) from private Supabase Storage; and *Monarch butterfly 2* (`CC0`) selected as the primary I0 media candidate (not yet downloaded or rights-cleared). Before a real-family pilot, complete the source-page rights review for `I0-E1`, configure and verify Supabase Auth and role isolation, connect the real backend, retain strict TDD, confirm current hosting limits/quotas, and retain a non-free-plan fallback.
+The local library runs before sign-in. Confirmed I0 baseline decisions: Spanish-first pilot UI for children under age 6; Android mobile Chrome and desktop Chrome as the I1 target device matrix (Smart TVs deferred past I1 while preserving keyboard/focus navigation); Supabase Auth with email/password first; short-lived signed URLs (2–5 minute target TTL) from private Supabase Storage; and *Monarch butterfly 2* (`CC0 1.0 Universal`) with source-page rights review recorded on 2026-12-12 (not yet downloaded or uploaded). Before a real-family pilot, configure and verify Supabase Auth and role isolation, connect the real backend, retain strict TDD, confirm current hosting limits/quotas, and retain a non-free-plan fallback.
 
 ## Prioritized follow-ups
 
-1. Complete the source-page rights/attribution review for *Monarch butterfly 2* (and optionally *Monarch butterfly emerging from chrysalis*) in [docs/media-catalog.md](docs/media-catalog.md) to close `I0-E1`; do not treat catalog entries as cleared assets until verified.
-2. Implement and verify the pairing and device-revocation authorization slice (`pairing_codes`, `linked_devices`) and connect Supabase Auth, Postgres RLS, and private Storage signed URLs with measured TTL/revocation behavior.
-3. Implement the Spanish-first I1 vertical slice with automated authorization tests (`I1-E1`–`I1-E5`) and manual verification on Android Chrome and desktop Chrome.
-4. Add CI, operational monitoring with no child-behavior tracking, backup/recovery, and a release checklist before any pilot.
+1. Implement and verify the **B4** pairing and device-revocation SQL authorization slice (`pairing_codes`, `linked_devices`) with strict TDD (`MIR-P-003`, `MIR-P-007`).
+2. Connect Supabase Auth (email/password), Postgres RLS (`B1`–`B4`), and private Storage signed URLs with measured TTL/revocation behavior.
+3. Download, checksum-verify, inspect, and playback-test *Monarch butterfly 2* on Android Chrome and desktop Chrome before uploading to private Storage.
+4. Implement the Spanish-first I1 vertical slice with automated authorization tests (`I1-E1`–`I1-E5`) and visual improvements for children under 6 (I2).
+5. Add CI, operational monitoring with no child-behavior tracking, backup/recovery, and a release checklist before any pilot.
 
 ## Evidence and limitations
 
