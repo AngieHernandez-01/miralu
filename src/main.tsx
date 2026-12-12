@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { createLocalApprovalRepository } from "./approval-repository";
 import type { ApprovalStorage } from "./approval-repository";
+import { createLocalProfileRepository } from "./profile-repository";
 import "@fontsource/nunito/500.css";
 import "@fontsource/nunito/600.css";
 import "@fontsource/nunito/700.css";
@@ -20,9 +21,10 @@ const browserStorage: ApprovalStorage = {
   setItem: (key, value) => window.localStorage.setItem(key, value),
 };
 const repository = createLocalApprovalRepository(browserStorage);
+const profileRepository = createLocalProfileRepository(browserStorage);
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App repository={repository} />
+    <App repository={repository} profileRepository={profileRepository} />
   </StrictMode>,
 );

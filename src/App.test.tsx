@@ -131,4 +131,19 @@ describe("local approval library UI", () => {
     expect(colorShapes.videoUrl).toBeTruthy();
     expect(colorShapes.videoUrl).not.toBe(paperGarden.videoUrl);
   });
+
+  it("renders Videos and Perfiles sections in adult mode with create and rename controls", () => {
+    const markup = renderToStaticMarkup(
+      createElement(App, {
+        repository: memoryRepository(),
+        initialAdultSection: "profiles",
+      }),
+    );
+
+    expect(markup).toContain("Videos");
+    expect(markup).toContain("Perfiles");
+    expect(markup).toContain("Crear perfil");
+    expect(markup).toContain("Renombrar");
+    expect(markup).toContain(LOCAL_PROFILES[0].label);
+  });
 });

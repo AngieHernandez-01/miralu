@@ -5,21 +5,30 @@ import {
   CheckCircle,
   Eye,
   EyeSlash,
+  FilmStrip,
   PaintBrush,
+  PencilSimple,
   PlayCircle,
+  PlusCircle,
   ShieldCheck,
   UserCircle,
+  UsersThree,
   XCircle,
 } from "@phosphor-icons/react";
 import type { ApprovalRepository } from "./approval-repository";
 import type { LibraryMode, LibrarySnapshot, SampleItem } from "./library-controller";
 import { createLocalLibraryController } from "./library-controller";
+import type { ProfileRepository } from "./profile-repository";
 import { activityIsVisible, transitionPlayback } from "./playback-state";
 import { VideoCover } from "./VideoCover";
 
+export type AdultSection = "videos" | "profiles";
+
 interface AppProps {
   repository: ApprovalRepository;
+  profileRepository?: ProfileRepository;
   initialMode?: LibraryMode;
+  initialAdultSection?: AdultSection;
 }
 
 interface ChildLibraryProps {
@@ -178,16 +187,27 @@ export function ChildLibrary({
 
 function AdultLibrary({
   state,
+  section,
+  onChangeSection,
   onSelectProfile,
+  onCreateProfile,
+  onRenameProfile,
   onApprove,
   onRemove,
 }: {
   state: LibrarySnapshot;
+  section: AdultSection;
+  onChangeSection(section: AdultSection): void;
   onSelectProfile(profileId: string): void;
+  onCreateProfile(displayName: string): boolean;
+  onRenameProfile(profileId: string, displayName: string): boolean;
   onApprove(itemId: string): void;
   onRemove(itemId: string): void;
 }) {
   const [preview, setPreview] = useState<{ profileId: string; itemId: string } | null>(null);
+  const [newProfileName, setNewProfileName] = useState("");
+  const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState("");
   const approvedIds = new Set(state.approvedItems.map((item) => item.id));
   const activePreview = preview?.profileId === state.selectedProfile.id
     ? state.catalog.find((item) => item.id === preview.itemId && item.videoUrl)
@@ -201,123 +221,285 @@ function AdultLibrary({
     <section className="adult-library" aria-labelledby="adult-library-title">
       <div className="adult-hero">
         <div>
-          <h2 id="adult-library-title">Biblioteca familiar</h2>
+          <h2 id="adult-library-title">
+            {section === "videos" ? "Biblioteca familiar" : "Perfiles infantiles"}
+          </h2>
           <p className="section-subtitle">
-            Elige qué videos puede ver cada perfil y revisa su actividad sin pantalla antes de aprobar.
+            {section === "videos"
+              ? "Elige qué videos puede ver cada perfil y revisa su actividad sin pantalla antes de aprobar."
+              : "Crea y renombra los perfiles de tus niños para organizar su biblioteca por separado."}
           </p>
         </div>
-        <p className="approval-summary" role="status" aria-live="polite">
-          {state.readError
-            ? "Conteo de aprobaciones no disponible"
-            : `${state.approvedItems.length} ${state.approvedItems.length === 1 ? "video aprobado" : "videos aprobados"} para ${state.selectedProfile.label}`}
-        </p>
-      </div>
-
-      <div className="profile-bar" role="region" aria-label="Perfiles infantiles">
-        <div className="profile-tabs" role="group" aria-label="Seleccionar perfil">
-          {state.profiles.map((profile) => {
-            const active = profile.id === state.selectedProfile.id;
-            return (
-              <button
-                key={profile.id}
-                type="button"
-                className={`profile-chip${active ? " profile-chip--active" : ""}`}
-                aria-pressed={active}
-                onClick={() => onSelectProfile(profile.id)}
-              >
-                <UserCircle size={22} weight="duotone" aria-hidden="true" />
-                {profile.label}
-              </button>
-            );
-          })}
+        <div className="section-tabs" role="tablist" aria-label="Secciones de espacio adulto">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={section === "videos"}
+            className={`section-tab${section === "videos" ? " section-tab--active" : ""}`}
+            onClick={() => onChangeSection("videos")}
+          >
+            <FilmStrip size={18} weight="duotone" aria-hidden="true" />
+            Videos
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={section === "profiles"}
+            className={`section-tab${section === "profiles" ? " section-tab--active" : ""}`}
+            onClick={() => onChangeSection("profiles")}
+          >
+            <UsersThree size={18} weight="duotone" aria-hidden="true" />
+            Perfiles
+          </button>
         </div>
-        <p className="active-profile" role="status" aria-live="polite">
-          Perfil activo: {state.selectedProfile.label}
-        </p>
       </div>
 
-      <ul className="catalog-grid">
-        {state.catalog.map((item) => {
-          const approved = approvedIds.has(item.id);
-          const previewOpen = activePreview?.id === item.id;
-          const approvalLabel = approved ? "Quitar aprobación" : "Aprobar";
-          const approvalAriaLabel = approved
-            ? `Quitar aprobación de ${item.title} para ${state.selectedProfile.label}`
-            : `Aprobar ${item.title} para ${state.selectedProfile.label}`;
-          const previewAction = previewOpen ? "Cerrar vista previa" : "Ver vista previa";
-          const previewId = `adult-preview-${item.id}`;
-          return (
-            <li className={`catalog-card${approved ? " catalog-card--approved" : ""}`} key={item.id}>
-              <div className="catalog-card-media">
-                <VideoCover itemId={item.id} />
-                <span
-                  className={`approval-status${approved ? " approval-status--approved" : ""}`}
-                  role="status"
-                >
-                  {state.readError
-                    ? "Estado de aprobación no disponible"
-                    : `${approved ? "Aprobado" : "No aprobado"} para ${state.selectedProfile.label}`}
-                </span>
-              </div>
-              <div className="catalog-card-content">
-                <h3>{item.title}</h3>
-                <div className="card-actions">
+      {section === "videos" ? (
+        <>
+          <div className="profile-bar" role="region" aria-label="Perfiles infantiles">
+            <div className="profile-tabs" role="group" aria-label="Seleccionar perfil">
+              {state.profiles.map((profile) => {
+                const active = profile.id === state.selectedProfile.id;
+                return (
                   <button
+                    key={profile.id}
                     type="button"
-                    className={approved ? "btn-secondary" : "btn-primary"}
-                    disabled={state.readError !== null}
-                    aria-label={approvalAriaLabel}
-                    onClick={() => approved ? onRemove(item.id) : onApprove(item.id)}
+                    className={`profile-chip${active ? " profile-chip--active" : ""}`}
+                    aria-pressed={active}
+                    onClick={() => onSelectProfile(profile.id)}
                   >
-                    {approved
-                      ? <XCircle size={18} weight="duotone" aria-hidden="true" />
-                      : <CheckCircle size={18} weight="duotone" aria-hidden="true" />}
-                    {approvalLabel}
+                    <UserCircle size={22} weight="duotone" aria-hidden="true" />
+                    {profile.label}
                   </button>
-                  {item.videoUrl && (
-                    <button
-                      type="button"
-                      className="preview-toggle"
-                      aria-expanded={previewOpen}
-                      aria-controls={previewId}
-                      aria-label={`${previewAction} de ${item.title}`}
-                      onClick={() => setPreview(
-                        previewOpen ? null : { profileId: state.selectedProfile.id, itemId: item.id },
-                      )}
+                );
+              })}
+            </div>
+            <div className="profile-bar-meta">
+              <p className="active-profile" role="status" aria-live="polite">
+                Perfil activo: {state.selectedProfile.label}
+              </p>
+              <p className="approval-summary" role="status" aria-live="polite">
+                {state.readError
+                  ? "Conteo de aprobaciones no disponible"
+                  : `${state.approvedItems.length} ${state.approvedItems.length === 1 ? "video aprobado" : "videos aprobados"} para ${state.selectedProfile.label}`}
+              </p>
+            </div>
+          </div>
+
+          <ul className="catalog-grid">
+            {state.catalog.map((item) => {
+              const approved = approvedIds.has(item.id);
+              const previewOpen = activePreview?.id === item.id;
+              const approvalLabel = approved ? "Quitar aprobación" : "Aprobar";
+              const approvalAriaLabel = approved
+                ? `Quitar aprobación de ${item.title} para ${state.selectedProfile.label}`
+                : `Aprobar ${item.title} para ${state.selectedProfile.label}`;
+              const previewAction = previewOpen ? "Cerrar vista previa" : "Ver vista previa";
+              const previewId = `adult-preview-${item.id}`;
+              return (
+                <li className={`catalog-card${approved ? " catalog-card--approved" : ""}`} key={item.id}>
+                  <div className="catalog-card-media">
+                    <VideoCover itemId={item.id} />
+                    <span
+                      className={`approval-status${approved ? " approval-status--approved" : ""}`}
+                      role="status"
                     >
-                      {previewOpen
-                        ? <EyeSlash size={18} weight="duotone" aria-hidden="true" />
-                        : <Eye size={18} weight="duotone" aria-hidden="true" />}
-                      {previewAction}
-                    </button>
-                  )}
-                </div>
-                {item.videoUrl && (
-                  <div id={previewId} className="adult-preview" hidden={!previewOpen}>
-                    {previewOpen && activePreview && (
-                      <>
-                        <LocalVideoPlayer key={`${state.selectedProfile.id}:${item.id}`} item={item} context="adult" />
-                        <div className="activity-prompt">
-                          <PaintBrush size={20} weight="duotone" aria-hidden="true" className="activity-icon" />
-                          <p>
-                            <strong>Actividad sin pantalla:</strong> {activePreview.activityPrompt}
-                          </p>
-                        </div>
-                      </>
+                      {state.readError
+                        ? "Estado de aprobación no disponible"
+                        : `${approved ? "Aprobado" : "No aprobado"} para ${state.selectedProfile.label}`}
+                    </span>
+                  </div>
+                  <div className="catalog-card-content">
+                    <h3>{item.title}</h3>
+                    <div className="card-actions">
+                      <button
+                        type="button"
+                        className={approved ? "btn-secondary" : "btn-primary"}
+                        disabled={state.readError !== null}
+                        aria-label={approvalAriaLabel}
+                        onClick={() => approved ? onRemove(item.id) : onApprove(item.id)}
+                      >
+                        {approved
+                          ? <XCircle size={18} weight="duotone" aria-hidden="true" />
+                          : <CheckCircle size={18} weight="duotone" aria-hidden="true" />}
+                        {approvalLabel}
+                      </button>
+                      {item.videoUrl && (
+                        <button
+                          type="button"
+                          className="preview-toggle"
+                          aria-expanded={previewOpen}
+                          aria-controls={previewId}
+                          aria-label={`${previewAction} de ${item.title}`}
+                          onClick={() => setPreview(
+                            previewOpen ? null : { profileId: state.selectedProfile.id, itemId: item.id },
+                          )}
+                        >
+                          {previewOpen
+                            ? <EyeSlash size={18} weight="duotone" aria-hidden="true" />
+                            : <Eye size={18} weight="duotone" aria-hidden="true" />}
+                          {previewAction}
+                        </button>
+                      )}
+                    </div>
+                    {item.videoUrl && (
+                      <div id={previewId} className="adult-preview" hidden={!previewOpen}>
+                        {previewOpen && activePreview && (
+                          <>
+                            <LocalVideoPlayer key={`${state.selectedProfile.id}:${item.id}`} item={item} context="adult" />
+                            <div className="activity-prompt">
+                              <PaintBrush size={20} weight="duotone" aria-hidden="true" className="activity-icon" />
+                              <p>
+                                <strong>Actividad sin pantalla:</strong> {activePreview.activityPrompt}
+                              </p>
+                            </div>
+                          </>
+                        )}
+                      </div>
                     )}
                   </div>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : (
+        <div className="profiles-workspace">
+          <form
+            className="profile-create-card"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (onCreateProfile(newProfileName.trim())) {
+                setNewProfileName("");
+              }
+            }}
+          >
+            <h3>Nuevo perfil infantil</h3>
+            <p className="field-hint">
+              Usa un apodo o nombre corto (1 a 40 caracteres, sin datos personales innecesarios).
+            </p>
+            <div className="profile-create-row">
+              <label htmlFor="new-profile-name" className="sr-only">Nombre del nuevo perfil</label>
+              <input
+                id="new-profile-name"
+                type="text"
+                maxLength={40}
+                placeholder="Ej. Sofía o Mateo"
+                value={newProfileName}
+                onChange={(event) => setNewProfileName(event.currentTarget.value)}
+                disabled={state.readError !== null}
+              />
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={state.readError !== null}
+              >
+                <PlusCircle size={19} weight="duotone" aria-hidden="true" />
+                Crear perfil
+              </button>
+            </div>
+          </form>
+
+          <ul className="profile-list">
+            {state.profiles.map((profile) => {
+              const isSelected = profile.id === state.selectedProfile.id;
+              const isEditing = editingProfileId === profile.id;
+              return (
+                <li
+                  key={profile.id}
+                  className={`profile-row${isSelected ? " profile-row--active" : ""}`}
+                >
+                  <div className="profile-row-info">
+                    <span className="profile-avatar" aria-hidden="true">
+                      <UserCircle size={28} weight="duotone" />
+                    </span>
+                    {isEditing ? (
+                      <form
+                        className="profile-rename-form"
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          if (onRenameProfile(profile.id, editingName.trim())) {
+                            setEditingProfileId(null);
+                            setEditingName("");
+                          }
+                        }}
+                      >
+                        <label htmlFor={`rename-${profile.id}`} className="sr-only">
+                          Nuevo nombre para {profile.label}
+                        </label>
+                        <input
+                          id={`rename-${profile.id}`}
+                          type="text"
+                          maxLength={40}
+                          value={editingName}
+                          onChange={(event) => setEditingName(event.currentTarget.value)}
+                        />
+                        <button type="submit" className="btn-primary">Guardar</button>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={() => {
+                            setEditingProfileId(null);
+                            setEditingName("");
+                          }}
+                        >
+                          Cancelar
+                        </button>
+                      </form>
+                    ) : (
+                      <div>
+                        <p className="profile-row-name">{profile.label}</p>
+                        {isSelected && <span className="profile-active-tag">Perfil activo</span>}
+                      </div>
+                    )}
+                  </div>
+                  {!isEditing && (
+                    <div className="profile-row-actions">
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        disabled={state.readError !== null}
+                        aria-label={`Renombrar ${profile.label}`}
+                        onClick={() => {
+                          setEditingProfileId(profile.id);
+                          setEditingName(profile.label);
+                        }}
+                      >
+                        <PencilSimple size={18} weight="duotone" aria-hidden="true" />
+                        Renombrar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectProfile(profile.id);
+                          onChangeSection("videos");
+                        }}
+                      >
+                        <FilmStrip size={18} weight="duotone" aria-hidden="true" />
+                        Ver videos
+                      </button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }
 
-export function App({ repository, initialMode = "adult" }: AppProps) {
-  const [controller] = useState(() => createLocalLibraryController(repository, initialMode));
+export function App({
+  repository,
+  profileRepository,
+  initialMode = "adult",
+  initialAdultSection = "videos",
+}: AppProps) {
+  const [controller] = useState(() =>
+    createLocalLibraryController(repository, initialMode, profileRepository),
+  );
+  const [adultSection, setAdultSection] = useState<AdultSection>(initialAdultSection);
   const [, setRevision] = useState(0);
   const state = controller.snapshot();
   const refresh = () => setRevision((revision) => revision + 1);
@@ -370,7 +552,19 @@ export function App({ repository, initialMode = "adult" }: AppProps) {
         {state.mode === "adult" ? (
           <AdultLibrary
             state={state}
+            section={adultSection}
+            onChangeSection={setAdultSection}
             onSelectProfile={(profileId) => { controller.selectProfile(profileId); refresh(); }}
+            onCreateProfile={(displayName) => {
+              const ok = controller.createProfile(displayName);
+              refresh();
+              return ok;
+            }}
+            onRenameProfile={(profileId, displayName) => {
+              const ok = controller.renameProfile(profileId, displayName);
+              refresh();
+              return ok;
+            }}
             onApprove={(itemId) => { controller.approve(itemId); refresh(); }}
             onRemove={(itemId) => { controller.remove(itemId); refresh(); }}
           />

@@ -1,11 +1,14 @@
 import paperGardenVideo from "./assets/paper-garden.mp4?no-inline";
 import colorShapesVideo from "./assets/color-shapes.mp4?no-inline";
 import type { ApprovalRepository } from "./approval-repository";
+import type { LocalProfile, ProfileRepository } from "./profile-repository";
+import {
+  createMemoryProfileRepository,
+  DEFAULT_LOCAL_PROFILES,
+  ProfileValidationError,
+} from "./profile-repository";
 
-export interface LocalProfile {
-  id: string;
-  label: string;
-}
+export type { LocalProfile };
 
 export interface SampleItem {
   id: string;
@@ -17,10 +20,7 @@ export interface SampleItem {
 export type LibraryMode = "adult" | "child";
 type Feedback = { kind: "status" | "error"; message: string };
 
-export const LOCAL_PROFILES: readonly LocalProfile[] = [
-  { id: "sample-profile-1", label: "Perfil de prueba 1" },
-  { id: "sample-profile-2", label: "Perfil de prueba 2" },
-];
+export const LOCAL_PROFILES: readonly LocalProfile[] = DEFAULT_LOCAL_PROFILES;
 
 export const SAMPLE_CATALOG: readonly SampleItem[] = [
   {
@@ -51,30 +51,63 @@ export class LocalLibraryController {
   private mode: LibraryMode;
   private selectedProfileId: string;
   private feedback: Feedback | null = null;
+  private readonly profileRepository: ProfileRepository;
+  private readonly fallbackProfile: LocalProfile;
 
   constructor(
     private readonly repository: ApprovalRepository,
-    private readonly profiles: readonly LocalProfile[] = LOCAL_PROFILES,
+    profilesOrRepo: readonly LocalProfile[] | ProfileRepository = LOCAL_PROFILES,
     private readonly catalog: readonly SampleItem[] = SAMPLE_CATALOG,
     initialMode: LibraryMode = "adult",
   ) {
-    if (profiles.length === 0) throw new TypeError("At least one local profile is required.");
-    this.selectedProfileId = profiles[0].id;
+    if ("listProfiles" in profilesOrRepo) {
+      this.profileRepository = profilesOrRepo;
+      const initial = profilesOrRepo.listProfiles();
+      if (initial.length === 0) {
+        throw new TypeError("At least one local profile is required.");
+      }
+      this.fallbackProfile = initial[0];
+    } else {
+      if (profilesOrRepo.length === 0) {
+        throw new TypeError("At least one local profile is required.");
+      }
+      this.profileRepository = createMemoryProfileRepository(profilesOrRepo);
+      this.fallbackProfile = profilesOrRepo[0];
+    }
+    this.selectedProfileId = this.fallbackProfile.id;
     this.mode = initialMode;
   }
 
   snapshot(): LibrarySnapshot {
-    const selectedProfile = this.profiles.find(
-      (profile) => profile.id === this.selectedProfileId,
-    )!;
+    let profiles: readonly LocalProfile[];
+    try {
+      profiles = this.profileRepository.listProfiles();
+    } catch {
+      return {
+        mode: this.mode,
+        selectedProfile: this.fallbackProfile,
+        profiles: [this.fallbackProfile],
+        catalog: this.catalog,
+        approvedItems: [],
+        readError: "No se pudieron leer los perfiles locales. No se muestran videos.",
+        feedback: null,
+      };
+    }
+
+    const selectedProfile =
+      profiles.find((profile) => profile.id === this.selectedProfileId) ??
+      profiles[0] ??
+      this.fallbackProfile;
+    this.selectedProfileId = selectedProfile.id;
+
     try {
       const approved = new Set(
-        this.repository.listApprovedMediaIds(this.selectedProfileId),
+        this.repository.listApprovedMediaIds(selectedProfile.id),
       );
       return {
         mode: this.mode,
         selectedProfile,
-        profiles: this.profiles,
+        profiles,
         catalog: this.catalog,
         approvedItems: this.catalog.filter((item) => approved.has(item.id)),
         readError: null,
@@ -84,7 +117,7 @@ export class LocalLibraryController {
       return {
         mode: this.mode,
         selectedProfile,
-        profiles: this.profiles,
+        profiles,
         catalog: this.catalog,
         approvedItems: [],
         readError: "No se pudieron leer las aprobaciones locales. No se muestran videos.",
@@ -94,9 +127,56 @@ export class LocalLibraryController {
   }
 
   selectProfile(profileId: string): void {
-    if (this.profiles.some((profile) => profile.id === profileId)) {
-      this.selectedProfileId = profileId;
-      this.feedback = null;
+    try {
+      const profiles = this.profileRepository.listProfiles();
+      if (profiles.some((profile) => profile.id === profileId)) {
+        this.selectedProfileId = profileId;
+        this.feedback = null;
+      }
+    } catch {
+      this.feedback = {
+        kind: "error",
+        message: "No se pudieron leer los perfiles locales.",
+      };
+    }
+  }
+
+  createProfile(displayName: string): boolean {
+    try {
+      const created = this.profileRepository.createProfile(displayName);
+      this.selectedProfileId = created.id;
+      this.feedback = {
+        kind: "status",
+        message: `Perfil "${created.label}" creado en este dispositivo.`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof ProfileValidationError
+          ? error.message
+          : "No se pudo crear el perfil en este dispositivo.",
+      };
+      return false;
+    }
+  }
+
+  renameProfile(profileId: string, displayName: string): boolean {
+    try {
+      const updated = this.profileRepository.renameProfile(profileId, displayName);
+      this.feedback = {
+        kind: "status",
+        message: `Perfil renombrado a "${updated.label}".`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof ProfileValidationError
+          ? error.message
+          : "No se pudo guardar el nuevo nombre del perfil.",
+      };
+      return false;
     }
   }
 
@@ -141,6 +221,12 @@ export class LocalLibraryController {
 export function createLocalLibraryController(
   repository: ApprovalRepository,
   initialMode: LibraryMode = "adult",
+  profileRepository?: ProfileRepository,
 ): LocalLibraryController {
-  return new LocalLibraryController(repository, LOCAL_PROFILES, SAMPLE_CATALOG, initialMode);
+  return new LocalLibraryController(
+    repository,
+    profileRepository ?? LOCAL_PROFILES,
+    SAMPLE_CATALOG,
+    initialMode,
+  );
 }

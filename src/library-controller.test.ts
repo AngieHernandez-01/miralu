@@ -49,4 +49,34 @@ describe("local library controller", () => {
     expect(state.feedback?.kind).toBe("error");
     expect(state.feedback?.message).toContain("No se pudo guardar");
   });
+
+  it("creates and renames profiles while preserving per-profile approvals", () => {
+    const controller = createLocalLibraryController(memoryRepository());
+    const [firstItem] = SAMPLE_CATALOG;
+
+    controller.approve(firstItem.id);
+    const created = controller.createProfile("Sofía");
+    expect(created).toBe(true);
+
+    const afterCreate = controller.snapshot();
+    expect(afterCreate.selectedProfile.label).toBe("Sofía");
+    expect(afterCreate.approvedItems).toEqual([]);
+    expect(afterCreate.feedback?.kind).toBe("status");
+
+    const renamed = controller.renameProfile(afterCreate.selectedProfile.id, "Sofía M.");
+    expect(renamed).toBe(true);
+    expect(controller.snapshot().selectedProfile.label).toBe("Sofía M.");
+
+    controller.selectProfile(LOCAL_PROFILES[0].id);
+    expect(controller.snapshot().approvedItems).toEqual([firstItem]);
+  });
+
+  it("reports a calm Spanish validation error when creating an invalid profile name", () => {
+    const controller = createLocalLibraryController(memoryRepository());
+
+    expect(controller.createProfile("   ")).toBe(false);
+    const state = controller.snapshot();
+    expect(state.feedback?.kind).toBe("error");
+    expect(state.profiles).toHaveLength(LOCAL_PROFILES.length);
+  });
 });
