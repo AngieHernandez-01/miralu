@@ -140,10 +140,41 @@ describe("local approval library UI", () => {
       }),
     );
 
-    expect(markup).toContain("Videos");
+    expect(markup).toContain("Catálogo");
+    expect(markup).toContain("Agregar video");
     expect(markup).toContain("Perfiles");
     expect(markup).toContain("Crear perfil");
     expect(markup).toContain("Renombrar");
     expect(markup).toContain(LOCAL_PROFILES[0].label);
+  });
+
+  it("renders the guided Agregar video URL form with license confirmation and offline activity prompt", () => {
+    const markup = renderToStaticMarkup(
+      createElement(App, {
+        repository: memoryRepository(),
+        initialAdultSection: "add",
+      }),
+    );
+
+    expect(markup).toContain("Agregar video por URL");
+    expect(markup).toContain("URL directa del video");
+    expect(markup).toContain("Licencia");
+    expect(markup).toContain("Actividad sin pantalla");
+    expect(markup).toContain("YouTube");
+  });
+
+  it("keeps child mode completely separated from adult navigation chrome", () => {
+    const [firstItem] = SAMPLE_CATALOG;
+    const markup = renderToStaticMarkup(
+      createElement(App, {
+        repository: memoryRepository(undefined, [firstItem.id]),
+        initialMode: "child",
+      }),
+    );
+
+    expect(markup).not.toContain("Agregar video");
+    expect(markup).not.toContain("Espacio adulto");
+    expect(markup).toContain(firstItem.title);
+    expect(markup).toContain("Salir");
   });
 });

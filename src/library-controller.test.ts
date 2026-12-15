@@ -79,4 +79,48 @@ describe("local library controller", () => {
     expect(state.feedback?.kind).toBe("error");
     expect(state.profiles).toHaveLength(LOCAL_PROFILES.length);
   });
+
+  it("adds a validated adult video URL to the catalog and optionally approves it for the active profile", () => {
+    const controller = createLocalLibraryController(memoryRepository());
+
+    const added = controller.addVideo(
+      {
+        title: "Mariposa monarca",
+        videoUrl: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Monarch_butterfly_2.webm",
+        creator: "Truem",
+        license: "CC0",
+        rightsConfirmed: true,
+        activityPrompt: "Dibuja una mariposa descansando en una flor.",
+        coverTheme: "nature",
+      },
+      true,
+    );
+
+    expect(added).toBe(true);
+    const state = controller.snapshot();
+    expect(state.catalog).toHaveLength(SAMPLE_CATALOG.length + 1);
+    expect(state.approvedItems.map((item) => item.title)).toContain("Mariposa monarca");
+    expect(state.approvedCountByProfile[LOCAL_PROFILES[0].id]).toBe(1);
+    expect(state.approvedCountByProfile[LOCAL_PROFILES[1].id]).toBe(0);
+    expect(state.feedback?.kind).toBe("status");
+  });
+
+  it("rejects YouTube URLs in addVideo without modifying the catalog", () => {
+    const controller = createLocalLibraryController(memoryRepository());
+
+    const added = controller.addVideo({
+      title: "Video externo",
+      videoUrl: "https://www.youtube.com/watch?v=abc123",
+      creator: "Canal X",
+      license: "CC BY 4.0",
+      rightsConfirmed: true,
+      activityPrompt: "Conversa sobre el video.",
+    });
+
+    expect(added).toBe(false);
+    const state = controller.snapshot();
+    expect(state.catalog).toHaveLength(SAMPLE_CATALOG.length);
+    expect(state.feedback?.kind).toBe("error");
+    expect(state.feedback?.message).toMatch(/YouTube/i);
+  });
 });

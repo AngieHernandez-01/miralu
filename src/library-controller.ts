@@ -1,6 +1,15 @@
 import paperGardenVideo from "./assets/paper-garden.mp4?no-inline";
 import colorShapesVideo from "./assets/color-shapes.mp4?no-inline";
 import type { ApprovalRepository } from "./approval-repository";
+import type {
+  AddVideoInput,
+  CatalogItem,
+  CatalogRepository,
+} from "./catalog-repository";
+import {
+  CatalogValidationError,
+  createMemoryCatalogRepository,
+} from "./catalog-repository";
 import type { LocalProfile, ProfileRepository } from "./profile-repository";
 import {
   createMemoryProfileRepository,
@@ -8,14 +17,8 @@ import {
   ProfileValidationError,
 } from "./profile-repository";
 
-export type { LocalProfile };
-
-export interface SampleItem {
-  id: string;
-  title: string;
-  activityPrompt: string;
-  videoUrl?: string;
-}
+export type { AddVideoInput, CatalogItem, LocalProfile };
+export type SampleItem = CatalogItem;
 
 export type LibraryMode = "adult" | "child";
 type Feedback = { kind: "status" | "error"; message: string };
@@ -26,14 +29,24 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
   {
     id: "sample-item-1",
     title: "Jardín de papel",
-    activityPrompt: "Dibuja una hoja y una flor.",
+    activityPrompt: "Dibuja una hoja y una flor con los colores que más te gusten.",
     videoUrl: paperGardenVideo,
+    creator: "Miralú · Clip local de muestra",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "nature",
+    durationLabel: "0:03 · Muestra",
   },
   {
     id: "sample-item-2",
     title: "Formas de colores",
-    activityPrompt: "Ordena tres formas de colores.",
+    activityPrompt: "Busca tres objetos en casa y ordénalos por color o forma.",
     videoUrl: colorShapesVideo,
+    creator: "Miralú · Clip local de muestra",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "shapes",
+    durationLabel: "0:03 · Muestra",
   },
 ];
 
@@ -43,6 +56,7 @@ export interface LibrarySnapshot {
   profiles: readonly LocalProfile[];
   catalog: readonly SampleItem[];
   approvedItems: readonly SampleItem[];
+  approvedCountByProfile: Readonly<Record<string, number>>;
   readError: string | null;
   feedback: Feedback | null;
 }
@@ -52,13 +66,15 @@ export class LocalLibraryController {
   private selectedProfileId: string;
   private feedback: Feedback | null = null;
   private readonly profileRepository: ProfileRepository;
+  private readonly catalogRepository: CatalogRepository;
   private readonly fallbackProfile: LocalProfile;
 
   constructor(
     private readonly repository: ApprovalRepository,
     profilesOrRepo: readonly LocalProfile[] | ProfileRepository = LOCAL_PROFILES,
-    private readonly catalog: readonly SampleItem[] = SAMPLE_CATALOG,
+    private readonly baseCatalog: readonly SampleItem[] = SAMPLE_CATALOG,
     initialMode: LibraryMode = "adult",
+    catalogRepository?: CatalogRepository,
   ) {
     if ("listProfiles" in profilesOrRepo) {
       this.profileRepository = profilesOrRepo;
@@ -74,11 +90,22 @@ export class LocalLibraryController {
       this.profileRepository = createMemoryProfileRepository(profilesOrRepo);
       this.fallbackProfile = profilesOrRepo[0];
     }
+    this.catalogRepository = catalogRepository ?? createMemoryCatalogRepository();
     this.selectedProfileId = this.fallbackProfile.id;
     this.mode = initialMode;
   }
 
+  private getFullCatalog(): readonly SampleItem[] {
+    try {
+      const custom = this.catalogRepository.listCustomItems();
+      return [...this.baseCatalog, ...custom];
+    } catch {
+      return this.baseCatalog;
+    }
+  }
+
   snapshot(): LibrarySnapshot {
+    const catalog = this.getFullCatalog();
     let profiles: readonly LocalProfile[];
     try {
       profiles = this.profileRepository.listProfiles();
@@ -87,8 +114,9 @@ export class LocalLibraryController {
         mode: this.mode,
         selectedProfile: this.fallbackProfile,
         profiles: [this.fallbackProfile],
-        catalog: this.catalog,
+        catalog,
         approvedItems: [],
+        approvedCountByProfile: {},
         readError: "No se pudieron leer los perfiles locales. No se muestran videos.",
         feedback: null,
       };
@@ -101,15 +129,27 @@ export class LocalLibraryController {
     this.selectedProfileId = selectedProfile.id;
 
     try {
-      const approved = new Set(
-        this.repository.listApprovedMediaIds(selectedProfile.id),
-      );
+      const approvedCountByProfile: Record<string, number> = {};
+      const catalogIds = new Set(catalog.map((item) => item.id));
+      let selectedApprovedIds = new Set<string>();
+
+      for (const profile of profiles) {
+        const ids = this.repository
+          .listApprovedMediaIds(profile.id)
+          .filter((id) => catalogIds.has(id));
+        approvedCountByProfile[profile.id] = ids.length;
+        if (profile.id === selectedProfile.id) {
+          selectedApprovedIds = new Set(ids);
+        }
+      }
+
       return {
         mode: this.mode,
         selectedProfile,
         profiles,
-        catalog: this.catalog,
-        approvedItems: this.catalog.filter((item) => approved.has(item.id)),
+        catalog,
+        approvedItems: catalog.filter((item) => selectedApprovedIds.has(item.id)),
+        approvedCountByProfile,
         readError: null,
         feedback: this.feedback,
       };
@@ -118,8 +158,9 @@ export class LocalLibraryController {
         mode: this.mode,
         selectedProfile,
         profiles,
-        catalog: this.catalog,
+        catalog,
         approvedItems: [],
+        approvedCountByProfile: {},
         readError: "No se pudieron leer las aprobaciones locales. No se muestran videos.",
         feedback: null,
       };
@@ -180,6 +221,30 @@ export class LocalLibraryController {
     }
   }
 
+  addVideo(input: AddVideoInput, approveForSelectedProfile = false): boolean {
+    try {
+      const created = this.catalogRepository.addItem(input);
+      if (approveForSelectedProfile) {
+        this.repository.approve(this.selectedProfileId, created.id);
+      }
+      this.feedback = {
+        kind: "status",
+        message: approveForSelectedProfile
+          ? `"${created.title}" agregado al catálogo y aprobado para el perfil activo.`
+          : `"${created.title}" agregado al catálogo local.`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof CatalogValidationError
+          ? error.message
+          : "No se pudo guardar el video en este dispositivo.",
+      };
+      return false;
+    }
+  }
+
   setMode(mode: LibraryMode): void {
     this.mode = mode;
     this.feedback = null;
@@ -194,7 +259,7 @@ export class LocalLibraryController {
   }
 
   private changeApproval(itemId: string, operation: "approve" | "remove"): void {
-    const item = this.catalog.find((candidate) => candidate.id === itemId);
+    const item = this.getFullCatalog().find((candidate) => candidate.id === itemId);
     if (!item) return;
 
     try {
@@ -222,11 +287,13 @@ export function createLocalLibraryController(
   repository: ApprovalRepository,
   initialMode: LibraryMode = "adult",
   profileRepository?: ProfileRepository,
+  catalogRepository?: CatalogRepository,
 ): LocalLibraryController {
   return new LocalLibraryController(
     repository,
     profileRepository ?? LOCAL_PROFILES,
     SAMPLE_CATALOG,
     initialMode,
+    catalogRepository,
   );
 }
