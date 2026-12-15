@@ -9,7 +9,8 @@ Miralú is a parent-curated video library for young children. The adult chooses 
 - Adult authentication and family-owned child profiles.
 - Device linking through a short-lived, single-use code bound to one child profile; adults can revoke linked devices.
 - Adult video catalog, preview, and per-child approval/removal from phone or desktop, including preview of each item’s associated offline activity prompt.
-- Child mobile/tablet view containing only approved licensed files for the linked profile.
+- Adult-guided video addition using verifiable direct video URLs (open-licensed sources or direct video files) with explicit source, creator, license confirmation, and an offline activity prompt before approval; third-party video embeds (such as YouTube) remain excluded from isolated child mode because related videos and reuse rights cannot be guaranteed.
+- Separate, responsive Web App (installable PWA) experience: an organized Adult dashboard and a full-viewport Child mobile/tablet view containing only approved licensed files for the linked profile.
 - Accessible, calm UI, large controls, restrained colors, captions where needed, and reduced-motion support.
 
 ### Out of scope for the initial pilot
@@ -43,6 +44,8 @@ One adult, one family, one child profile, two devices, and one rights-checked vi
 - **Adult authentication (I1):** Supabase Auth with email/password first (Google OAuth optional later).
 - **Media playback grant mechanism (I1):** Short-lived signed URLs from private Supabase Storage (initial target TTL: 2–5 minutes), with documented residual-access window until expiry (`MIR-P-007`).
 - **Primary I0 media candidate for rights review:** *Monarch butterfly 2* (`CC0`, Wikimedia Commons), with *Monarch butterfly emerging from chrysalis* (`CC BY 3.0`) as secondary candidate. Neither file has been downloaded or cleared yet.
+- **Form factor and visual direction:** Responsive installable Web App (PWA) for desktop, phone, and tablet with separate Adult dashboard and full-viewport Child storybook surfaces. Visual aesthetic follows a warm, polished editorial/illustrated storybook direction (Headspace / Pok Pok calm craft — expressive and welcoming without overstimulation).
+- **Adult-added video URLs:** Adults can complement the curated catalog by submitting verifiable direct video URLs with required creator, license, rights-review confirmation, and an offline activity prompt. Third-party embed platforms (such as YouTube) are rejected in isolated child mode (`MIR-P-006`, `MIR-P-008`).
 
 ## Open decisions
 
