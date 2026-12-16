@@ -11,6 +11,7 @@ export interface ChildLibraryProps {
   items: readonly SampleItem[];
   readError?: string | null;
   onRequestExternalUrl?: (url: string) => void;
+  onVideoCompleted?: () => void;
 }
 
 export function ChildLibrary({
@@ -19,6 +20,7 @@ export function ChildLibrary({
   items,
   readError = null,
   onRequestExternalUrl,
+  onVideoCompleted,
 }: ChildLibraryProps) {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<VideoCategory | "all">("all");
@@ -164,6 +166,7 @@ export function ChildLibrary({
                 item={activeItem}
                 context="child"
                 onRequestExternalUrl={onRequestExternalUrl}
+                onPlaybackComplete={onVideoCompleted}
               />
             </div>
           )}

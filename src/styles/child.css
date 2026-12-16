@@ -256,3 +256,59 @@
   max-width: 42ch;
 }
 
+.child-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.routine-remaining-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.bedtime-card {
+  max-width: 560px;
+  margin: 2.5rem auto;
+  padding: 2.5rem 2rem;
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.bedtime-moon-badge {
+  width: 88px;
+  height: 88px;
+  border-radius: 28px;
+  background: var(--bg-honey);
+  color: #b17a1a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bedtime-card h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.bedtime-copy {
+  color: var(--ink-muted);
+  font-size: 1.05rem;
+  max-width: 40ch;
+}
+

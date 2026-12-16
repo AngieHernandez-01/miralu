@@ -7,12 +7,14 @@ export interface VideoPlayerProps {
   item: SampleItem;
   context: "adult" | "child";
   onRequestExternalUrl?: (url: string) => void;
+  onPlaybackComplete?: () => void;
 }
 
 export function VideoPlayer({
   item,
   context,
   onRequestExternalUrl,
+  onPlaybackComplete,
 }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playbackStatus, dispatch] = useReducer(transitionPlayback, "ready");
@@ -42,7 +44,10 @@ export function VideoPlayer({
               <button
                 type="button"
                 className="btn-primary btn-lg"
-                onClick={() => setYoutubeFinished(true)}
+                onClick={() => {
+                  setYoutubeFinished(true);
+                  onPlaybackComplete?.();
+                }}
               >
                 <CheckCircle size={20} weight="duotone" aria-hidden="true" />
                 ¡Ya terminé de verlo!
@@ -89,7 +94,10 @@ export function VideoPlayer({
           preload="metadata"
           aria-label={`${context === "adult" ? "Vista previa adulta" : "Video infantil"}: ${item.title}`}
           onPlay={() => dispatch("play")}
-          onEnded={() => dispatch("ended")}
+          onEnded={() => {
+            dispatch("ended");
+            onPlaybackComplete?.();
+          }}
           onError={() => dispatch("error")}
         />
       </div>

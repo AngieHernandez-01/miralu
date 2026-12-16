@@ -13,7 +13,12 @@ import {
   CatalogValidationError,
   createMemoryCatalogRepository,
 } from "./catalog-repository";
-import type { LocalProfile, ProfileColor, ProfileRepository } from "./profile-repository";
+import type {
+  AgeStage,
+  LocalProfile,
+  ProfileColor,
+  ProfileRepository,
+} from "./profile-repository";
 import {
   createMemoryProfileRepository,
   DEFAULT_LOCAL_PROFILES,
@@ -42,6 +47,10 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     category: "naturaleza",
     seriesTitle: "Pequeño Jardín",
     episodeNumber: 1,
+    parentGuide: [
+      "¿Qué necesitó la semilla para despertar? (tierra tibia, lluvia y sol).",
+      "Si tienen una planta o semilla en casa, mírenla juntos y toquen la tierra.",
+    ],
   },
   {
     id: "miralu-butterfly-2",
@@ -56,6 +65,10 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     category: "naturaleza",
     seriesTitle: "Pequeño Jardín",
     episodeNumber: 2,
+    parentGuide: [
+      "¿Cómo se movía la oruga al principio y cómo voló la mariposa al final?",
+      "Jueguen a enrollarse como una oruga dormida y luego abrir los brazos como alas.",
+    ],
   },
   {
     id: "miralu-shapes-1",
@@ -70,6 +83,10 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     category: "formas-colores",
     seriesTitle: "Taller Montessori",
     episodeNumber: 1,
+    parentGuide: [
+      "Pídele que trace un círculo y un triángulo con el dedo en el aire o sobre la mesa.",
+      "Busquen juntos un plato redondo y un libro o servilleta cuadrada.",
+    ],
   },
   {
     id: "miralu-colors-2",
@@ -84,6 +101,10 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     category: "formas-colores",
     seriesTitle: "Taller Montessori",
     episodeNumber: 2,
+    parentGuide: [
+      "¿Cuál de los tres colores le gustó más y qué otras cosas tienen ese color?",
+      "Hagan una pequeña búsqueda de 2 minutos de objetos verdes o amarillos en la sala.",
+    ],
   },
   {
     id: "miralu-clouds-1",
@@ -98,6 +119,10 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     category: "calma",
     seriesTitle: "Momentos de Calma",
     episodeNumber: 1,
+    parentGuide: [
+      "Pongan una mano en la barriguita para sentir cómo sube y baja como la nube.",
+      "Recuérdale que pueden hacer la respiración de la nube cuando se sienta cansado o molesto.",
+    ],
   },
 ];
 
@@ -267,6 +292,28 @@ export class LocalLibraryController {
         message: error instanceof ProfileValidationError
           ? error.message
           : "No se pudo guardar el color del perfil.",
+      };
+      return false;
+    }
+  }
+
+  updateProfileSettings(
+    profileId: string,
+    settings: { montessoriEnabled?: boolean; ageStage?: AgeStage },
+  ): boolean {
+    try {
+      const updated = this.profileRepository.updateProfileSettings(profileId, settings);
+      this.feedback = {
+        kind: "status",
+        message: `Preferencias actualizadas para "${updated.label}".`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof ProfileValidationError
+          ? error.message
+          : "No se pudieron guardar las preferencias del perfil.",
       };
       return false;
     }

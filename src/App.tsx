@@ -1,10 +1,18 @@
-import { useState } from "react";
-import { FilmStrip, Shapes, SignOut } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import { Clock, FilmStrip, MoonStars, Shapes, SignOut } from "@phosphor-icons/react";
 import type { ApprovalRepository } from "./approval-repository";
 import type { CatalogRepository } from "./catalog-repository";
 import type { LibraryMode } from "./library-controller";
 import { createLocalLibraryController } from "./library-controller";
 import type { ProfileRepository } from "./profile-repository";
+import {
+  createRoutineSession,
+  isRoutineEnded,
+  recordVideoCompleted,
+  routineRemainingLabel,
+  type RoutinePresetId,
+  type RoutineSession,
+} from "./session-routine";
 import {
   createMemoryThemeRepository,
   type ThemeRepository,
@@ -58,6 +66,11 @@ export function App({
   const [theme, setTheme] = useState(() => themeRepo.getPreferences());
   const [adultSection, setAdultSection] = useState<AdultSection>(initialAdultSection);
   const [childTab, setChildTab] = useState<"videos" | "activities">("videos");
+  const [routinePreset, setRoutinePreset] = useState<RoutinePresetId>("unlimited");
+  const [routineSession, setRoutineSession] = useState<RoutineSession>(() =>
+    createRoutineSession("unlimited"),
+  );
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [gateAction, setGateAction] = useState<
     | { kind: "exit-child" }
     | { kind: "external-url"; url: string }
@@ -67,12 +80,23 @@ export function App({
   const state = controller.snapshot();
   const refresh = () => setRevision((revision) => revision + 1);
 
+  useEffect(() => {
+    if (state.mode !== "child" || routineSession.maxMinutes === undefined) return;
+    const interval = window.setInterval(() => setNowMs(Date.now()), 15_000);
+    return () => window.clearInterval(interval);
+  }, [state.mode, routineSession.maxMinutes]);
+
   const selectedProfileIndex = Math.max(
     0,
     state.profiles.findIndex((p) => p.id === state.selectedProfile.id),
   );
 
   if (state.mode === "child") {
+    const routineEnded = isRoutineEnded(routineSession, nowMs);
+    const remainingLabel = routineRemainingLabel(routineSession, nowMs);
+    const montessoriAllowed = state.selectedProfile.montessoriEnabled !== false;
+    const effectiveChildTab = montessoriAllowed ? childTab : "videos";
+
     return (
       <div className="child-stage" data-theme={theme.childTheme}>
         <header className="child-topbar">
@@ -91,55 +115,91 @@ export function App({
               </h1>
             </div>
           </div>
-          <button
-            type="button"
-            className="child-exit-btn"
-            aria-label="Salir del modo niño"
-            onClick={() => setGateAction({ kind: "exit-child" })}
-          >
-            <SignOut size={18} weight="duotone" aria-hidden="true" />
-            Salir
-          </button>
+          <div className="child-topbar-right">
+            {remainingLabel && !routineEnded && (
+              <span className="routine-remaining-pill" role="status">
+                <Clock size={16} weight="duotone" aria-hidden="true" />
+                {remainingLabel}
+              </span>
+            )}
+            <button
+              type="button"
+              className="child-exit-btn"
+              aria-label="Salir del modo niño"
+              onClick={() => setGateAction({ kind: "exit-child" })}
+            >
+              <SignOut size={18} weight="duotone" aria-hidden="true" />
+              Salir
+            </button>
+          </div>
         </header>
 
-        <nav className="child-nav-pills" aria-label="Espacio del niño">
-          <button
-            type="button"
-            className={`child-nav-pill${childTab === "videos" ? " child-nav-pill--active" : ""}`}
-            aria-pressed={childTab === "videos"}
-            onClick={() => setChildTab("videos")}
-          >
-            <FilmStrip size={22} weight="duotone" aria-hidden="true" />
-            Mis videos
-          </button>
-          <button
-            type="button"
-            className={`child-nav-pill${childTab === "activities" ? " child-nav-pill--active" : ""}`}
-            aria-pressed={childTab === "activities"}
-            onClick={() => setChildTab("activities")}
-          >
-            <Shapes size={22} weight="duotone" aria-hidden="true" />
-            Actividades
-          </button>
-        </nav>
+        {routineEnded ? (
+          <main className="child-main" aria-labelledby="bedtime-title">
+            <section className="bedtime-card" role="status" aria-live="polite">
+              <div className="bedtime-moon-badge" aria-hidden="true">
+                <MoonStars size={48} weight="duotone" />
+              </div>
+              <h2 id="bedtime-title">¡Hasta mañana, {state.selectedProfile.label}!</h2>
+              <p className="bedtime-copy">
+                La biblioteca se fue a descansar por hoy. Ahora es un lindo momento para dibujar, jugar o conversar en familia.
+              </p>
+              <button
+                type="button"
+                className="btn-secondary btn-lg"
+                onClick={() => setGateAction({ kind: "exit-child" })}
+              >
+                Volver al panel familiar (adultos)
+              </button>
+            </section>
+          </main>
+        ) : (
+          <>
+            {montessoriAllowed && (
+              <nav className="child-nav-pills" aria-label="Espacio del niño">
+                <button
+                  type="button"
+                  className={`child-nav-pill${effectiveChildTab === "videos" ? " child-nav-pill--active" : ""}`}
+                  aria-pressed={effectiveChildTab === "videos"}
+                  onClick={() => setChildTab("videos")}
+                >
+                  <FilmStrip size={22} weight="duotone" aria-hidden="true" />
+                  Mis videos
+                </button>
+                <button
+                  type="button"
+                  className={`child-nav-pill${effectiveChildTab === "activities" ? " child-nav-pill--active" : ""}`}
+                  aria-pressed={effectiveChildTab === "activities"}
+                  onClick={() => setChildTab("activities")}
+                >
+                  <Shapes size={22} weight="duotone" aria-hidden="true" />
+                  Actividades
+                </button>
+              </nav>
+            )}
 
-        <main className="child-main" aria-labelledby="app-title">
-          {childTab === "videos" ? (
-            <ChildLibrary
-              key={state.selectedProfile.id}
-              profileId={state.selectedProfile.id}
-              profileLabel={state.selectedProfile.label}
-              items={state.approvedItems}
-              readError={state.readError}
-              onRequestExternalUrl={(url) => setGateAction({ kind: "external-url", url })}
-            />
-          ) : (
-            <MontessoriHub
-              key={`montessori:${state.selectedProfile.id}`}
-              profileLabel={state.selectedProfile.label}
-            />
-          )}
-        </main>
+            <main className="child-main" aria-labelledby="app-title">
+              {effectiveChildTab === "videos" ? (
+                <ChildLibrary
+                  key={state.selectedProfile.id}
+                  profileId={state.selectedProfile.id}
+                  profileLabel={state.selectedProfile.label}
+                  items={state.approvedItems}
+                  readError={state.readError}
+                  onRequestExternalUrl={(url) => setGateAction({ kind: "external-url", url })}
+                  onVideoCompleted={() =>
+                    setRoutineSession((current) => recordVideoCompleted(current))
+                  }
+                />
+              ) : (
+                <MontessoriHub
+                  key={`montessori:${state.selectedProfile.id}`}
+                  profileLabel={state.selectedProfile.label}
+                />
+              )}
+            </main>
+          </>
+        )}
 
         {gateAction && (
           <ParentalMathModal
@@ -181,6 +241,10 @@ export function App({
 
   const launchChildMode = (profileId?: string) => {
     if (profileId) controller.selectProfile(profileId);
+    const now = Date.now();
+    setNowMs(now);
+    setRoutineSession(createRoutineSession(routinePreset, now));
+    setChildTab("videos");
     controller.setMode("child");
     refresh();
   };
@@ -264,6 +328,8 @@ export function App({
             <ProfilesManager
               state={state}
               theme={theme}
+              routinePreset={routinePreset}
+              onChangeRoutinePreset={setRoutinePreset}
               onChangeAdultTheme={(mode) => setTheme(themeRepo.setAdultTheme(mode))}
               onChangeChildTheme={(mode) => setTheme(themeRepo.setChildTheme(mode))}
               onSelectProfile={(profileId) => {
@@ -282,6 +348,11 @@ export function App({
               }}
               onChangeProfileColor={(profileId, color) => {
                 const ok = controller.setProfileColor(profileId, color);
+                refresh();
+                return ok;
+              }}
+              onUpdateProfileSettings={(profileId, settings) => {
+                const ok = controller.updateProfileSettings(profileId, settings);
                 refresh();
                 return ok;
               }}

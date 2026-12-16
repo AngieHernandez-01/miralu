@@ -1355,3 +1355,84 @@
   color: #fffdf9;
 }
 
+.routine-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  color: var(--forest);
+}
+
+.profile-parent-controls {
+  margin-top: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.mini-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.mini-toggle input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--forest);
+}
+
+.stage-pills {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.stage-pill {
+  padding: 0.2rem 0.62rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.stage-pill--active {
+  background: var(--bg-sage);
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
+.parent-guide-card {
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-sky);
+  border: 1px solid rgba(45, 91, 115, 0.16);
+  color: #214558;
+}
+
+[data-theme="dark"] .parent-guide-card {
+  color: #d6e7f0;
+}
+
+.parent-guide-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.45rem;
+}
+
+.parent-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-left: 1.1rem;
+  list-style: disc;
+  font-size: 0.92rem;
+}
+

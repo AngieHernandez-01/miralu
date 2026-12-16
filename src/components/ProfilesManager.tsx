@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Baby,
+  Clock,
   DeviceTablet,
   FilmStrip,
   Moon,
@@ -11,8 +12,13 @@ import {
 import type { LibrarySnapshot } from "../library-controller";
 import {
   PROFILE_COLOR_OPTIONS,
+  type AgeStage,
   type ProfileColor,
 } from "../profile-repository";
+import {
+  ROUTINE_PRESETS,
+  type RoutinePresetId,
+} from "../session-routine";
 import type { ThemeMode, ThemePreferences } from "../theme-repository";
 import { ProfileAvatar } from "../VideoCover";
 import type { AdultSection } from "./AdultHome";
@@ -20,12 +26,18 @@ import type { AdultSection } from "./AdultHome";
 export interface ProfilesManagerProps {
   state: LibrarySnapshot;
   theme: ThemePreferences;
+  routinePreset: RoutinePresetId;
+  onChangeRoutinePreset(preset: RoutinePresetId): void;
   onChangeAdultTheme(mode: ThemeMode): void;
   onChangeChildTheme(mode: ThemeMode): void;
   onSelectProfile(profileId: string): void;
   onCreateProfile(displayName: string, color?: ProfileColor): boolean;
   onRenameProfile(profileId: string, displayName: string): boolean;
   onChangeProfileColor(profileId: string, color: ProfileColor): boolean;
+  onUpdateProfileSettings(
+    profileId: string,
+    settings: { montessoriEnabled?: boolean; ageStage?: AgeStage },
+  ): boolean;
   onOpenChildMode(profileId: string): void;
   onNavigate(section: AdultSection): void;
 }
@@ -33,12 +45,15 @@ export interface ProfilesManagerProps {
 export function ProfilesManager({
   state,
   theme,
+  routinePreset,
+  onChangeRoutinePreset,
   onChangeAdultTheme,
   onChangeChildTheme,
   onSelectProfile,
   onCreateProfile,
   onRenameProfile,
   onChangeProfileColor,
+  onUpdateProfileSettings,
   onOpenChildMode,
   onNavigate,
 }: ProfilesManagerProps) {
@@ -197,6 +212,40 @@ export function ProfilesManager({
                           );
                         })}
                       </div>
+                      <div className="profile-parent-controls">
+                        <label className="mini-toggle">
+                          <input
+                            type="checkbox"
+                            checked={profile.montessoriEnabled !== false}
+                            disabled={state.readError !== null}
+                            onChange={(event) =>
+                              onUpdateProfileSettings(profile.id, {
+                                montessoriEnabled: event.currentTarget.checked,
+                              })
+                            }
+                          />
+                          <span>Rincón Montessori activo</span>
+                        </label>
+                        <div className="stage-pills" role="group" aria-label={`Etapa de ${profile.label}`}>
+                          {(["2-3", "4-5"] as const).map((stage) => {
+                            const activeStage = (profile.ageStage ?? "4-5") === stage;
+                            return (
+                              <button
+                                key={stage}
+                                type="button"
+                                className={`stage-pill${activeStage ? " stage-pill--active" : ""}`}
+                                aria-pressed={activeStage}
+                                disabled={state.readError !== null}
+                                onClick={() =>
+                                  onUpdateProfileSettings(profile.id, { ageStage: stage })
+                                }
+                              >
+                                {stage} años
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -240,6 +289,31 @@ export function ProfilesManager({
             );
           })}
         </ul>
+
+        <div className="surface-card theme-preferences-card">
+          <div className="routine-card-head">
+            <Clock size={22} weight="duotone" aria-hidden="true" />
+            <div>
+              <h3>Rutina de calma (límite suave de pantalla)</h3>
+              <p className="field-hint">
+                Elige cuántos videos o minutos durará la sesión del modo niño. Al terminar, la biblioteca se despide con calma sin alarmas bruscas.
+              </p>
+            </div>
+          </div>
+          <div className="level-pills" role="group" aria-label="Elegir rutina de calma">
+            {ROUTINE_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                className={`level-pill${routinePreset === preset.id ? " level-pill--active" : ""}`}
+                aria-pressed={routinePreset === preset.id}
+                onClick={() => onChangeRoutinePreset(preset.id)}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="surface-card theme-preferences-card">
           <h3>Apariencia y modo nocturno cálido</h3>

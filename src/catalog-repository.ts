@@ -46,6 +46,7 @@ export interface CatalogItem {
   category?: VideoCategory;
   seriesTitle?: string;
   episodeNumber?: number;
+  parentGuide?: readonly string[];
 }
 
 export interface AddVideoInput {
@@ -58,6 +59,7 @@ export interface AddVideoInput {
   category?: VideoCategory;
   seriesTitle?: string;
   episodeNumber?: number;
+  parentGuide?: readonly string[];
 }
 
 export interface ParsedVideoUrl {

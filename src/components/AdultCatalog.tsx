@@ -333,6 +333,17 @@ export function AdultCatalog({
               </p>
             </div>
 
+            {activePreview.parentGuide && activePreview.parentGuide.length > 0 && (
+              <div className="parent-guide-card">
+                <p className="parent-guide-title">Guía para acompañar (papás)</p>
+                <ul className="parent-guide-list">
+                  {activePreview.parentGuide.map((tip) => (
+                    <li key={tip}>{tip}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <div className="preview-modal-footer">
               <button
                 type="button"

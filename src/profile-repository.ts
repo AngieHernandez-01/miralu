@@ -3,6 +3,7 @@ import type { ApprovalStorage } from "./approval-repository";
 const STORAGE_KEY = "miralu.profiles.v1";
 
 export type ProfileColor = "sage" | "terracotta" | "honey" | "sky" | "plum";
+export type AgeStage = "2-3" | "4-5";
 
 export interface ProfileColorOption {
   id: ProfileColor;
@@ -24,6 +25,8 @@ export interface LocalProfile {
   id: string;
   label: string;
   color?: ProfileColor;
+  montessoriEnabled?: boolean;
+  ageStage?: AgeStage;
 }
 
 export interface ProfileRepository {
@@ -31,6 +34,10 @@ export interface ProfileRepository {
   createProfile(displayName: string, color?: ProfileColor): LocalProfile;
   renameProfile(profileId: string, displayName: string): LocalProfile;
   setProfileColor(profileId: string, color: ProfileColor): LocalProfile;
+  updateProfileSettings(
+    profileId: string,
+    settings: { montessoriEnabled?: boolean; ageStage?: AgeStage },
+  ): LocalProfile;
 }
 
 export class ProfileValidationError extends Error {
@@ -113,6 +120,12 @@ function decode(
     return parsed.profiles.map((profile) => {
       const normalized: LocalProfile = { id: profile.id, label: profile.label };
       if (isValidProfileColor(profile.color)) normalized.color = profile.color;
+      if (typeof profile.montessoriEnabled === "boolean") {
+        normalized.montessoriEnabled = profile.montessoriEnabled;
+      }
+      if (profile.ageStage === "2-3" || profile.ageStage === "4-5") {
+        normalized.ageStage = profile.ageStage;
+      }
       return normalized;
     });
   } catch {
@@ -175,6 +188,23 @@ export function createLocalProfileRepository(
         throw new ProfileValidationError("No se encontró el perfil seleccionado.");
       }
       const updated: LocalProfile = { ...profiles[index], color };
+      const next = profiles.map((profile, idx) => (idx === index ? updated : profile));
+      write(next);
+      return updated;
+    },
+    updateProfileSettings(profileId, settings) {
+      const profiles = read();
+      const index = profiles.findIndex((profile) => profile.id === profileId);
+      if (index === -1) {
+        throw new ProfileValidationError("No se encontró el perfil seleccionado.");
+      }
+      const updated: LocalProfile = { ...profiles[index] };
+      if (typeof settings.montessoriEnabled === "boolean") {
+        updated.montessoriEnabled = settings.montessoriEnabled;
+      }
+      if (settings.ageStage === "2-3" || settings.ageStage === "4-5") {
+        updated.ageStage = settings.ageStage;
+      }
       const next = profiles.map((profile, idx) => (idx === index ? updated : profile));
       write(next);
       return updated;
