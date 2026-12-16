@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SignOut } from "@phosphor-icons/react";
+import { FilmStrip, Shapes, SignOut } from "@phosphor-icons/react";
 import type { ApprovalRepository } from "./approval-repository";
 import type { CatalogRepository } from "./catalog-repository";
 import type { LibraryMode } from "./library-controller";
@@ -20,6 +20,7 @@ import {
 } from "./components/AdultNavigation";
 import { ChildLibrary } from "./components/ChildLibrary";
 import { MiraluLogo } from "./components/MiraluLogo";
+import { MontessoriHub } from "./components/MontessoriHub";
 import { ParentalMathModal } from "./components/ParentalMathModal";
 import { ProfilesManager } from "./components/ProfilesManager";
 
@@ -56,6 +57,7 @@ export function App({
   );
   const [theme, setTheme] = useState(() => themeRepo.getPreferences());
   const [adultSection, setAdultSection] = useState<AdultSection>(initialAdultSection);
+  const [childTab, setChildTab] = useState<"videos" | "activities">("videos");
   const [gateAction, setGateAction] = useState<
     | { kind: "exit-child" }
     | { kind: "external-url"; url: string }
@@ -100,15 +102,43 @@ export function App({
           </button>
         </header>
 
+        <nav className="child-nav-pills" aria-label="Espacio del niño">
+          <button
+            type="button"
+            className={`child-nav-pill${childTab === "videos" ? " child-nav-pill--active" : ""}`}
+            aria-pressed={childTab === "videos"}
+            onClick={() => setChildTab("videos")}
+          >
+            <FilmStrip size={22} weight="duotone" aria-hidden="true" />
+            Mis videos
+          </button>
+          <button
+            type="button"
+            className={`child-nav-pill${childTab === "activities" ? " child-nav-pill--active" : ""}`}
+            aria-pressed={childTab === "activities"}
+            onClick={() => setChildTab("activities")}
+          >
+            <Shapes size={22} weight="duotone" aria-hidden="true" />
+            Actividades
+          </button>
+        </nav>
+
         <main className="child-main" aria-labelledby="app-title">
-          <ChildLibrary
-            key={state.selectedProfile.id}
-            profileId={state.selectedProfile.id}
-            profileLabel={state.selectedProfile.label}
-            items={state.approvedItems}
-            readError={state.readError}
-            onRequestExternalUrl={(url) => setGateAction({ kind: "external-url", url })}
-          />
+          {childTab === "videos" ? (
+            <ChildLibrary
+              key={state.selectedProfile.id}
+              profileId={state.selectedProfile.id}
+              profileLabel={state.selectedProfile.label}
+              items={state.approvedItems}
+              readError={state.readError}
+              onRequestExternalUrl={(url) => setGateAction({ kind: "external-url", url })}
+            />
+          ) : (
+            <MontessoriHub
+              key={`montessori:${state.selectedProfile.id}`}
+              profileLabel={state.selectedProfile.label}
+            />
+          )}
         </main>
 
         {gateAction && (
