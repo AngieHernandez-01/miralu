@@ -1,75 +1,47 @@
-import { useEffect, useState } from "react";
-import { Sparkle } from "@phosphor-icons/react";
+import { useCallback, useState } from "react";
+import { SpeakerHigh, Sparkle } from "@phosphor-icons/react";
+import { usePointerDrag } from "../../hooks/usePointerDrag";
+import { speakCalmSpanish } from "../../montessori/calm-speech";
 import {
   checkPhonicsAnswer,
   PHONICS_LEVELS,
 } from "../../montessori/montessori-curriculum";
 import { PhonicsArtSvg } from "./NatureSymbols";
 
-interface LetterDrag {
-  letter: string;
-  x: number;
-  y: number;
-  startX: number;
-  startY: number;
-  dragging: boolean;
-}
-
 export function PhonicsLettersGame() {
   const [levelIndex, setLevelIndex] = useState(0);
   const [roundIndex, setRoundIndex] = useState(0);
   const [solved, setSolved] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
-  const [drag, setDrag] = useState<LetterDrag | null>(null);
-  const [hoverSlot, setHoverSlot] = useState(false);
 
   const level = PHONICS_LEVELS[levelIndex];
   const round = level.rounds[roundIndex];
 
-  const attemptLetter = (letter: string) => {
-    if (checkPhonicsAnswer(round, letter)) {
-      setSolved(true);
-      setHint(null);
-    } else {
-      setHint(`Pronuncia "${round.word}" despacito y escucha con qué letra empieza.`);
-    }
-  };
-
-  useEffect(() => {
-    if (!drag) return;
-
-    const isOverSlot = (x: number, y: number) =>
-      document.elementsFromPoint(x, y).some((el) => el.closest("[data-letter-slot]"));
-
-    const handleMove = (event: PointerEvent) => {
-      const moved =
-        drag.dragging ||
-        Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 6;
-      setDrag((prev) =>
-        prev ? { ...prev, x: event.clientX, y: event.clientY, dragging: moved } : null,
-      );
-      if (moved) setHoverSlot(isOverSlot(event.clientX, event.clientY));
-    };
-
-    const handleUp = (event: PointerEvent) => {
-      if (drag.dragging) {
-        if (isOverSlot(event.clientX, event.clientY)) attemptLetter(drag.letter);
+  const attemptLetter = useCallback(
+    (letter: string) => {
+      if (checkPhonicsAnswer(round, letter)) {
+        setSolved(true);
+        setHint(null);
+        speakCalmSpanish(`${round.letter}. ${round.word.toLowerCase()}`);
       } else {
-        attemptLetter(drag.letter);
+        setHint(`Pronuncia "${round.word}" despacito y escucha con qué letra empieza.`);
       }
-      setDrag(null);
-      setHoverSlot(false);
-    };
+    },
+    [round],
+  );
 
-    window.addEventListener("pointermove", handleMove);
-    window.addEventListener("pointerup", handleUp);
-    window.addEventListener("pointercancel", handleUp);
-    return () => {
-      window.removeEventListener("pointermove", handleMove);
-      window.removeEventListener("pointerup", handleUp);
-      window.removeEventListener("pointercancel", handleUp);
-    };
-  }, [drag, round]);
+  const resolveDropTarget = useCallback((x: number, y: number) => {
+    const over = document
+      .elementsFromPoint(x, y)
+      .some((el) => el.closest("[data-letter-slot]"));
+    return over ? "slot" : null;
+  }, []);
+
+  const { drag, hoverTarget, startDrag } = usePointerDrag<string, "slot">({
+    resolveDropTarget,
+    onDrop: (letter) => attemptLetter(letter),
+    onTap: (letter) => attemptLetter(letter),
+  });
 
   const switchLevel = (idx: number) => {
     setLevelIndex(idx);
@@ -98,9 +70,18 @@ export function PhonicsLettersGame() {
         <div>
           <h3>Vocales y letras</h3>
           <p className="child-subtitle">
-            Arrastra la letra de madera con la que empieza esta palabra.
+            Escucha la palabra y arrastra la letra de madera con la que empieza.
           </p>
         </div>
+        <button
+          type="button"
+          className="btn-secondary btn-sm"
+          aria-label={`Escuchar palabra ${round.word}`}
+          onClick={() => speakCalmSpanish(round.word.toLowerCase())}
+        >
+          <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
+          Escuchar
+        </button>
       </div>
 
       <div className="level-pills" role="group" aria-label="Nivel de letras">
@@ -122,7 +103,7 @@ export function PhonicsLettersGame() {
         <div className="phonics-word-display">
           <span
             data-letter-slot="true"
-            className={`letter-slot${solved ? " letter-slot--solved" : ""}${hoverSlot ? " shape-slot--hover" : ""}`}
+            className={`letter-slot${solved ? " letter-slot--solved" : ""}${hoverTarget ? " shape-slot--hover" : ""}`}
           >
             {solved ? round.letter : "_"}
           </span>
@@ -154,24 +135,14 @@ export function PhonicsLettersGame() {
       ) : (
         <div className="letter-choices" role="group" aria-label="Letras de madera">
           {round.choices.map((letter) => {
-            const isDragged = drag?.dragging && drag.letter === letter;
+            const isDragged = drag?.dragging && drag.payload === letter;
             return (
               <button
                 key={letter}
                 type="button"
                 className={`wooden-letter-tile draggable-piece${isDragged ? " draggable-piece--ghost" : ""}`}
                 aria-label={`Letra ${letter}`}
-                onPointerDown={(event) => {
-                  event.preventDefault();
-                  setDrag({
-                    letter,
-                    x: event.clientX,
-                    y: event.clientY,
-                    startX: event.clientX,
-                    startY: event.clientY,
-                    dragging: false,
-                  });
-                }}
+                onPointerDown={(event) => startDrag(letter, event)}
               >
                 {letter}
               </button>
@@ -186,7 +157,7 @@ export function PhonicsLettersGame() {
           style={{ left: drag.x, top: drag.y }}
           aria-hidden="true"
         >
-          {drag.letter}
+          {drag.payload}
         </div>
       )}
     </div>

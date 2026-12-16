@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { ArrowCounterClockwise, MinusCircle, PlusCircle, Sparkle } from "@phosphor-icons/react";
+import {
+  ArrowCounterClockwise,
+  MinusCircle,
+  PlusCircle,
+  SpeakerHigh,
+  Sparkle,
+} from "@phosphor-icons/react";
+import { speakCalmSpanish } from "../../montessori/calm-speech";
 import {
   COUNTING_LEVEL_TITLES,
   COUNTING_ROUNDS,
@@ -40,14 +47,25 @@ export function CountingSeedsGame() {
           <h3>Contar con semillas</h3>
           <p className="child-subtitle">{round.prompt}</p>
         </div>
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={() => setPlacedCount(0)}
-        >
-          <ArrowCounterClockwise size={18} weight="duotone" aria-hidden="true" />
-          Vaciar
-        </button>
+        <div className="studio-top-actions">
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            aria-label="Escuchar instrucción"
+            onClick={() => speakCalmSpanish(round.prompt)}
+          >
+            <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
+            Escuchar
+          </button>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => setPlacedCount(0)}
+          >
+            <ArrowCounterClockwise size={18} weight="duotone" aria-hidden="true" />
+            Vaciar
+          </button>
+        </div>
       </div>
 
       <div className="level-pills" role="group" aria-label="Nivel de conteo">
@@ -98,18 +116,24 @@ export function CountingSeedsGame() {
           )}
         </div>
 
-        <div className="seed-tray" aria-label="Bandeja de semillas">
+        <div className="seed-tray" role="group" aria-label="Toca los huecos para poner o quitar semillas">
           {Array.from({ length: Math.max(round.target, placedCount) }).map((_, idx) => {
             const filled = idx < placedCount;
             const extra = idx >= round.target;
             return (
-              <span
+              <button
                 key={idx}
+                type="button"
                 className={`seed-slot${filled ? " seed-slot--filled" : ""}${extra ? " seed-slot--extra" : ""}`}
-                aria-hidden="true"
+                aria-label={filled ? `Quitar semilla ${idx + 1}` : `Poner semilla ${idx + 1}`}
+                onClick={() => {
+                  const next = filled ? Math.max(0, placedCount - 1) : Math.min(12, placedCount + 1);
+                  setPlacedCount(next);
+                  if (next > placedCount) speakCalmSpanish(String(next));
+                }}
               >
                 {filled && <span className="wooden-seed" />}
-              </span>
+              </button>
             );
           })}
         </div>
@@ -128,7 +152,11 @@ export function CountingSeedsGame() {
             type="button"
             className="btn-primary btn-lg"
             disabled={placedCount >= 12}
-            onClick={() => setPlacedCount((c) => Math.min(12, c + 1))}
+            onClick={() => {
+              const next = Math.min(12, placedCount + 1);
+              setPlacedCount(next);
+              speakCalmSpanish(String(next));
+            }}
           >
             <PlusCircle size={22} weight="duotone" aria-hidden="true" />
             Poner 1 semilla

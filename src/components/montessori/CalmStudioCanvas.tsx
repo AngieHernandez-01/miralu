@@ -41,11 +41,13 @@ const STROKE_SIZES = [
 ] as const;
 
 function CroquisOverlaySvg({
+  svgRef,
   template,
   fills,
   interactive,
   onFillRegion,
 }: {
+  svgRef: React.RefObject<SVGSVGElement | null>;
   template: CroquisId;
   fills: Readonly<Record<string, string>>;
   interactive: boolean;
@@ -65,6 +67,8 @@ function CroquisOverlaySvg({
 
   return (
     <svg
+      ref={svgRef}
+      xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 900 480"
       className={`croquis-svg${interactive ? " croquis-svg--interactive" : ""}`}
       aria-hidden={!interactive}
@@ -214,10 +218,16 @@ function drawStamp(
   ctx.restore();
 }
 
+interface StudioSnapshot {
+  image: ImageData;
+  fills: Record<string, string>;
+}
+
 export function CalmStudioCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   const drawingRef = useRef(false);
-  const historyRef = useRef<ImageData[]>([]);
+  const historyRef = useRef<StudioSnapshot[]>([]);
   const [canUndo, setCanUndo] = useState(false);
   const [tool, setTool] = useState<ToolMode>("fill");
   const [activeColor, setActiveColor] = useState<string>(CALM_CRAYONS[2].hex);
@@ -245,12 +255,15 @@ export function CalmStudioCanvas() {
     resetPaper("butterfly");
   }, []);
 
-  const saveSnapshot = () => {
+  const saveSnapshot = (currentFills: Record<string, string> = regionFills) => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    const snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    historyRef.current = [...historyRef.current.slice(-14), snapshot];
+    const snapshot: StudioSnapshot = {
+      image: ctx.getImageData(0, 0, canvas.width, canvas.height),
+      fills: { ...currentFills },
+    };
+    historyRef.current = [...historyRef.current.slice(-19), snapshot];
     setCanUndo(true);
   };
 
@@ -260,7 +273,8 @@ export function CalmStudioCanvas() {
     if (!canvas || !ctx || historyRef.current.length === 0) return;
     const previous = historyRef.current[historyRef.current.length - 1];
     historyRef.current = historyRef.current.slice(0, -1);
-    ctx.putImageData(previous, 0, 0);
+    ctx.putImageData(previous.image, 0, 0);
+    setRegionFills(previous.fills);
     setCanUndo(historyRef.current.length > 0);
   };
 
@@ -328,13 +342,41 @@ export function CalmStudioCanvas() {
     canvasRef.current?.getContext("2d")?.restore();
   };
 
+  const triggerPngDownload = (dataUrl: string) => {
+    const link = document.createElement("a");
+    link.download = `miralu-${template}.png`;
+    link.href = dataUrl;
+    link.click();
+  };
+
   const downloadArtwork = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const link = document.createElement("a");
-    link.download = `miralu-${template}.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
+    const svgEl = svgRef.current;
+    if (!svgEl || template === "blank") {
+      triggerPngDownload(canvas.toDataURL("image/png"));
+      return;
+    }
+
+    const exportCanvas = document.createElement("canvas");
+    exportCanvas.width = canvas.width;
+    exportCanvas.height = canvas.height;
+    const exportCtx = exportCanvas.getContext("2d");
+    if (!exportCtx) {
+      triggerPngDownload(canvas.toDataURL("image/png"));
+      return;
+    }
+
+    exportCtx.drawImage(canvas, 0, 0);
+    const serialized = new XMLSerializer().serializeToString(svgEl);
+    const svgDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
+    const img = new Image();
+    img.onload = () => {
+      exportCtx.drawImage(img, 0, 0, exportCanvas.width, exportCanvas.height);
+      triggerPngDownload(exportCanvas.toDataURL("image/png"));
+    };
+    img.onerror = () => triggerPngDownload(canvas.toDataURL("image/png"));
+    img.src = svgDataUrl;
   };
 
   return (
@@ -510,12 +552,14 @@ export function CalmStudioCanvas() {
           onPointerCancel={endStroke}
         />
         <CroquisOverlaySvg
+          svgRef={svgRef}
           template={template}
           fills={regionFills}
           interactive={tool === "fill"}
-          onFillRegion={(regionId) =>
-            setRegionFills((prev) => ({ ...prev, [regionId]: activeColor }))
-          }
+          onFillRegion={(regionId) => {
+            saveSnapshot(regionFills);
+            setRegionFills((prev) => ({ ...prev, [regionId]: activeColor }));
+          }}
         />
       </div>
     </div>
