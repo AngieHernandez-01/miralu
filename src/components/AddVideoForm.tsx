@@ -3,8 +3,10 @@ import { CheckCircle, PaintBrush, PlusCircle } from "@phosphor-icons/react";
 import {
   DEFAULT_ACTIVITY_PROMPT,
   parseVideoUrl,
+  VIDEO_CATEGORIES,
   type AddVideoInput,
   type CoverTheme,
+  type VideoCategory,
 } from "../catalog-repository";
 import { VideoCover } from "../VideoCover";
 
@@ -36,6 +38,9 @@ export function AddVideoForm({
   const [title, setTitle] = useState("");
   const [activityPrompt, setActivityPrompt] = useState(DEFAULT_ACTIVITY_PROMPT);
   const [coverTheme, setCoverTheme] = useState<CoverTheme>("nature");
+  const [category, setCategory] = useState<VideoCategory>("familia");
+  const [seriesTitle, setSeriesTitle] = useState("");
+  const [episodeNumber, setEpisodeNumber] = useState("");
   const [approveNow, setApproveNow] = useState(true);
 
   let detectedKind: "youtube" | "direct" | null = null;
@@ -64,18 +69,24 @@ export function AddVideoForm({
           className="surface-card add-video-form"
           onSubmit={(event) => {
             event.preventDefault();
+            const parsedEp = Number.parseInt(episodeNumber, 10);
             const ok = onAddVideo(
               {
                 videoUrl,
                 title,
                 activityPrompt,
                 coverTheme,
+                category,
+                seriesTitle: seriesTitle.trim() || undefined,
+                episodeNumber: Number.isFinite(parsedEp) && parsedEp > 0 ? parsedEp : undefined,
               },
               approveNow,
             );
             if (ok) {
               setVideoUrl("");
               setTitle("");
+              setSeriesTitle("");
+              setEpisodeNumber("");
               setActivityPrompt(DEFAULT_ACTIVITY_PROMPT);
             }
           }}
@@ -140,6 +151,51 @@ export function AddVideoForm({
               disabled={disabled}
             />
           </div>
+
+          <div className="field-row">
+            <div className="field-group">
+              <label htmlFor="video-category-select">Categoría</label>
+              <select
+                id="video-category-select"
+                value={category}
+                onChange={(event) => setCategory(event.currentTarget.value as VideoCategory)}
+                disabled={disabled}
+              >
+                {VIDEO_CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.id}>{cat.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field-group">
+              <label htmlFor="video-series-input">Serie (opcional)</label>
+              <input
+                id="video-series-input"
+                type="text"
+                maxLength={60}
+                placeholder="Ej. Pequeño Jardín"
+                value={seriesTitle}
+                onChange={(event) => setSeriesTitle(event.currentTarget.value)}
+                disabled={disabled}
+              />
+            </div>
+          </div>
+
+          {seriesTitle.trim().length > 0 && (
+            <div className="field-group">
+              <label htmlFor="video-episode-input">Número de capítulo (opcional)</label>
+              <input
+                id="video-episode-input"
+                type="number"
+                min={1}
+                max={99}
+                placeholder="Ej. 1"
+                value={episodeNumber}
+                onChange={(event) => setEpisodeNumber(event.currentTarget.value)}
+                disabled={disabled}
+              />
+            </div>
+          )}
 
           <div className="field-group">
             <span className="field-label">Portada</span>

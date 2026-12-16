@@ -450,6 +450,61 @@
   border-color: var(--ink);
 }
 
+.catalog-filters-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.category-pill {
+  min-height: 36px;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+}
+
+.category-pill--active {
+  background: var(--bg-sage);
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
+.catalog-series-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.series-chip {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--bg-sage);
+  color: var(--forest);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.category-tag {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.child-category-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.15rem;
+}
+
 .catalog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));

@@ -37,6 +37,7 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     origin: "curated",
     coverTheme: "nature",
     durationLabel: "0:03 · Muestra",
+    category: "naturaleza",
   },
   {
     id: "sample-item-2",
@@ -48,6 +49,7 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     origin: "curated",
     coverTheme: "shapes",
     durationLabel: "0:03 · Muestra",
+    category: "formas-colores",
   },
   {
     id: "miralu-seed-1",
@@ -58,7 +60,10 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     license: "CC0",
     origin: "curated",
     coverTheme: "nature",
-    durationLabel: "1:00 · HD con audio",
+    durationLabel: "1:00 · HD narrado",
+    category: "naturaleza",
+    seriesTitle: "Pequeño Jardín",
+    episodeNumber: 1,
   },
 ];
 

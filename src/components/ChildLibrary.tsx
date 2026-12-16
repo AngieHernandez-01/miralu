@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, PlayCircle, Sparkle } from "@phosphor-icons/react";
+import { VIDEO_CATEGORIES, type VideoCategory } from "../catalog-repository";
 import type { SampleItem } from "../library-controller";
 import { VideoCover } from "../VideoCover";
 import { VideoPlayer } from "./VideoPlayer";
@@ -20,11 +21,20 @@ export function ChildLibrary({
   onRequestExternalUrl,
 }: ChildLibraryProps) {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<VideoCategory | "all">("all");
   const libraryHeading = useRef<HTMLHeadingElement>(null);
   const playerHeading = useRef<HTMLHeadingElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const restoreFocus = useRef(false);
   const playableItems = items.filter((item) => item.videoUrl);
+  const availableCategories = VIDEO_CATEGORIES.filter((cat) =>
+    playableItems.some((item) => item.category === cat.id),
+  );
+  const showCategoryTabs = playableItems.length >= 3 && availableCategories.length >= 2;
+  const visibleItems =
+    showCategoryTabs && selectedCategory !== "all"
+      ? playableItems.filter((item) => item.category === selectedCategory)
+      : playableItems;
   const activeItem = readError
     ? undefined
     : playableItems.find((item) => item.id === selectedItemId);
@@ -75,32 +85,63 @@ export function ChildLibrary({
               </p>
             </div>
           ) : (
-            <ul className="child-shelf child-card-list" hidden={Boolean(activeItem)}>
-              {playableItems.map((item) => (
-                <li className="child-card-item" key={item.id}>
+            <>
+              {showCategoryTabs && !activeItem && (
+                <div className="child-category-bar" role="group" aria-label="Categorías de videos">
                   <button
                     type="button"
-                    className="child-video-card"
-                    aria-label={`Ver video: ${item.title}`}
-                    onClick={(event) => {
-                      opener.current = event.currentTarget;
-                      setSelectedItemId(item.id);
-                    }}
+                    className={`category-pill${selectedCategory === "all" ? " category-pill--active" : ""}`}
+                    aria-pressed={selectedCategory === "all"}
+                    onClick={() => setSelectedCategory("all")}
                   >
-                    <div className="child-card-cover-wrap">
-                      <VideoCover itemId={item.id} theme={item.coverTheme} />
-                    </div>
-                    <span className="child-card-body">
-                      <span className="child-card-title">{item.title}</span>
-                      <span className="child-play-pill">
-                        <PlayCircle size={24} weight="fill" aria-hidden="true" />
-                        Ver video
-                      </span>
-                    </span>
+                    Todos
                   </button>
-                </li>
-              ))}
-            </ul>
+                  {availableCategories.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      className={`category-pill${selectedCategory === cat.id ? " category-pill--active" : ""}`}
+                      aria-pressed={selectedCategory === cat.id}
+                      onClick={() => setSelectedCategory(cat.id)}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <ul className="child-shelf child-card-list" hidden={Boolean(activeItem)}>
+                {visibleItems.map((item) => (
+                  <li className="child-card-item" key={item.id}>
+                    <button
+                      type="button"
+                      className="child-video-card"
+                      aria-label={`Ver video: ${item.title}`}
+                      onClick={(event) => {
+                        opener.current = event.currentTarget;
+                        setSelectedItemId(item.id);
+                      }}
+                    >
+                      <div className="child-card-cover-wrap">
+                        <VideoCover itemId={item.id} theme={item.coverTheme} />
+                      </div>
+                      <span className="child-card-body">
+                        {item.seriesTitle && (
+                          <span className="series-chip">
+                            {item.seriesTitle}
+                            {item.episodeNumber !== undefined ? ` · Cap. ${item.episodeNumber}` : ""}
+                          </span>
+                        )}
+                        <span className="child-card-title">{item.title}</span>
+                        <span className="child-play-pill">
+                          <PlayCircle size={24} weight="fill" aria-hidden="true" />
+                          Ver video
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
           {activeItem && (
             <div className="child-player-view">

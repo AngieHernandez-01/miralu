@@ -73,4 +73,24 @@ describe("catalog URL repository", () => {
     const repo = createLocalCatalogRepository(memoryStorage("{bad-json"));
     expect(repo.listCustomItems()).toEqual([]);
   });
+
+  it("persists category, series title, and episode number for custom series items", () => {
+    const storage = memoryStorage();
+    const repo = createLocalCatalogRepository(storage);
+
+    const ep2 = repo.addItem({
+      videoUrl: "https://example.org/ep2.mp4",
+      title: "La lluvia en el bosque",
+      category: "naturaleza",
+      seriesTitle: "Pequeño Jardín",
+      episodeNumber: 2,
+    });
+
+    expect(ep2.category).toBe("naturaleza");
+    expect(ep2.seriesTitle).toBe("Pequeño Jardín");
+    expect(ep2.episodeNumber).toBe(2);
+
+    const reloaded = createLocalCatalogRepository(storage);
+    expect(reloaded.listCustomItems()[0]).toEqual(ep2);
+  });
 });

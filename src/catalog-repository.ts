@@ -9,6 +9,25 @@ export type CatalogLicense =
 
 export type CoverTheme = "nature" | "shapes" | "sky" | "story";
 export type VideoSourceKind = "direct" | "youtube";
+export type VideoCategory =
+  | "naturaleza"
+  | "formas-colores"
+  | "calma"
+  | "cuentos"
+  | "familia";
+
+export interface VideoCategoryOption {
+  id: VideoCategory;
+  label: string;
+}
+
+export const VIDEO_CATEGORIES: readonly VideoCategoryOption[] = [
+  { id: "naturaleza", label: "Naturaleza" },
+  { id: "formas-colores", label: "Formas y colores" },
+  { id: "calma", label: "Calma y respiración" },
+  { id: "cuentos", label: "Cuentos y series" },
+  { id: "familia", label: "De la familia" },
+];
 
 export interface CatalogItem {
   id: string;
@@ -24,6 +43,9 @@ export interface CatalogItem {
   origin?: "curated" | "adult-url";
   coverTheme?: CoverTheme;
   durationLabel?: string;
+  category?: VideoCategory;
+  seriesTitle?: string;
+  episodeNumber?: number;
 }
 
 export interface AddVideoInput {
@@ -33,6 +55,9 @@ export interface AddVideoInput {
   creator?: string;
   license?: CatalogLicense;
   coverTheme?: CoverTheme;
+  category?: VideoCategory;
+  seriesTitle?: string;
+  episodeNumber?: number;
 }
 
 export interface ParsedVideoUrl {
@@ -160,6 +185,26 @@ function isValidTheme(value: unknown): value is CoverTheme {
   return value === "nature" || value === "shapes" || value === "sky" || value === "story";
 }
 
+export function isValidCategory(value: unknown): value is VideoCategory {
+  return (
+    value === "naturaleza" ||
+    value === "formas-colores" ||
+    value === "calma" ||
+    value === "cuentos" ||
+    value === "familia"
+  );
+}
+
+export function getCategoryLabel(category?: VideoCategory): string {
+  return VIDEO_CATEGORIES.find((c) => c.id === category)?.label ?? "General";
+}
+
+function normalizeEpisodeNumber(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
+  const rounded = Math.trunc(value);
+  return rounded >= 1 && rounded <= 99 ? rounded : undefined;
+}
+
 function decode(raw: string | null): CatalogItem[] {
   if (raw === null) return [];
   try {
@@ -178,7 +223,7 @@ function decode(raw: string | null): CatalogItem[] {
       ) {
         continue;
       }
-      items.push({
+      const item: CatalogItem = {
         id: entry.id,
         title: entry.title,
         activityPrompt: entry.activityPrompt,
@@ -191,7 +236,14 @@ function decode(raw: string | null): CatalogItem[] {
         sourceUrl: typeof entry.sourceUrl === "string" ? entry.sourceUrl : entry.videoUrl,
         origin: "adult-url",
         coverTheme: isValidTheme(entry.coverTheme) ? entry.coverTheme : "story",
-      });
+        category: isValidCategory(entry.category) ? entry.category : "familia",
+      };
+      if (typeof entry.seriesTitle === "string" && entry.seriesTitle.trim().length > 0) {
+        item.seriesTitle = entry.seriesTitle.trim();
+      }
+      const ep = normalizeEpisodeNumber(entry.episodeNumber);
+      if (ep !== undefined) item.episodeNumber = ep;
+      items.push(item);
     }
     return items;
   } catch {
@@ -218,13 +270,20 @@ function createValidatedItem(input: AddVideoInput, existingIds: Set<string>): Ca
     : parsed.sourceKind === "youtube"
       ? "story"
       : "nature";
+  const category: VideoCategory = isValidCategory(input.category) ? input.category : "familia";
+  const seriesRaw = (input.seriesTitle ?? "").trim();
+  const seriesTitle =
+    seriesRaw.length > 0
+      ? normalizeOptionalText(seriesRaw, "", "El nombre de la serie", 60)
+      : undefined;
+  const episodeNumber = seriesTitle ? normalizeEpisodeNumber(input.episodeNumber) : undefined;
 
   let id = `adult-video-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   while (existingIds.has(id)) {
     id = `adult-video-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   }
 
-  return {
+  const item: CatalogItem = {
     id,
     title,
     activityPrompt,
@@ -237,7 +296,11 @@ function createValidatedItem(input: AddVideoInput, existingIds: Set<string>): Ca
     sourceUrl: parsed.externalUrl,
     origin: "adult-url",
     coverTheme,
+    category,
   };
+  if (seriesTitle) item.seriesTitle = seriesTitle;
+  if (episodeNumber !== undefined) item.episodeNumber = episodeNumber;
+  return item;
 }
 
 export function createLocalCatalogRepository(storage: CatalogStorage): CatalogRepository {

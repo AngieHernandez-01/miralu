@@ -8,6 +8,11 @@ import {
   X,
   XCircle,
 } from "@phosphor-icons/react";
+import {
+  getCategoryLabel,
+  VIDEO_CATEGORIES,
+  type VideoCategory,
+} from "../catalog-repository";
 import type { LibrarySnapshot } from "../library-controller";
 import { ProfileAvatar, VideoCover } from "../VideoCover";
 import type { AdultSection } from "./AdultHome";
@@ -34,6 +39,7 @@ export function AdultCatalog({
 }: AdultCatalogProps) {
   const [preview, setPreview] = useState<{ profileId: string; itemId: string } | null>(null);
   const [filter, setFilter] = useState<CatalogFilter>("all");
+  const [categoryFilter, setCategoryFilter] = useState<VideoCategory | "all">("all");
 
   const approvedIds = new Set(state.approvedItems.map((item) => item.id));
   const activePreview =
@@ -45,9 +51,14 @@ export function AdultCatalog({
     if (preview && preview.profileId !== state.selectedProfile.id) setPreview(null);
   }, [preview, state.selectedProfile.id]);
 
+  const availableCategories = VIDEO_CATEGORIES.filter((cat) =>
+    state.catalog.some((item) => item.category === cat.id),
+  );
+
   const filteredCatalog = state.catalog.filter((item) => {
-    if (filter === "approved") return approvedIds.has(item.id);
-    if (filter === "unapproved") return !approvedIds.has(item.id);
+    if (filter === "approved" && !approvedIds.has(item.id)) return false;
+    if (filter === "unapproved" && approvedIds.has(item.id)) return false;
+    if (categoryFilter !== "all" && item.category !== categoryFilter) return false;
     return true;
   });
 
@@ -116,33 +127,66 @@ export function AdultCatalog({
         </div>
       </div>
 
-      <div className="filter-bar" role="group" aria-label="Filtrar catálogo">
-        {(
-          [
-            { id: "all", label: `Todos (${state.catalog.length})` },
-            { id: "approved", label: `Aprobados (${state.approvedItems.length})` },
-            {
-              id: "unapproved",
-              label: `Sin aprobar (${Math.max(0, state.catalog.length - state.approvedItems.length)})`,
-            },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            className={`filter-pill${filter === tab.id ? " filter-pill--active" : ""}`}
-            aria-pressed={filter === tab.id}
-            onClick={() => setFilter(tab.id)}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className="catalog-filters-stack">
+        <div className="filter-bar" role="group" aria-label="Filtrar por aprobación">
+          {(
+            [
+              { id: "all", label: `Todos (${state.catalog.length})` },
+              { id: "approved", label: `Aprobados (${state.approvedItems.length})` },
+              {
+                id: "unapproved",
+                label: `Sin aprobar (${Math.max(0, state.catalog.length - state.approvedItems.length)})`,
+              },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              className={`filter-pill${filter === tab.id ? " filter-pill--active" : ""}`}
+              aria-pressed={filter === tab.id}
+              onClick={() => setFilter(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {availableCategories.length > 0 && (
+          <div className="filter-bar" role="group" aria-label="Filtrar por categoría">
+            <button
+              type="button"
+              className={`category-pill${categoryFilter === "all" ? " category-pill--active" : ""}`}
+              aria-pressed={categoryFilter === "all"}
+              onClick={() => setCategoryFilter("all")}
+            >
+              Todas las categorías
+            </button>
+            {availableCategories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                className={`category-pill${categoryFilter === cat.id ? " category-pill--active" : ""}`}
+                aria-pressed={categoryFilter === cat.id}
+                onClick={() => setCategoryFilter(cat.id)}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {filteredCatalog.length === 0 ? (
         <div className="empty-state-card">
           <p className="empty-state">No hay videos en esta vista.</p>
-          <button type="button" className="btn-secondary" onClick={() => setFilter("all")}>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => {
+              setFilter("all");
+              setCategoryFilter("all");
+            }}
+          >
             Ver todo el catálogo
           </button>
         </div>
@@ -183,6 +227,19 @@ export function AdultCatalog({
                   </div>
                 </div>
                 <div className="catalog-card-content">
+                  {(item.seriesTitle || item.category) && (
+                    <div className="catalog-series-row">
+                      {item.seriesTitle && (
+                        <span className="series-chip">
+                          {item.seriesTitle}
+                          {item.episodeNumber !== undefined ? ` · Cap. ${item.episodeNumber}` : ""}
+                        </span>
+                      )}
+                      {item.category && (
+                        <span className="category-tag">{getCategoryLabel(item.category)}</span>
+                      )}
+                    </div>
+                  )}
                   <div className="catalog-card-head">
                     <h3>{item.title}</h3>
                     {item.durationLabel && (
