@@ -2025,6 +2025,261 @@ button:disabled {
   color: #b17a1a;
 }
 
+.montessori-card--sky .montessori-card-icon {
+  background: var(--bg-sky);
+  color: #2d5b73;
+}
+
+.montessori-card-badge {
+  margin-top: auto;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.level-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.level-pill,
+.size-pill {
+  min-height: 40px;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.level-pill--active,
+.size-pill--active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #fffdf9;
+}
+
+[data-theme="dark"] .level-pill--active,
+[data-theme="dark"] .size-pill--active {
+  background: #3d7d67;
+  border-color: #3d7d67;
+  color: #fffdf9;
+}
+
+.wooden-tray--many {
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+}
+
+.draggable-piece {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.draggable-piece:active {
+  cursor: grabbing;
+}
+
+.draggable-piece--ghost {
+  opacity: 0.32;
+  transform: scale(0.95);
+}
+
+.shape-slot--hover,
+.color-bowl-card--hover,
+.puzzle-slot--hover {
+  border-color: var(--terracotta) !important;
+  box-shadow: 0 0 0 4px rgba(212, 117, 85, 0.25);
+  transform: scale(1.03);
+}
+
+.floating-drag-piece {
+  position: fixed;
+  z-index: 90;
+  width: 96px;
+  height: 96px;
+  transform: translate(-50%, -50%) scale(1.12);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 12px 20px rgba(34, 48, 41, 0.28));
+}
+
+.floating-drag-token {
+  position: fixed;
+  z-index: 90;
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  border: 3px solid #fffdf9;
+  transform: translate(-50%, -50%) scale(1.12);
+  pointer-events: none;
+  box-shadow: 0 12px 24px rgba(34, 48, 41, 0.28);
+}
+
+.floating-drag-puzzle {
+  position: fixed;
+  z-index: 90;
+  width: 150px;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 3px solid #fffdf9;
+  transform: translate(-50%, -50%) scale(1.06);
+  pointer-events: none;
+  box-shadow: 0 16px 32px rgba(34, 48, 41, 0.32);
+}
+
+.celebration-copy {
+  flex: 1;
+}
+
+.color-bowls-grid--five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/* Wooden Puzzle */
+.puzzle-board-grid {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  background: #dfd1b8;
+  border: 2px solid #c8b698;
+  box-shadow: inset 0 2px 8px rgba(34, 48, 41, 0.14);
+}
+
+[data-theme="dark"] .puzzle-board-grid {
+  background: #2b3530;
+  border-color: rgba(242, 237, 227, 0.18);
+}
+
+.puzzle-slot {
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px dashed rgba(34, 48, 41, 0.22);
+  background: var(--bg-surface);
+}
+
+.puzzle-slot--placed {
+  border: 2px solid transparent;
+  opacity: 1;
+}
+
+.puzzle-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.puzzle-svg--faded {
+  opacity: 0.22;
+  filter: grayscale(40%);
+}
+
+.puzzle-tray {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-soft);
+  border: 2px solid var(--border);
+}
+
+.puzzle-piece {
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2.5px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.puzzle-piece--selected {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px rgba(36, 79, 68, 0.25);
+  transform: translateY(-3px);
+}
+
+/* Art Studio */
+.studio-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.studio-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.studio-tool-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.studio-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 42px;
+  padding: 0.45rem 0.95rem;
+  border-radius: 14px;
+  background: var(--bg-surface-soft);
+  border: 1.5px solid var(--border);
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.studio-tool-btn--active {
+  background: var(--bg-sage);
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
+.template-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.template-strip-label {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 780px) {
+  .color-bowls-grid--five {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .puzzle-tray {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .montessori-card-title {
   font-size: 1.32rem;
   font-weight: 800;
