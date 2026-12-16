@@ -148,7 +148,7 @@ describe("local approval library UI", () => {
     expect(markup).toContain(LOCAL_PROFILES[0].label);
   });
 
-  it("renders the guided Agregar video URL form with license confirmation and offline activity prompt", () => {
+  it("renders the simplified Agregar video form supporting YouTube and direct URLs", () => {
     const markup = renderToStaticMarkup(
       createElement(App, {
         repository: memoryRepository(),
@@ -156,11 +156,10 @@ describe("local approval library UI", () => {
       }),
     );
 
-    expect(markup).toContain("Agregar video por URL");
-    expect(markup).toContain("URL directa del video");
-    expect(markup).toContain("Licencia");
-    expect(markup).toContain("Actividad sin pantalla");
+    expect(markup).toContain("Agregar video");
+    expect(markup).toContain("Pega el enlace del video");
     expect(markup).toContain("YouTube");
+    expect(markup).toContain("Actividad al terminar");
   });
 
   it("keeps child mode completely separated from adult navigation chrome", () => {

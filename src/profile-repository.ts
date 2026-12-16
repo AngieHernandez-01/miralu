@@ -21,8 +21,8 @@ export class ProfileValidationError extends Error {
 }
 
 export const DEFAULT_LOCAL_PROFILES: readonly LocalProfile[] = [
-  { id: "sample-profile-1", label: "Perfil de prueba 1" },
-  { id: "sample-profile-2", label: "Perfil de prueba 2" },
+  { id: "sample-profile-1", label: "Luna" },
+  { id: "sample-profile-2", label: "Mateo" },
 ];
 
 const INVALID_EDGE_OR_CONTROL = /(^\s|\s$|[\x00-\x1f\x7f])/;

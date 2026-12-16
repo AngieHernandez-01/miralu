@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import {
   ArrowLeft,
+  ArrowSquareOut,
   Baby,
   CheckCircle,
   Compass,
@@ -8,8 +9,8 @@ import {
   Eye,
   FilmStrip,
   House,
-  Info,
   LinkSimple,
+  LockSimple,
   PaintBrush,
   PencilSimple,
   PlayCircle,
@@ -23,14 +24,19 @@ import {
 } from "@phosphor-icons/react";
 import type { ApprovalRepository } from "./approval-repository";
 import {
-  ALLOWED_LICENSES,
+  DEFAULT_ACTIVITY_PROMPT,
+  parseVideoUrl,
   type AddVideoInput,
-  type CatalogLicense,
   type CatalogRepository,
   type CoverTheme,
 } from "./catalog-repository";
 import type { LibraryMode, LibrarySnapshot, SampleItem } from "./library-controller";
 import { createLocalLibraryController } from "./library-controller";
+import {
+  createMathChallenge,
+  verifyMathAnswer,
+  type MathChallenge,
+} from "./parental-gate";
 import type { ProfileRepository } from "./profile-repository";
 import { activityIsVisible, transitionPlayback } from "./playback-state";
 import { ProfileAvatar, VideoCover } from "./VideoCover";
@@ -51,6 +57,7 @@ interface ChildLibraryProps {
   profileLabel: string;
   items: readonly SampleItem[];
   readError?: string | null;
+  onRequestExternalUrl?: (url: string) => void;
 }
 
 const COVER_THEMES: readonly { id: CoverTheme; label: string }[] = [
@@ -60,20 +67,170 @@ const COVER_THEMES: readonly { id: CoverTheme; label: string }[] = [
   { id: "story", label: "Cuento" },
 ];
 
-const ACTIVITY_INSPIRATION: readonly string[] = [
+const QUICK_ACTIVITIES: readonly string[] = [
+  DEFAULT_ACTIVITY_PROMPT,
   "Dibuja el personaje o animal que más te gustó del video.",
   "Busca en casa dos objetos que tengan el mismo color que viste.",
-  "Cuéntale a un adulto qué pasó al principio y al final.",
 ];
 
-function LocalVideoPlayer({ item, context }: { item: SampleItem; context: "adult" | "child" }) {
+function ParentalMathModal({
+  title,
+  description,
+  confirmLabel,
+  onCancel,
+  onSuccess,
+}: {
+  title: string;
+  description: string;
+  confirmLabel: string;
+  onCancel(): void;
+  onSuccess(): void;
+}) {
+  const [challenge, setChallenge] = useState<MathChallenge>(() => createMathChallenge());
+  const [answer, setAnswer] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  return (
+    <div
+      className="modal-backdrop"
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onCancel();
+      }}
+    >
+      <div
+        className="exit-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="parental-gate-title"
+      >
+        <div className="exit-modal-badge" aria-hidden="true">
+          <LockSimple size={28} weight="duotone" />
+        </div>
+        <h2 id="parental-gate-title">{title}</h2>
+        <p>{description}</p>
+        <div className="math-challenge-box" aria-live="polite">
+          <span className="math-challenge-label">Verificación para adultos</span>
+          <strong className="math-challenge-question">{challenge.question}</strong>
+        </div>
+        <form
+          className="math-challenge-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (verifyMathAnswer(challenge, answer)) {
+              onSuccess();
+            } else {
+              setError("Respuesta incorrecta. Intenta con esta nueva operación.");
+              setChallenge(createMathChallenge());
+              setAnswer("");
+            }
+          }}
+        >
+          <label htmlFor="parental-math-input" className="sr-only">
+            Escribe el resultado numérico
+          </label>
+          <input
+            id="parental-math-input"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="Escribe el resultado"
+            value={answer}
+            onChange={(event) => {
+              setAnswer(event.currentTarget.value);
+              if (error) setError(null);
+            }}
+          />
+          {error && (
+            <p className="math-error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="exit-modal-actions">
+            <button type="button" className="btn-secondary" onClick={onCancel}>
+              Seguir en modo niño
+            </button>
+            <button type="submit" className="btn-primary">
+              {confirmLabel}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function LocalVideoPlayer({
+  item,
+  context,
+  onRequestExternalUrl,
+}: {
+  item: SampleItem;
+  context: "adult" | "child";
+  onRequestExternalUrl?: (url: string) => void;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playbackStatus, dispatch] = useReducer(transitionPlayback, "ready");
+  const [youtubeFinished, setYoutubeFinished] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
     return () => video?.pause();
   }, []);
+
+  if (item.sourceKind === "youtube") {
+    return (
+      <div className={`local-player local-player--${context}`}>
+        <div className="video-frame video-frame--embed">
+          <iframe
+            className="youtube-embed"
+            src={item.videoUrl}
+            title={`${context === "adult" ? "Vista previa adulta" : "Video infantil"}: ${item.title}`}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
+        {context === "child" && (
+          <div className="youtube-child-controls">
+            {!youtubeFinished && (
+              <button
+                type="button"
+                className="btn-primary btn-lg"
+                onClick={() => setYoutubeFinished(true)}
+              >
+                <CheckCircle size={20} weight="duotone" aria-hidden="true" />
+                ¡Ya terminé de verlo!
+              </button>
+            )}
+            {item.externalUrl && onRequestExternalUrl && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => onRequestExternalUrl(item.externalUrl!)}
+              >
+                <ArrowSquareOut size={18} weight="duotone" aria-hidden="true" />
+                Abrir en YouTube (adultos)
+              </button>
+            )}
+          </div>
+        )}
+        {context === "child" && youtubeFinished && (
+          <div className="activity-celebration" role="status" aria-live="polite">
+            <div className="activity-celebration-icon" aria-hidden="true">
+              <PaintBrush size={28} weight="duotone" />
+            </div>
+            <div>
+              <p className="activity-celebration-kicker">¡Hora de crear sin pantalla!</p>
+              <p className="activity-celebration-text">
+                <strong>Actividad sin pantalla:</strong> {item.activityPrompt}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={`local-player local-player--${context}`}>
@@ -120,6 +277,7 @@ export function ChildLibrary({
   profileLabel,
   items,
   readError = null,
+  onRequestExternalUrl,
 }: ChildLibraryProps) {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const libraryHeading = useRef<HTMLHeadingElement>(null);
@@ -158,7 +316,7 @@ export function ChildLibrary({
             Biblioteca aprobada de {profileLabel}
           </h2>
           <p className="child-subtitle">
-            Elige una portada para comenzar. Sin anuncios ni videos inesperados.
+            Elige una portada para comenzar.
           </p>
         </div>
       )}
@@ -220,7 +378,12 @@ export function ChildLibrary({
                 </button>
                 <h3 ref={playerHeading} tabIndex={-1}>{activeItem.title}</h3>
               </div>
-              <LocalVideoPlayer key={`${profileId}:${activeItem.id}`} item={activeItem} context="child" />
+              <LocalVideoPlayer
+                key={`${profileId}:${activeItem.id}`}
+                item={activeItem}
+                context="child"
+                onRequestExternalUrl={onRequestExternalUrl}
+              />
             </div>
           )}
         </>
@@ -238,39 +401,29 @@ function AddVideoWorkspace({
   disabled: boolean;
   onAddVideo(input: AddVideoInput, approveNow: boolean): boolean;
 }) {
-  const [title, setTitle] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
-  const [creator, setCreator] = useState("");
-  const [license, setLicense] = useState<CatalogLicense>("CC0");
-  const [rightsConfirmed, setRightsConfirmed] = useState(false);
-  const [activityPrompt, setActivityPrompt] = useState("");
+  const [title, setTitle] = useState("");
+  const [activityPrompt, setActivityPrompt] = useState(DEFAULT_ACTIVITY_PROMPT);
   const [coverTheme, setCoverTheme] = useState<CoverTheme>("nature");
   const [approveNow, setApproveNow] = useState(true);
 
-  const previewTitle = title.trim() || "Tu nuevo video tranquilo";
-  const previewCreator = creator.trim() || "Creador o fuente";
-  const previewPrompt =
-    activityPrompt.trim() || "Aquí aparecerá la actividad sin pantalla al terminar el video.";
+  let detectedKind: "youtube" | "direct" | null = null;
+  if (videoUrl.trim()) {
+    try {
+      detectedKind = parseVideoUrl(videoUrl).sourceKind;
+    } catch {
+      detectedKind = null;
+    }
+  }
 
   return (
     <section className="adult-section" aria-labelledby="add-video-title">
       <div className="section-header">
         <div>
-          <p className="section-kicker">Curaduría familiar</p>
-          <h2 id="add-video-title">Agregar video por URL</h2>
+          <p className="section-kicker">Rápido y sencillo</p>
+          <h2 id="add-video-title">Agregar video</h2>
           <p className="section-subtitle">
-            Complementa el catálogo con enlaces directos de video (.mp4 o .webm) con licencia verificada y su actividad sin pantalla.
-          </p>
-        </div>
-      </div>
-
-      <div className="info-callout" role="note">
-        <Info size={22} weight="duotone" aria-hidden="true" className="info-callout-icon" />
-        <div>
-          <strong>¿Qué enlaces se aceptan?</strong>
-          <p>
-            Usa URLs directas HTTPS de fuentes abiertas (como Wikimedia Commons) o archivos propios. Los enlaces de{" "}
-            <strong>YouTube</strong> y redes sociales no se admiten en el modo infantil porque no permiten eliminar recomendaciones ni garantizar licencias de reutilización.
+            Pega un enlace de YouTube o un video directo (.mp4 / .webm) y listo.
           </p>
         </div>
       </div>
@@ -282,50 +435,51 @@ function AddVideoWorkspace({
             event.preventDefault();
             const ok = onAddVideo(
               {
-                title,
                 videoUrl,
-                creator,
-                license,
-                rightsConfirmed,
+                title,
                 activityPrompt,
                 coverTheme,
               },
               approveNow,
             );
             if (ok) {
-              setTitle("");
               setVideoUrl("");
-              setCreator("");
-              setRightsConfirmed(false);
-              setActivityPrompt("");
+              setTitle("");
+              setActivityPrompt(DEFAULT_ACTIVITY_PROMPT);
             }
           }}
         >
-          <div className="form-step">
-            <span className="step-badge">1</span>
-            <h3>Enlace y título</h3>
-          </div>
-
           <div className="field-group">
-            <label htmlFor="video-url-input">URL directa del video (HTTPS)</label>
+            <label htmlFor="video-url-input">Pega el enlace del video</label>
             <input
               id="video-url-input"
               type="url"
-              placeholder="https://upload.wikimedia.org/.../video.webm"
+              placeholder="https://www.youtube.com/watch?v=... o enlace .mp4"
               value={videoUrl}
               onChange={(event) => setVideoUrl(event.currentTarget.value)}
               disabled={disabled}
             />
-            <span className="field-hint">Debe terminar en .mp4, .webm u .ogg.</span>
+            {detectedKind === "youtube" && (
+              <span className="detected-pill">
+                <CheckCircle size={16} weight="duotone" aria-hidden="true" />
+                Video de YouTube listo para agregar
+              </span>
+            )}
+            {detectedKind === "direct" && (
+              <span className="detected-pill">
+                <CheckCircle size={16} weight="duotone" aria-hidden="true" />
+                Archivo de video directo listo para agregar
+              </span>
+            )}
           </div>
 
           <div className="field-group">
-            <label htmlFor="video-title-input">Título del video</label>
+            <label htmlFor="video-title-input">Nombre del video (opcional)</label>
             <input
               id="video-title-input"
               type="text"
               maxLength={80}
-              placeholder="Ej. Mariposa monarca descansando"
+              placeholder="Ej. Cuento de la mariposa"
               value={title}
               onChange={(event) => setTitle(event.currentTarget.value)}
               disabled={disabled}
@@ -333,7 +487,31 @@ function AddVideoWorkspace({
           </div>
 
           <div className="field-group">
-            <span className="field-label">Portada ilustrada para el niño</span>
+            <label htmlFor="video-activity-input">Actividad al terminar</label>
+            <div className="prompt-suggestions" aria-label="Elegir actividad rápida">
+              {QUICK_ACTIVITIES.map((idea) => (
+                <button
+                  key={idea}
+                  type="button"
+                  className={`suggestion-chip${activityPrompt === idea ? " suggestion-chip--active" : ""}`}
+                  onClick={() => setActivityPrompt(idea)}
+                >
+                  {idea}
+                </button>
+              ))}
+            </div>
+            <input
+              id="video-activity-input"
+              type="text"
+              maxLength={160}
+              value={activityPrompt}
+              onChange={(event) => setActivityPrompt(event.currentTarget.value)}
+              disabled={disabled}
+            />
+          </div>
+
+          <div className="field-group">
+            <span className="field-label">Portada</span>
             <div className="theme-picker" role="group" aria-label="Estilo de portada">
               {COVER_THEMES.map((themeOption) => (
                 <button
@@ -344,86 +522,6 @@ function AddVideoWorkspace({
                   onClick={() => setCoverTheme(themeOption.id)}
                 >
                   {themeOption.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="form-divider" />
-
-          <div className="form-step">
-            <span className="step-badge">2</span>
-            <h3>Fuente y licencia</h3>
-          </div>
-
-          <div className="field-row">
-            <div className="field-group">
-              <label htmlFor="video-creator-input">Creador o fuente</label>
-              <input
-                id="video-creator-input"
-                type="text"
-                maxLength={80}
-                placeholder="Ej. Truem · Wikimedia Commons"
-                value={creator}
-                onChange={(event) => setCreator(event.currentTarget.value)}
-                disabled={disabled}
-              />
-            </div>
-
-            <div className="field-group">
-              <label htmlFor="video-license-select">Licencia</label>
-              <select
-                id="video-license-select"
-                value={license}
-                onChange={(event) => setLicense(event.currentTarget.value as CatalogLicense)}
-                disabled={disabled}
-              >
-                {ALLOWED_LICENSES.map((option) => (
-                  <option key={option} value={option}>{option}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <label className="checkbox-row">
-            <input
-              type="checkbox"
-              checked={rightsConfirmed}
-              onChange={(event) => setRightsConfirmed(event.currentTarget.checked)}
-              disabled={disabled}
-            />
-            <span>
-              Confirmo que revisé la fuente y la licencia de este video para usarlo de forma segura con mi familia.
-            </span>
-          </label>
-
-          <div className="form-divider" />
-
-          <div className="form-step">
-            <span className="step-badge">3</span>
-            <h3>Actividad sin pantalla</h3>
-          </div>
-
-          <div className="field-group">
-            <label htmlFor="video-activity-input">Actividad sin pantalla al terminar el video</label>
-            <textarea
-              id="video-activity-input"
-              rows={3}
-              maxLength={160}
-              placeholder="Ej. Dibuja las alas de la mariposa con dos colores cálidos."
-              value={activityPrompt}
-              onChange={(event) => setActivityPrompt(event.currentTarget.value)}
-              disabled={disabled}
-            />
-            <div className="prompt-suggestions" aria-label="Ideas de actividades">
-              {ACTIVITY_INSPIRATION.map((idea) => (
-                <button
-                  key={idea}
-                  type="button"
-                  className="suggestion-chip"
-                  onClick={() => setActivityPrompt(idea)}
-                >
-                  + {idea}
                 </button>
               ))}
             </div>
@@ -444,24 +542,21 @@ function AddVideoWorkspace({
           <div className="form-actions">
             <button type="submit" className="btn-primary btn-lg" disabled={disabled}>
               <PlusCircle size={20} weight="duotone" aria-hidden="true" />
-              Guardar video en el catálogo
+              Agregar video
             </button>
           </div>
         </form>
 
         <aside className="live-preview-column" aria-label="Vista previa de tarjeta">
           <div className="surface-card live-preview-card">
-            <p className="live-preview-label">Así lo verá el niño</p>
+            <p className="live-preview-label">Así lo verá {activeProfileLabel}</p>
             <div className="live-preview-mock">
               <VideoCover itemId="preview-draft" theme={coverTheme} />
               <div className="live-preview-body">
-                <h4>{previewTitle}</h4>
-                <p className="live-preview-meta">
-                  {previewCreator} · <span>{license}</span>
-                </p>
+                <h4>{title.trim() || (detectedKind === "youtube" ? "Video de YouTube" : "Tu nuevo video")}</h4>
                 <div className="activity-mini-card">
                   <PaintBrush size={18} weight="duotone" aria-hidden="true" />
-                  <p>{previewPrompt}</p>
+                  <p>{activityPrompt.trim() || DEFAULT_ACTIVITY_PROMPT}</p>
                 </div>
               </div>
             </div>
@@ -493,7 +588,7 @@ function AdultHomeWorkspace({
           </span>
           <h2 id="adult-home-title">Tú eliges los videos, ellos disfrutan en calma</h2>
           <p>
-            Revisa cada video con su actividad sin pantalla, apruébalo para cada niño y abre un espacio infantil libre de recomendaciones y autoplay.
+            Elige videos del catálogo o pega tus enlaces favoritos, apruébalos para cada niño y abre el modo infantil protegido con verificación para adultos.
           </p>
           <div className="home-hero-actions">
             <button type="button" className="btn-primary btn-lg" onClick={() => onNavigate("videos")}>
@@ -502,7 +597,7 @@ function AdultHomeWorkspace({
             </button>
             <button type="button" className="btn-secondary btn-lg" onClick={() => onNavigate("add")}>
               <LinkSimple size={20} weight="duotone" aria-hidden="true" />
-              Agregar video por URL
+              Agregar video
             </button>
           </div>
         </div>
@@ -567,22 +662,22 @@ function AdultHomeWorkspace({
         <div className="how-step">
           <span className="step-badge">1</span>
           <div>
-            <strong>Explora o agrega</strong>
-            <p>Usa el catálogo curado o pega URLs directas verificadas.</p>
+            <strong>Explora o pega un link</strong>
+            <p>Usa el catálogo o agrega un video de YouTube en segundos.</p>
           </div>
         </div>
         <div className="how-step">
           <span className="step-badge">2</span>
           <div>
             <strong>Aprueba por niño</strong>
-            <p>Cada perfil tiene su propia estantería y actividad sin pantalla.</p>
+            <p>Cada perfil tiene su propia biblioteca y actividad sin pantalla.</p>
           </div>
         </div>
         <div className="how-step">
           <span className="step-badge">3</span>
           <div>
-            <strong>Abre el modo niño</strong>
-            <p>Pantalla limpia con portadas grandes, sin búsquedas ni autoplay.</p>
+            <strong>Modo niño protegido</strong>
+            <p>Salir del modo niño o abrir enlaces externos pide verificación matemática.</p>
           </div>
         </div>
       </div>
@@ -687,7 +782,7 @@ function AdultLibrary({
                 id="new-profile-name"
                 type="text"
                 maxLength={40}
-                placeholder="Ej. Sofía o Mateo"
+                placeholder="Ej. Sofía o Lucas"
                 value={newProfileName}
                 onChange={(event) => setNewProfileName(event.currentTarget.value)}
                 disabled={state.readError !== null}
@@ -806,9 +901,9 @@ function AdultLibrary({
               <DeviceTablet size={28} weight="duotone" />
             </div>
             <div>
-              <h3>Vincular tablet o celular del niño (próximamente en I1)</h3>
+              <h3>Vincular tablet o celular del niño (próximamente)</h3>
               <p>
-                Cuando conectemos el backend de Supabase, aquí podrás generar un código único de corta duración para vincular cada dispositivo a un solo perfil y revocarlo en un clic.
+                Cuando conectemos las cuentas en Supabase, aquí podrás generar un código único para vincular cada dispositivo a un solo perfil y revocarlo en un clic.
               </p>
             </div>
           </div>
@@ -830,7 +925,7 @@ function AdultLibrary({
           <p className="section-kicker">Curaduría</p>
           <h2 id="adult-library-title">Catálogo familiar</h2>
           <p className="section-subtitle">
-            Elige qué videos puede ver cada niño y revisa su vista previa y actividad sin pantalla antes de aprobar.
+            Elige qué videos puede ver cada niño y revisa su vista previa antes de aprobar.
           </p>
         </div>
         <div className="section-header-actions">
@@ -941,7 +1036,11 @@ function AdultLibrary({
                         : `${approved ? "Aprobado" : "No aprobado"} para ${state.selectedProfile.label}`}
                     </span>
                     <span className="origin-badge">
-                      {item.origin === "adult-url" ? "URL agregada" : "Catálogo"}
+                      {item.sourceKind === "youtube"
+                        ? "YouTube"
+                        : item.origin === "adult-url"
+                          ? "Enlace"
+                          : "Catálogo"}
                     </span>
                   </div>
                 </div>
@@ -954,7 +1053,6 @@ function AdultLibrary({
                   </div>
                   <p className="catalog-meta">
                     {item.creator ?? "Miralú"}
-                    {item.license ? ` · ${item.license}` : ""}
                   </p>
                   <div className="card-actions">
                     <button
@@ -1019,7 +1117,6 @@ function AdultLibrary({
                 <h3 id="preview-modal-title">{activePreview.title}</h3>
                 <p className="catalog-meta">
                   {activePreview.creator ?? "Miralú"}
-                  {activePreview.license ? ` · Licencia: ${activePreview.license}` : ""}
                 </p>
               </div>
               <button
@@ -1101,7 +1198,11 @@ export function App({
     ),
   );
   const [adultSection, setAdultSection] = useState<AdultSection>(initialAdultSection);
-  const [confirmChildExit, setConfirmChildExit] = useState(false);
+  const [gateAction, setGateAction] = useState<
+    | { kind: "exit-child" }
+    | { kind: "external-url"; url: string }
+    | null
+  >(null);
   const [, setRevision] = useState(0);
   const state = controller.snapshot();
   const refresh = () => setRevision((revision) => revision + 1);
@@ -1132,7 +1233,7 @@ export function App({
             type="button"
             className="child-exit-btn"
             aria-label="Salir del modo niño"
-            onClick={() => setConfirmChildExit(true)}
+            onClick={() => setGateAction({ kind: "exit-child" })}
           >
             <SignOut size={18} weight="duotone" aria-hidden="true" />
             Salir
@@ -1146,48 +1247,38 @@ export function App({
             profileLabel={state.selectedProfile.label}
             items={state.approvedItems}
             readError={state.readError}
+            onRequestExternalUrl={(url) => setGateAction({ kind: "external-url", url })}
           />
         </main>
 
-        {confirmChildExit && (
-          <div
-            className="modal-backdrop"
-            role="presentation"
-            onClick={(event) => {
-              if (event.target === event.currentTarget) setConfirmChildExit(false);
+        {gateAction && (
+          <ParentalMathModal
+            title={
+              gateAction.kind === "exit-child"
+                ? "Estás saliendo del modo niño"
+                : "Estás saliendo hacia YouTube"
+            }
+            description={
+              gateAction.kind === "exit-child"
+                ? "Para volver al panel familiar, confirma que eres un adulto."
+                : "Abrir este enlace te llevará fuera del modo niño. Confirma que eres un adulto para continuar."
+            }
+            confirmLabel={
+              gateAction.kind === "exit-child" ? "Ir al panel familiar" : "Abrir YouTube"
+            }
+            onCancel={() => setGateAction(null)}
+            onSuccess={() => {
+              if (gateAction.kind === "exit-child") {
+                setGateAction(null);
+                controller.setMode("adult");
+                refresh();
+              } else {
+                const targetUrl = gateAction.url;
+                setGateAction(null);
+                window.open(targetUrl, "_blank", "noopener,noreferrer");
+              }
             }}
-          >
-            <div
-              className="exit-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="exit-modal-title"
-            >
-              <ShieldCheck size={32} weight="duotone" aria-hidden="true" className="exit-modal-icon" />
-              <h2 id="exit-modal-title">¿Volver al panel familiar?</h2>
-              <p>Este paso ayuda a evitar que el niño salga por accidente de su biblioteca.</p>
-              <div className="exit-modal-actions">
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => setConfirmChildExit(false)}
-                >
-                  Seguir viendo
-                </button>
-                <button
-                  type="button"
-                  className="btn-primary"
-                  onClick={() => {
-                    setConfirmChildExit(false);
-                    controller.setMode("adult");
-                    refresh();
-                  }}
-                >
-                  Sí, ir al panel
-                </button>
-              </div>
-            </div>
-          </div>
+          />
         )}
       </div>
     );
@@ -1249,7 +1340,7 @@ export function App({
           </button>
           <p className="sidebar-local-note">
             <ShieldCheck size={15} weight="duotone" aria-hidden="true" />
-            Vista local · Sin cuentas conectadas aún
+            Guardado en este dispositivo
           </p>
         </div>
       </aside>

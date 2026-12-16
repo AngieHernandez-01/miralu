@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CatalogValidationError,
   createLocalCatalogRepository,
-  validateVideoUrl,
+  parseVideoUrl,
 } from "./catalog-repository";
 
 function memoryStorage(initial: string | null = null) {
@@ -12,71 +12,61 @@ function memoryStorage(initial: string | null = null) {
     setItem(_key: string, next: string) {
       value = next;
     },
-    raw: () => value,
   };
 }
 
 describe("catalog URL repository", () => {
-  it("accepts direct HTTPS mp4/webm URLs and persists adult-added videos", () => {
+  it("accepts YouTube watch, short, and shorts URLs and builds a clean embed URL", () => {
+    const watch = parseVideoUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    expect(watch.sourceKind).toBe("youtube");
+    expect(watch.youtubeId).toBe("dQw4w9WgXcQ");
+    expect(watch.videoUrl).toBe("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1&playsinline=1");
+    expect(watch.externalUrl).toBe("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+
+    const shortLink = parseVideoUrl("https://youtu.be/abc123XYZ_-");
+    expect(shortLink.sourceKind).toBe("youtube");
+    expect(shortLink.youtubeId).toBe("abc123XYZ_-");
+
+    const shorts = parseVideoUrl("https://www.youtube.com/shorts/abc123XYZ_-");
+    expect(shorts.sourceKind).toBe("youtube");
+    expect(shorts.youtubeId).toBe("abc123XYZ_-");
+  });
+
+  it("accepts direct HTTPS mp4/webm URLs and persists adult-added videos with minimal input", () => {
     const storage = memoryStorage();
     const repo = createLocalCatalogRepository(storage);
 
     const added = repo.addItem({
-      title: "Mariposa monarca",
       videoUrl: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Monarch_butterfly_2.webm",
-      creator: "Truem (Wikimedia Commons)",
-      license: "CC0",
-      rightsConfirmed: true,
-      activityPrompt: "Dibuja las alas de la mariposa con dos colores cálidos.",
-      coverTheme: "nature",
+      title: "Mariposa monarca",
     });
 
     expect(added.id).toMatch(/^adult-video-/);
     expect(added.origin).toBe("adult-url");
-    expect(added.license).toBe("CC0");
-    expect(repo.listCustomItems()).toHaveLength(1);
+    expect(added.sourceKind).toBe("direct");
+    expect(added.activityPrompt.length).toBeGreaterThan(0);
 
     const reloaded = createLocalCatalogRepository(storage);
     expect(reloaded.listCustomItems()).toEqual([added]);
   });
 
-  it("rejects YouTube and third-party embed URLs with a clear Spanish explanation", () => {
-    expect(() => validateVideoUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ")).toThrow(
-      CatalogValidationError,
-    );
-    expect(() => validateVideoUrl("https://youtu.be/abc123")).toThrow(/YouTube/i);
-    expect(() => validateVideoUrl("https://vimeo.com/123456")).toThrow(
-      CatalogValidationError,
-    );
-    expect(() => validateVideoUrl("http://example.com/video.mp4")).toThrow(/HTTPS/i);
-    expect(() => validateVideoUrl("https://example.com/page-without-video")).toThrow(
-      /\.mp4|\.webm/i,
-    );
+  it("auto-generates a calm fallback title and activity prompt when omitted", () => {
+    const repo = createLocalCatalogRepository(memoryStorage());
+    const added = repo.addItem({
+      videoUrl: "https://youtu.be/abc123XYZ_-",
+    });
+
+    expect(added.sourceKind).toBe("youtube");
+    expect(added.title).toBe("Video de YouTube");
+    expect(added.activityPrompt.length).toBeGreaterThan(0);
   });
 
-  it("requires explicit rights confirmation, creator, title, and offline activity prompt", () => {
-    const repo = createLocalCatalogRepository(memoryStorage());
-    const validInput = {
-      title: "Nubes lentas",
-      videoUrl: "https://example.org/clips/nubes.mp4",
-      creator: "Estudio Calma",
-      license: "CC BY 4.0" as const,
-      rightsConfirmed: true,
-      activityPrompt: "Mira por la ventana y busca una forma en las nubes.",
-    };
-
-    expect(() => repo.addItem({ ...validInput, rightsConfirmed: false })).toThrow(
+  it("rejects non-HTTPS and unsupported URLs with a calm Spanish message", () => {
+    expect(() => parseVideoUrl("http://example.com/video.mp4")).toThrow(/HTTPS/i);
+    expect(() => parseVideoUrl("https://example.com/not-a-video")).toThrow(
       CatalogValidationError,
     );
-    expect(() => repo.addItem({ ...validInput, title: "   " })).toThrow(
-      CatalogValidationError,
-    );
-    expect(() => repo.addItem({ ...validInput, creator: "" })).toThrow(
-      CatalogValidationError,
-    );
-    expect(() => repo.addItem({ ...validInput, activityPrompt: " " })).toThrow(
-      CatalogValidationError,
-    );
+    expect(() => parseVideoUrl("not a url")).toThrow(CatalogValidationError);
   });
 
   it("recovers safely from corrupted localStorage data", () => {
