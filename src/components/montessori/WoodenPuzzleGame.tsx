@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { ArrowCounterClockwise, Sparkle } from "@phosphor-icons/react";
+import { usePointerDrag } from "../../hooks/usePointerDrag";
 import {
   createWoodenPuzzleState,
   isWoodenPuzzleComplete,
@@ -72,21 +73,10 @@ function PuzzleSceneArtwork({
   );
 }
 
-interface PuzzleDrag {
-  pieceIndex: number;
-  x: number;
-  y: number;
-  startX: number;
-  startY: number;
-  dragging: boolean;
-}
-
 export function WoodenPuzzleGame() {
   const [puzzleId, setPuzzleId] = useState(WOODEN_PUZZLES[0].id);
   const [state, setState] = useState(() => createWoodenPuzzleState(WOODEN_PUZZLES[0].id));
   const [selectedPiece, setSelectedPiece] = useState<number | null>(null);
-  const [drag, setDrag] = useState<PuzzleDrag | null>(null);
-  const [hoverSlot, setHoverSlot] = useState<number | null>(null);
   const [calmHint, setCalmHint] = useState<string | null>(null);
 
   const puzzleDef = WOODEN_PUZZLES.find((p) => p.id === puzzleId) ?? WOODEN_PUZZLES[0];
@@ -97,64 +87,36 @@ export function WoodenPuzzleGame() {
       ? selectedPiece
       : (unplaced[0] ?? null);
 
-  const attemptPlace = (pieceIndex: number, slotIndex: number) => {
-    const result = placePuzzlePiece(state, pieceIndex, slotIndex);
-    setState(result.state);
-    if (result.outcome === "matched") {
-      setCalmHint(null);
-      setSelectedPiece(null);
-    } else {
-      setCalmHint("Mira el dibujo suave del fondo para encontrar dónde encaja esta pieza.");
-    }
-  };
-
-  useEffect(() => {
-    if (!drag) return;
-
-    const findSlot = (x: number, y: number): number | null => {
-      const elements = document.elementsFromPoint(x, y);
-      for (const el of elements) {
-        const slotEl = el.closest<HTMLElement>("[data-puzzle-slot]");
-        if (slotEl?.dataset.puzzleSlot !== undefined) {
-          return Number.parseInt(slotEl.dataset.puzzleSlot, 10);
-        }
-      }
-      return null;
-    };
-
-    const handleMove = (event: PointerEvent) => {
-      const moved =
-        drag.dragging ||
-        Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 6;
-      setDrag((prev) =>
-        prev ? { ...prev, x: event.clientX, y: event.clientY, dragging: moved } : null,
-      );
-      if (moved) {
-        setHoverSlot(findSlot(event.clientX, event.clientY));
-      }
-    };
-
-    const handleUp = (event: PointerEvent) => {
-      if (drag.dragging) {
-        const target = findSlot(event.clientX, event.clientY);
-        if (target !== null) attemptPlace(drag.pieceIndex, target);
-      } else {
-        setSelectedPiece(drag.pieceIndex);
+  const attemptPlace = useCallback(
+    (pieceIndex: number, slotIndex: number) => {
+      const result = placePuzzlePiece(state, pieceIndex, slotIndex);
+      setState(result.state);
+      if (result.outcome === "matched") {
         setCalmHint(null);
+        setSelectedPiece(null);
+      } else {
+        setCalmHint("Mira el dibujo suave del fondo para encontrar dónde encaja esta pieza.");
       }
-      setDrag(null);
-      setHoverSlot(null);
-    };
+    },
+    [state],
+  );
 
-    window.addEventListener("pointermove", handleMove);
-    window.addEventListener("pointerup", handleUp);
-    window.addEventListener("pointercancel", handleUp);
-    return () => {
-      window.removeEventListener("pointermove", handleMove);
-      window.removeEventListener("pointerup", handleUp);
-      window.removeEventListener("pointercancel", handleUp);
-    };
-  }, [drag, state]);
+  const resolveDropTarget = useCallback((x: number, y: number): number | null => {
+    for (const el of document.elementsFromPoint(x, y)) {
+      const raw = el.closest<HTMLElement>("[data-puzzle-slot]")?.dataset.puzzleSlot;
+      if (raw !== undefined) return Number.parseInt(raw, 10);
+    }
+    return null;
+  }, []);
+
+  const { drag, hoverTarget: hoverSlot, startDrag } = usePointerDrag<number, number>({
+    resolveDropTarget,
+    onDrop: attemptPlace,
+    onTap: (pieceIndex) => {
+      setSelectedPiece(pieceIndex);
+      setCalmHint(null);
+    },
+  });
 
   const switchPuzzle = (nextId: string) => {
     setPuzzleId(nextId);
@@ -244,7 +206,7 @@ export function WoodenPuzzleGame() {
         <div className="puzzle-tray" role="group" aria-label="Piezas para arrastrar">
           {unplaced.map((pieceIndex) => {
             const isSelected = activePiece === pieceIndex;
-            const isBeingDragged = drag?.dragging && drag.pieceIndex === pieceIndex;
+            const isBeingDragged = drag?.dragging && drag.payload === pieceIndex;
             return (
               <button
                 key={pieceIndex}
@@ -252,17 +214,7 @@ export function WoodenPuzzleGame() {
                 className={`puzzle-piece draggable-piece${isSelected ? " puzzle-piece--selected" : ""}${isBeingDragged ? " draggable-piece--ghost" : ""}`}
                 aria-label={`Arrastrar pieza ${pieceIndex + 1}`}
                 aria-pressed={isSelected}
-                onPointerDown={(event) => {
-                  event.preventDefault();
-                  setDrag({
-                    pieceIndex,
-                    x: event.clientX,
-                    y: event.clientY,
-                    startX: event.clientX,
-                    startY: event.clientY,
-                    dragging: false,
-                  });
-                }}
+                onPointerDown={(event) => startDrag(pieceIndex, event)}
               >
                 <PuzzleSceneArtwork theme={puzzleDef.theme} quadrant={pieceIndex} />
               </button>
@@ -277,7 +229,7 @@ export function WoodenPuzzleGame() {
           style={{ left: drag.x, top: drag.y }}
           aria-hidden="true"
         >
-          <PuzzleSceneArtwork theme={puzzleDef.theme} quadrant={drag.pieceIndex} />
+          <PuzzleSceneArtwork theme={puzzleDef.theme} quadrant={drag.payload} />
         </div>
       )}
     </div>

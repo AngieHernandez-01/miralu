@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { ArrowCounterClockwise, Sparkle } from "@phosphor-icons/react";
+import { usePointerDrag } from "../../hooks/usePointerDrag";
 import {
   createShapeInsetState,
   isShapeInsetComplete,
@@ -123,21 +124,10 @@ export function WoodenShapeSvg({
   );
 }
 
-interface DragState {
-  shapeId: ShapeId;
-  x: number;
-  y: number;
-  startX: number;
-  startY: number;
-  dragging: boolean;
-}
-
 export function ShapeInsetGame() {
   const [levelIndex, setLevelIndex] = useState(0);
   const [state, setState] = useState(() => createShapeInsetState(0));
   const [selectedShape, setSelectedShape] = useState<ShapeId | null>(null);
-  const [drag, setDrag] = useState<DragState | null>(null);
-  const [hoverSlot, setHoverSlot] = useState<ShapeId | null>(null);
   const [calmHint, setCalmHint] = useState<string | null>(null);
 
   const complete = isShapeInsetComplete(state);
@@ -147,63 +137,38 @@ export function ShapeInsetGame() {
       ? selectedShape
       : (unplaced[0]?.id ?? null);
 
-  const attemptPlace = (shapeId: ShapeId, slotId: ShapeId) => {
-    const result = placeShapeInSlot(state, shapeId, slotId);
-    setState(result.state);
-    if (result.outcome === "matched") {
-      setCalmHint(null);
-      setSelectedShape(null);
-    } else {
-      setCalmHint("Esa pieza encaja en otra silueta. ¡Intenta arrastrarla a su forma!");
-    }
-  };
-
-  useEffect(() => {
-    if (!drag) return;
-
-    const findDropSlot = (x: number, y: number): ShapeId | null => {
-      const elements = document.elementsFromPoint(x, y);
-      for (const el of elements) {
-        const slotEl = el.closest<HTMLElement>("[data-shape-slot]");
-        const id = slotEl?.dataset.shapeSlot as ShapeId | undefined;
-        if (id) return id;
-      }
-      return null;
-    };
-
-    const handleMove = (event: PointerEvent) => {
-      const moved =
-        drag.dragging ||
-        Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 6;
-      setDrag((prev) =>
-        prev ? { ...prev, x: event.clientX, y: event.clientY, dragging: moved } : null,
-      );
-      if (moved) {
-        setHoverSlot(findDropSlot(event.clientX, event.clientY));
-      }
-    };
-
-    const handleUp = (event: PointerEvent) => {
-      if (drag.dragging) {
-        const target = findDropSlot(event.clientX, event.clientY);
-        if (target) attemptPlace(drag.shapeId, target);
-      } else {
-        setSelectedShape(drag.shapeId);
+  const attemptPlace = useCallback(
+    (shapeId: ShapeId, slotId: ShapeId) => {
+      const result = placeShapeInSlot(state, shapeId, slotId);
+      setState(result.state);
+      if (result.outcome === "matched") {
         setCalmHint(null);
+        setSelectedShape(null);
+      } else {
+        setCalmHint("Esa pieza encaja en otra silueta. ¡Intenta arrastrarla a su forma!");
       }
-      setDrag(null);
-      setHoverSlot(null);
-    };
+    },
+    [state],
+  );
 
-    window.addEventListener("pointermove", handleMove);
-    window.addEventListener("pointerup", handleUp);
-    window.addEventListener("pointercancel", handleUp);
-    return () => {
-      window.removeEventListener("pointermove", handleMove);
-      window.removeEventListener("pointerup", handleUp);
-      window.removeEventListener("pointercancel", handleUp);
-    };
-  }, [drag, state]);
+  const resolveDropTarget = useCallback((x: number, y: number): ShapeId | null => {
+    for (const el of document.elementsFromPoint(x, y)) {
+      const id = el.closest<HTMLElement>("[data-shape-slot]")?.dataset.shapeSlot as
+        | ShapeId
+        | undefined;
+      if (id) return id;
+    }
+    return null;
+  }, []);
+
+  const { drag, hoverTarget: hoverSlot, startDrag } = usePointerDrag<ShapeId, ShapeId>({
+    resolveDropTarget,
+    onDrop: attemptPlace,
+    onTap: (shapeId) => {
+      setSelectedShape(shapeId);
+      setCalmHint(null);
+    },
+  });
 
   const switchLevel = (nextLevel: number) => {
     setLevelIndex(nextLevel);
@@ -307,7 +272,7 @@ export function ShapeInsetGame() {
         >
           {unplaced.map((piece) => {
             const isSelected = activeShape === piece.id;
-            const isBeingDragged = drag?.dragging && drag.shapeId === piece.id;
+            const isBeingDragged = drag?.dragging && drag.payload === piece.id;
             return (
               <button
                 key={piece.id}
@@ -315,17 +280,7 @@ export function ShapeInsetGame() {
                 className={`shape-piece draggable-piece${isSelected ? " shape-piece--selected" : ""}${isBeingDragged ? " draggable-piece--ghost" : ""}`}
                 aria-label={`Arrastrar o elegir forma: ${piece.label}`}
                 aria-pressed={isSelected}
-                onPointerDown={(event) => {
-                  event.preventDefault();
-                  setDrag({
-                    shapeId: piece.id,
-                    x: event.clientX,
-                    y: event.clientY,
-                    startX: event.clientX,
-                    startY: event.clientY,
-                    dragging: false,
-                  });
-                }}
+                onPointerDown={(event) => startDrag(piece.id, event)}
               >
                 <WoodenShapeSvg shapeId={piece.id} variant="solid" />
                 <span>{piece.label}</span>
@@ -341,7 +296,7 @@ export function ShapeInsetGame() {
           style={{ left: drag.x, top: drag.y }}
           aria-hidden="true"
         >
-          <WoodenShapeSvg shapeId={drag.shapeId} variant="solid" />
+          <WoodenShapeSvg shapeId={drag.payload} variant="solid" />
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Sparkle } from "@phosphor-icons/react";
+import { usePointerDrag } from "../../hooks/usePointerDrag";
 import {
   checkPatternAnswer,
   PATTERN_LEVELS,
@@ -7,72 +8,39 @@ import {
 } from "../../montessori/montessori-curriculum";
 import { NatureSymbolSvg } from "./NatureSymbols";
 
-interface PatternDrag {
-  symbol: PatternSymbol;
-  x: number;
-  y: number;
-  startX: number;
-  startY: number;
-  dragging: boolean;
-}
-
 export function PatternSequenceGame() {
   const [levelIndex, setLevelIndex] = useState(0);
   const [roundIndex, setRoundIndex] = useState(0);
   const [solved, setSolved] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
-  const [drag, setDrag] = useState<PatternDrag | null>(null);
-  const [hoverTarget, setHoverTarget] = useState(false);
 
   const level = PATTERN_LEVELS[levelIndex];
   const round = level.rounds[roundIndex];
 
-  const attemptChoice = (symbol: PatternSymbol) => {
-    if (checkPatternAnswer(round, symbol)) {
-      setSolved(true);
-      setHint(null);
-    } else {
-      setHint("Mira el orden que se repite y vuelve a intentarlo.");
-    }
-  };
-
-  useEffect(() => {
-    if (!drag) return;
-
-    const isOverTarget = (x: number, y: number) =>
-      document.elementsFromPoint(x, y).some((el) => el.closest("[data-pattern-slot]"));
-
-    const handleMove = (event: PointerEvent) => {
-      const moved =
-        drag.dragging ||
-        Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 6;
-      setDrag((prev) =>
-        prev ? { ...prev, x: event.clientX, y: event.clientY, dragging: moved } : null,
-      );
-      if (moved) setHoverTarget(isOverTarget(event.clientX, event.clientY));
-    };
-
-    const handleUp = (event: PointerEvent) => {
-      if (drag.dragging) {
-        if (isOverTarget(event.clientX, event.clientY)) {
-          attemptChoice(drag.symbol);
-        }
+  const attemptChoice = useCallback(
+    (symbol: PatternSymbol) => {
+      if (checkPatternAnswer(round, symbol)) {
+        setSolved(true);
+        setHint(null);
       } else {
-        attemptChoice(drag.symbol);
+        setHint("Mira el orden que se repite y vuelve a intentarlo.");
       }
-      setDrag(null);
-      setHoverTarget(false);
-    };
+    },
+    [round],
+  );
 
-    window.addEventListener("pointermove", handleMove);
-    window.addEventListener("pointerup", handleUp);
-    window.addEventListener("pointercancel", handleUp);
-    return () => {
-      window.removeEventListener("pointermove", handleMove);
-      window.removeEventListener("pointerup", handleUp);
-      window.removeEventListener("pointercancel", handleUp);
-    };
-  }, [drag, round]);
+  const resolveDropTarget = useCallback((x: number, y: number) => {
+    const over = document
+      .elementsFromPoint(x, y)
+      .some((el) => el.closest("[data-pattern-slot]"));
+    return over ? "slot" : null;
+  }, []);
+
+  const { drag, hoverTarget, startDrag } = usePointerDrag<PatternSymbol, "slot">({
+    resolveDropTarget,
+    onDrop: (symbol) => attemptChoice(symbol),
+    onTap: (symbol) => attemptChoice(symbol),
+  });
 
   const switchLevel = (idx: number) => {
     setLevelIndex(idx);
@@ -156,24 +124,14 @@ export function PatternSequenceGame() {
       ) : (
         <div className="pattern-choices" role="group" aria-label="Opciones para completar">
           {round.choices.map((symbol) => {
-            const isDragged = drag?.dragging && drag.symbol === symbol;
+            const isDragged = drag?.dragging && drag.payload === symbol;
             return (
               <button
                 key={symbol}
                 type="button"
                 className={`pattern-choice-btn draggable-piece${isDragged ? " draggable-piece--ghost" : ""}`}
                 aria-label={`Elegir ${symbol}`}
-                onPointerDown={(event) => {
-                  event.preventDefault();
-                  setDrag({
-                    symbol,
-                    x: event.clientX,
-                    y: event.clientY,
-                    startX: event.clientX,
-                    startY: event.clientY,
-                    dragging: false,
-                  });
-                }}
+                onPointerDown={(event) => startDrag(symbol, event)}
               >
                 <NatureSymbolSvg symbol={symbol} />
               </button>
@@ -188,7 +146,7 @@ export function PatternSequenceGame() {
           style={{ left: drag.x, top: drag.y }}
           aria-hidden="true"
         >
-          <NatureSymbolSvg symbol={drag.symbol} />
+          <NatureSymbolSvg symbol={drag.payload} />
         </div>
       )}
     </div>
