@@ -16,6 +16,7 @@ Use when writing scripts, selecting Spanish narrator voices/TTS engines, synthes
 - **Pre-reader first:** Never rely on on-screen text alone. Every story beat in a Miralú video MUST be spoken aloud by a warm, unhurried Spanish narrator so children ages 2–5 who cannot read yet can follow naturally.
 - **Warm, unhurried prosody:**
   - Target speaking rate: **85–90%** of normal adult speed (`-12%` to `-15%` rate).
+  - **Isolate questions as standalone cues:** Never combine a declarative statement and a question in the same TTS call (neural TTS flattens the interrogative contour). Synthesize each Spanish question (`¿...?`) as its own cue with a gentle pitch lift (`pitch: "+4Hz"`, `rate: "-10%"`) so the upward inflection sounds natural and inviting.
   - Insert **1.5–2.5 seconds of calm silence** after every question or visual reveal (contingency pause) so the child can point, answer, or breathe.
   - Avoid theatrical shouting, cartoon squeaks, rapid-fire energy, or robotic monotone. Aim for a *Mister Rogers* / cozy bedtime storyteller tone.
 - **Audio mix hierarchy (`ffmpeg`):**

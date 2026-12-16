@@ -16,7 +16,14 @@ async def synth_cues(voice: str, rate: str, cues: list[dict], tmpdir: str) -> li
     files: list[tuple[float, str]] = []
     for idx, cue in enumerate(cues):
         mp3_path = os.path.join(tmpdir, f"cue-{idx:02d}.mp3")
-        comm = edge_tts.Communicate(cue["text"], voice=voice, rate=rate)
+        cue_rate = cue.get("rate", rate)
+        cue_pitch = cue.get("pitch", "+0Hz")
+        comm = edge_tts.Communicate(
+            cue["text"],
+            voice=voice,
+            rate=cue_rate,
+            pitch=cue_pitch,
+        )
         await comm.save(mp3_path)
         files.append((float(cue["start"]), mp3_path))
     return files

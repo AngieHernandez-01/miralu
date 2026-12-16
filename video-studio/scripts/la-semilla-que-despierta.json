@@ -16,8 +16,14 @@
       "text": "Cae la lluvia suave, y la semilla bebe despacito."
     },
     {
-      "start": 31.5,
-      "text": "Sale el sol tibio. ¿Ves sus dos hojitas verdes?"
+      "start": 31.0,
+      "text": "Sale el sol tibio."
+    },
+    {
+      "start": 34.0,
+      "text": "¿Ves sus dos hojitas verdes?",
+      "pitch": "+4Hz",
+      "rate": "-10%"
     },
     {
       "start": 46.0,
