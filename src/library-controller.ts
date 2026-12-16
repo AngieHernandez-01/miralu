@@ -1,5 +1,6 @@
 import paperGardenVideo from "./assets/paper-garden.mp4?no-inline";
 import colorShapesVideo from "./assets/color-shapes.mp4?no-inline";
+import seedAwakensVideo from "./assets/la-semilla-que-despierta.mp4?no-inline";
 import type { ApprovalRepository } from "./approval-repository";
 import type {
   AddVideoInput,
@@ -47,6 +48,17 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     origin: "curated",
     coverTheme: "shapes",
     durationLabel: "0:03 · Muestra",
+  },
+  {
+    id: "miralu-seed-1",
+    title: "La semilla que despierta",
+    activityPrompt: "Dibuja una semillita debajo de la tierra tibia y la flor que creció arriba.",
+    videoUrl: seedAwakensVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "nature",
+    durationLabel: "1:00 · HD con audio",
   },
 ];
 
