@@ -10,7 +10,7 @@ import {
   CatalogValidationError,
   createMemoryCatalogRepository,
 } from "./catalog-repository";
-import type { LocalProfile, ProfileRepository } from "./profile-repository";
+import type { LocalProfile, ProfileColor, ProfileRepository } from "./profile-repository";
 import {
   createMemoryProfileRepository,
   DEFAULT_LOCAL_PROFILES,
@@ -182,9 +182,9 @@ export class LocalLibraryController {
     }
   }
 
-  createProfile(displayName: string): boolean {
+  createProfile(displayName: string, color?: ProfileColor): boolean {
     try {
-      const created = this.profileRepository.createProfile(displayName);
+      const created = this.profileRepository.createProfile(displayName, color);
       this.selectedProfileId = created.id;
       this.feedback = {
         kind: "status",
@@ -197,6 +197,25 @@ export class LocalLibraryController {
         message: error instanceof ProfileValidationError
           ? error.message
           : "No se pudo crear el perfil en este dispositivo.",
+      };
+      return false;
+    }
+  }
+
+  setProfileColor(profileId: string, color: ProfileColor): boolean {
+    try {
+      const updated = this.profileRepository.setProfileColor(profileId, color);
+      this.feedback = {
+        kind: "status",
+        message: `Color actualizado para "${updated.label}".`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof ProfileValidationError
+          ? error.message
+          : "No se pudo guardar el color del perfil.",
       };
       return false;
     }

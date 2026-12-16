@@ -1,4 +1,8 @@
 import type { CoverTheme } from "./catalog-repository";
+import {
+  PROFILE_COLOR_OPTIONS,
+  type ProfileColor,
+} from "./profile-repository";
 
 /**
  * Handcrafted editorial storybook illustrations for catalog and child cards.
@@ -140,23 +144,20 @@ export function VideoCover({
   );
 }
 
-const AVATAR_PALETTES = [
-  { bg: "#E3EFE8", fg: "#244F44", accent: "#88B49D" },
-  { bg: "#FCECE4", fg: "#A94D32", accent: "#E49579" },
-  { bg: "#FBF1D6", fg: "#8B5E16", accent: "#EBC066" },
-  { bg: "#E4EFF5", fg: "#2D5B73", accent: "#89B0C6" },
-] as const;
-
 export function ProfileAvatar({
   label,
   index,
+  color,
   size = "md",
 }: {
   label: string;
   index: number;
+  color?: ProfileColor;
   size?: "sm" | "md" | "lg";
 }) {
-  const palette = AVATAR_PALETTES[Math.abs(index) % AVATAR_PALETTES.length];
+  const palette =
+    (color && PROFILE_COLOR_OPTIONS.find((option) => option.id === color)) ??
+    PROFILE_COLOR_OPTIONS[Math.abs(index) % PROFILE_COLOR_OPTIONS.length];
   const initial = label.trim().charAt(0).toUpperCase() || "M";
   return (
     <span

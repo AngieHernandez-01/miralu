@@ -1,0 +1,133 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, PlayCircle, Sparkle } from "@phosphor-icons/react";
+import type { SampleItem } from "../library-controller";
+import { VideoCover } from "../VideoCover";
+import { VideoPlayer } from "./VideoPlayer";
+
+export interface ChildLibraryProps {
+  profileId: string;
+  profileLabel: string;
+  items: readonly SampleItem[];
+  readError?: string | null;
+  onRequestExternalUrl?: (url: string) => void;
+}
+
+export function ChildLibrary({
+  profileId,
+  profileLabel,
+  items,
+  readError = null,
+  onRequestExternalUrl,
+}: ChildLibraryProps) {
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const libraryHeading = useRef<HTMLHeadingElement>(null);
+  const playerHeading = useRef<HTMLHeadingElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const restoreFocus = useRef(false);
+  const playableItems = items.filter((item) => item.videoUrl);
+  const activeItem = readError
+    ? undefined
+    : playableItems.find((item) => item.id === selectedItemId);
+
+  useEffect(() => {
+    if (selectedItemId && !activeItem) {
+      setSelectedItemId(null);
+      opener.current = null;
+      libraryHeading.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (activeItem) {
+      playerHeading.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (restoreFocus.current) {
+      if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
+      else libraryHeading.current?.focus({ preventScroll: true });
+      opener.current = null;
+      restoreFocus.current = false;
+    }
+  }, [activeItem?.id, selectedItemId]);
+
+  return (
+    <section className="child-library" aria-labelledby="child-library-title">
+      {!activeItem && (
+        <div className="child-hero">
+          <h2 id="child-library-title" ref={libraryHeading} tabIndex={-1}>
+            Biblioteca aprobada de {profileLabel}
+          </h2>
+          <p className="child-subtitle">
+            Elige una portada para comenzar.
+          </p>
+        </div>
+      )}
+      {readError ? (
+        <p className="feedback feedback--error" role="alert">{readError}</p>
+      ) : (
+        <>
+          {playableItems.length === 0 ? (
+            <div className="empty-state-card">
+              <div className="empty-state-art" aria-hidden="true">
+                <Sparkle size={36} weight="duotone" />
+              </div>
+              <p className="empty-state">No hay videos aprobados para este perfil.</p>
+              <p className="empty-state-hint">
+                Pide a un adulto que elija tus videos favoritos desde el catálogo familiar.
+              </p>
+            </div>
+          ) : (
+            <ul className="child-shelf child-card-list" hidden={Boolean(activeItem)}>
+              {playableItems.map((item) => (
+                <li className="child-card-item" key={item.id}>
+                  <button
+                    type="button"
+                    className="child-video-card"
+                    aria-label={`Ver video: ${item.title}`}
+                    onClick={(event) => {
+                      opener.current = event.currentTarget;
+                      setSelectedItemId(item.id);
+                    }}
+                  >
+                    <div className="child-card-cover-wrap">
+                      <VideoCover itemId={item.id} theme={item.coverTheme} />
+                    </div>
+                    <span className="child-card-body">
+                      <span className="child-card-title">{item.title}</span>
+                      <span className="child-play-pill">
+                        <PlayCircle size={24} weight="fill" aria-hidden="true" />
+                        Ver video
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {activeItem && (
+            <div className="child-player-view">
+              <div className="child-player-header">
+                <button
+                  type="button"
+                  className="back-to-library"
+                  onClick={() => {
+                    restoreFocus.current = true;
+                    setSelectedItemId(null);
+                  }}
+                >
+                  <ArrowLeft size={22} weight="bold" aria-hidden="true" />
+                  Volver a los videos
+                </button>
+                <h3 ref={playerHeading} tabIndex={-1}>{activeItem.title}</h3>
+              </div>
+              <VideoPlayer
+                key={`${profileId}:${activeItem.id}`}
+                item={activeItem}
+                context="child"
+                onRequestExternalUrl={onRequestExternalUrl}
+              />
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

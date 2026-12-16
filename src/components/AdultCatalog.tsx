@@ -1,0 +1,317 @@
+import { useEffect, useState } from "react";
+import {
+  Baby,
+  CheckCircle,
+  Eye,
+  PaintBrush,
+  PlusCircle,
+  X,
+  XCircle,
+} from "@phosphor-icons/react";
+import type { LibrarySnapshot } from "../library-controller";
+import { ProfileAvatar, VideoCover } from "../VideoCover";
+import type { AdultSection } from "./AdultHome";
+import { VideoPlayer } from "./VideoPlayer";
+
+type CatalogFilter = "all" | "approved" | "unapproved";
+
+export interface AdultCatalogProps {
+  state: LibrarySnapshot;
+  onSelectProfile(profileId: string): void;
+  onApprove(itemId: string): void;
+  onRemove(itemId: string): void;
+  onOpenChildMode(profileId: string): void;
+  onNavigate(section: AdultSection): void;
+}
+
+export function AdultCatalog({
+  state,
+  onSelectProfile,
+  onApprove,
+  onRemove,
+  onOpenChildMode,
+  onNavigate,
+}: AdultCatalogProps) {
+  const [preview, setPreview] = useState<{ profileId: string; itemId: string } | null>(null);
+  const [filter, setFilter] = useState<CatalogFilter>("all");
+
+  const approvedIds = new Set(state.approvedItems.map((item) => item.id));
+  const activePreview =
+    preview?.profileId === state.selectedProfile.id
+      ? state.catalog.find((item) => item.id === preview.itemId && item.videoUrl)
+      : undefined;
+
+  useEffect(() => {
+    if (preview && preview.profileId !== state.selectedProfile.id) setPreview(null);
+  }, [preview, state.selectedProfile.id]);
+
+  const filteredCatalog = state.catalog.filter((item) => {
+    if (filter === "approved") return approvedIds.has(item.id);
+    if (filter === "unapproved") return !approvedIds.has(item.id);
+    return true;
+  });
+
+  return (
+    <section className="adult-section" aria-labelledby="adult-library-title">
+      <div className="section-header">
+        <div>
+          <p className="section-kicker">Curaduría</p>
+          <h2 id="adult-library-title">Catálogo familiar</h2>
+          <p className="section-subtitle">
+            Elige qué videos puede ver cada niño y revisa su vista previa antes de aprobar.
+          </p>
+        </div>
+        <div className="section-header-actions">
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => onNavigate("add")}
+          >
+            <PlusCircle size={18} weight="duotone" aria-hidden="true" />
+            Agregar video
+          </button>
+          <button
+            type="button"
+            className="btn-warm"
+            onClick={() => onOpenChildMode(state.selectedProfile.id)}
+          >
+            <Baby size={18} weight="duotone" aria-hidden="true" />
+            Abrir modo niño
+          </button>
+        </div>
+      </div>
+
+      <div className="profile-bar" role="region" aria-label="Perfiles infantiles">
+        <div className="profile-tabs" role="group" aria-label="Seleccionar perfil">
+          {state.profiles.map((profile, index) => {
+            const active = profile.id === state.selectedProfile.id;
+            return (
+              <button
+                key={profile.id}
+                type="button"
+                className={`profile-chip${active ? " profile-chip--active" : ""}`}
+                aria-pressed={active}
+                onClick={() => onSelectProfile(profile.id)}
+              >
+                <ProfileAvatar
+                  label={profile.label}
+                  index={index}
+                  color={profile.color}
+                  size="sm"
+                />
+                <span>{profile.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="profile-bar-meta">
+          <p className="active-profile" role="status" aria-live="polite">
+            Perfil activo: {state.selectedProfile.label}
+          </p>
+          <p className="approval-summary" role="status" aria-live="polite">
+            {state.readError
+              ? "Conteo de aprobaciones no disponible"
+              : `${state.approvedItems.length} ${state.approvedItems.length === 1 ? "video aprobado" : "videos aprobados"} para ${state.selectedProfile.label}`}
+          </p>
+        </div>
+      </div>
+
+      <div className="filter-bar" role="group" aria-label="Filtrar catálogo">
+        {(
+          [
+            { id: "all", label: `Todos (${state.catalog.length})` },
+            { id: "approved", label: `Aprobados (${state.approvedItems.length})` },
+            {
+              id: "unapproved",
+              label: `Sin aprobar (${Math.max(0, state.catalog.length - state.approvedItems.length)})`,
+            },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            className={`filter-pill${filter === tab.id ? " filter-pill--active" : ""}`}
+            aria-pressed={filter === tab.id}
+            onClick={() => setFilter(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {filteredCatalog.length === 0 ? (
+        <div className="empty-state-card">
+          <p className="empty-state">No hay videos en esta vista.</p>
+          <button type="button" className="btn-secondary" onClick={() => setFilter("all")}>
+            Ver todo el catálogo
+          </button>
+        </div>
+      ) : (
+        <ul className="catalog-grid">
+          {filteredCatalog.map((item) => {
+            const approved = approvedIds.has(item.id);
+            const previewOpen = activePreview?.id === item.id;
+            const approvalLabel = approved ? "Quitar aprobación" : "Aprobar";
+            const approvalAriaLabel = approved
+              ? `Quitar aprobación de ${item.title} para ${state.selectedProfile.label}`
+              : `Aprobar ${item.title} para ${state.selectedProfile.label}`;
+            const previewAction = previewOpen ? "Cerrar vista previa" : "Ver vista previa";
+            const previewId = `adult-preview-${item.id}`;
+            return (
+              <li
+                className={`catalog-card${approved ? " catalog-card--approved" : ""}`}
+                key={item.id}
+              >
+                <div className="catalog-card-media">
+                  <VideoCover itemId={item.id} theme={item.coverTheme} />
+                  <div className="catalog-card-badges">
+                    <span
+                      className={`approval-status${approved ? " approval-status--approved" : ""}`}
+                      role="status"
+                    >
+                      {state.readError
+                        ? "Estado de aprobación no disponible"
+                        : `${approved ? "Aprobado" : "No aprobado"} para ${state.selectedProfile.label}`}
+                    </span>
+                    <span className="origin-badge">
+                      {item.sourceKind === "youtube"
+                        ? "YouTube"
+                        : item.origin === "adult-url"
+                          ? "Enlace"
+                          : "Catálogo"}
+                    </span>
+                  </div>
+                </div>
+                <div className="catalog-card-content">
+                  <div className="catalog-card-head">
+                    <h3>{item.title}</h3>
+                    {item.durationLabel && (
+                      <span className="duration-tag">{item.durationLabel}</span>
+                    )}
+                  </div>
+                  <p className="catalog-meta">{item.creator ?? "Miralú"}</p>
+                  <div className="card-actions">
+                    <button
+                      type="button"
+                      className={approved ? "btn-secondary" : "btn-primary"}
+                      disabled={state.readError !== null}
+                      aria-label={approvalAriaLabel}
+                      onClick={() => (approved ? onRemove(item.id) : onApprove(item.id))}
+                    >
+                      {approved ? (
+                        <XCircle size={18} weight="duotone" aria-hidden="true" />
+                      ) : (
+                        <CheckCircle size={18} weight="duotone" aria-hidden="true" />
+                      )}
+                      {approvalLabel}
+                    </button>
+                    {item.videoUrl && (
+                      <button
+                        type="button"
+                        className="preview-toggle"
+                        aria-expanded={previewOpen}
+                        aria-controls={previewId}
+                        aria-label={`${previewAction} de ${item.title}`}
+                        onClick={() =>
+                          setPreview(
+                            previewOpen
+                              ? null
+                              : { profileId: state.selectedProfile.id, itemId: item.id },
+                          )
+                        }
+                      >
+                        <Eye size={18} weight="duotone" aria-hidden="true" />
+                        {previewAction}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {activePreview && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setPreview(null);
+          }}
+        >
+          <div
+            id={`adult-preview-${activePreview.id}`}
+            className="preview-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="preview-modal-title"
+          >
+            <div className="preview-modal-header">
+              <div>
+                <p className="section-kicker">Vista previa adulta</p>
+                <h3 id="preview-modal-title">{activePreview.title}</h3>
+                <p className="catalog-meta">{activePreview.creator ?? "Miralú"}</p>
+              </div>
+              <button
+                type="button"
+                className="icon-close-btn"
+                aria-label="Cerrar vista previa"
+                onClick={() => setPreview(null)}
+              >
+                <X size={20} weight="bold" aria-hidden="true" />
+              </button>
+            </div>
+
+            <VideoPlayer
+              key={`${state.selectedProfile.id}:${activePreview.id}`}
+              item={activePreview}
+              context="adult"
+            />
+
+            <div className="activity-prompt">
+              <PaintBrush size={22} weight="duotone" aria-hidden="true" className="activity-icon" />
+              <p>
+                <strong>Actividad sin pantalla:</strong> {activePreview.activityPrompt}
+              </p>
+            </div>
+
+            <div className="preview-modal-footer">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setPreview(null)}
+              >
+                Cerrar
+              </button>
+              <button
+                type="button"
+                className={approvedIds.has(activePreview.id) ? "btn-secondary" : "btn-primary"}
+                disabled={state.readError !== null}
+                onClick={() => {
+                  if (approvedIds.has(activePreview.id)) {
+                    onRemove(activePreview.id);
+                  } else {
+                    onApprove(activePreview.id);
+                  }
+                }}
+              >
+                {approvedIds.has(activePreview.id) ? (
+                  <>
+                    <XCircle size={18} weight="duotone" aria-hidden="true" />
+                    Quitar aprobación para {state.selectedProfile.label}
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle size={18} weight="duotone" aria-hidden="true" />
+                    Aprobar para {state.selectedProfile.label}
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

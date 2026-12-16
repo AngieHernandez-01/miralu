@@ -1,0 +1,170 @@
+import {
+  Baby,
+  Compass,
+  House,
+  Moon,
+  PlusCircle,
+  ShieldCheck,
+  Sun,
+  UsersThree,
+} from "@phosphor-icons/react";
+import type { ThemeMode } from "../theme-repository";
+import type { AdultSection } from "./AdultHome";
+import { MiraluLogo } from "./MiraluLogo";
+
+const NAV_ITEMS: readonly {
+  id: AdultSection;
+  label: string;
+  shortLabel: string;
+  icon: typeof House;
+}[] = [
+  { id: "home", label: "Inicio", shortLabel: "Inicio", icon: House },
+  { id: "videos", label: "Catálogo", shortLabel: "Catálogo", icon: Compass },
+  { id: "add", label: "Agregar video", shortLabel: "Agregar", icon: PlusCircle },
+  { id: "profiles", label: "Perfiles", shortLabel: "Perfiles", icon: UsersThree },
+];
+
+export interface AdultNavigationProps {
+  section: AdultSection;
+  adultTheme: ThemeMode;
+  onChangeSection(section: AdultSection): void;
+  onToggleAdultTheme(): void;
+  onLaunchChildMode(): void;
+}
+
+export function AdultSidebar({
+  section,
+  adultTheme,
+  onChangeSection,
+  onToggleAdultTheme,
+  onLaunchChildMode,
+}: AdultNavigationProps) {
+  return (
+    <aside className="adult-sidebar" aria-label="Navegación principal">
+      <div className="sidebar-brand">
+        <MiraluLogo size={42} />
+        <div>
+          <h1 id="app-title" className="brand-name">Miralú</h1>
+          <p className="brand-tagline">Espacio adulto</p>
+        </div>
+      </div>
+
+      <nav className="sidebar-nav" aria-label="Secciones de espacio adulto">
+        {NAV_ITEMS.map((nav) => {
+          const Icon = nav.icon;
+          const active = section === nav.id;
+          return (
+            <button
+              key={nav.id}
+              type="button"
+              className={`sidebar-link${active ? " sidebar-link--active" : ""}`}
+              aria-current={active ? "page" : undefined}
+              onClick={() => onChangeSection(nav.id)}
+            >
+              <Icon size={20} weight="duotone" aria-hidden="true" />
+              <span>{nav.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="sidebar-bottom">
+        <button
+          type="button"
+          className="sidebar-theme-toggle"
+          aria-label={
+            adultTheme === "dark" ? "Cambiar espacio adulto a modo claro" : "Cambiar espacio adulto a modo oscuro"
+          }
+          onClick={onToggleAdultTheme}
+        >
+          {adultTheme === "dark" ? (
+            <>
+              <Sun size={18} weight="duotone" aria-hidden="true" />
+              <span>Tema claro</span>
+            </>
+          ) : (
+            <>
+              <Moon size={18} weight="duotone" aria-hidden="true" />
+              <span>Tema oscuro</span>
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          className="sidebar-child-launch"
+          onClick={onLaunchChildMode}
+        >
+          <Baby size={20} weight="duotone" aria-hidden="true" />
+          <span>Abrir modo niño</span>
+        </button>
+
+        <p className="sidebar-local-note">
+          <ShieldCheck size={15} weight="duotone" aria-hidden="true" />
+          Guardado en este dispositivo
+        </p>
+      </div>
+    </aside>
+  );
+}
+
+export function MobileTopbar({
+  adultTheme,
+  onToggleAdultTheme,
+  onLaunchChildMode,
+}: Pick<AdultNavigationProps, "adultTheme" | "onToggleAdultTheme" | "onLaunchChildMode">) {
+  return (
+    <header className="mobile-topbar">
+      <div className="sidebar-brand">
+        <MiraluLogo size={34} />
+        <span className="brand-name">Miralú</span>
+      </div>
+      <div className="mobile-topbar-actions">
+        <button
+          type="button"
+          className="icon-theme-btn"
+          aria-label={
+            adultTheme === "dark" ? "Cambiar espacio adulto a modo claro" : "Cambiar espacio adulto a modo oscuro"
+          }
+          onClick={onToggleAdultTheme}
+        >
+          {adultTheme === "dark" ? (
+            <Sun size={19} weight="duotone" aria-hidden="true" />
+          ) : (
+            <Moon size={19} weight="duotone" aria-hidden="true" />
+          )}
+        </button>
+        <button type="button" className="btn-warm btn-sm" onClick={onLaunchChildMode}>
+          <Baby size={18} weight="duotone" aria-hidden="true" />
+          Modo niño
+        </button>
+      </div>
+    </header>
+  );
+}
+
+export function MobileBottomNav({
+  section,
+  onChangeSection,
+}: Pick<AdultNavigationProps, "section" | "onChangeSection">) {
+  return (
+    <nav className="mobile-bottom-nav" aria-label="Navegación móvil">
+      {NAV_ITEMS.map((nav) => {
+        const Icon = nav.icon;
+        const active = section === nav.id;
+        return (
+          <button
+            key={nav.id}
+            type="button"
+            className={`mobile-nav-btn${active ? " mobile-nav-btn--active" : ""}`}
+            aria-current={active ? "page" : undefined}
+            onClick={() => onChangeSection(nav.id)}
+          >
+            <Icon size={22} weight="duotone" aria-hidden="true" />
+            <span>{nav.shortLabel}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}

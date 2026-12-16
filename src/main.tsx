@@ -5,6 +5,7 @@ import { createLocalApprovalRepository } from "./approval-repository";
 import type { ApprovalStorage } from "./approval-repository";
 import { createLocalCatalogRepository } from "./catalog-repository";
 import { createLocalProfileRepository } from "./profile-repository";
+import { createLocalThemeRepository } from "./theme-repository";
 import "@fontsource/nunito/500.css";
 import "@fontsource/nunito/600.css";
 import "@fontsource/nunito/700.css";
@@ -24,6 +25,7 @@ const browserStorage: ApprovalStorage = {
 const repository = createLocalApprovalRepository(browserStorage);
 const profileRepository = createLocalProfileRepository(browserStorage);
 const catalogRepository = createLocalCatalogRepository(browserStorage);
+const themeRepository = createLocalThemeRepository(browserStorage);
 
 createRoot(rootElement).render(
   <StrictMode>
@@ -31,6 +33,7 @@ createRoot(rootElement).render(
       repository={repository}
       profileRepository={profileRepository}
       catalogRepository={catalogRepository}
+      themeRepository={themeRepository}
       initialAdultSection="home"
     />
   </StrictMode>,

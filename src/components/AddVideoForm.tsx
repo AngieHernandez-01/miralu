@@ -1,0 +1,202 @@
+import { useState } from "react";
+import { CheckCircle, PaintBrush, PlusCircle } from "@phosphor-icons/react";
+import {
+  DEFAULT_ACTIVITY_PROMPT,
+  parseVideoUrl,
+  type AddVideoInput,
+  type CoverTheme,
+} from "../catalog-repository";
+import { VideoCover } from "../VideoCover";
+
+const COVER_THEMES: readonly { id: CoverTheme; label: string }[] = [
+  { id: "nature", label: "Naturaleza" },
+  { id: "shapes", label: "Formas" },
+  { id: "sky", label: "Cielo" },
+  { id: "story", label: "Cuento" },
+];
+
+const QUICK_ACTIVITIES: readonly string[] = [
+  DEFAULT_ACTIVITY_PROMPT,
+  "Dibuja el personaje o animal que más te gustó del video.",
+  "Busca en casa dos objetos que tengan el mismo color que viste.",
+];
+
+export interface AddVideoFormProps {
+  activeProfileLabel: string;
+  disabled: boolean;
+  onAddVideo(input: AddVideoInput, approveNow: boolean): boolean;
+}
+
+export function AddVideoForm({
+  activeProfileLabel,
+  disabled,
+  onAddVideo,
+}: AddVideoFormProps) {
+  const [videoUrl, setVideoUrl] = useState("");
+  const [title, setTitle] = useState("");
+  const [activityPrompt, setActivityPrompt] = useState(DEFAULT_ACTIVITY_PROMPT);
+  const [coverTheme, setCoverTheme] = useState<CoverTheme>("nature");
+  const [approveNow, setApproveNow] = useState(true);
+
+  let detectedKind: "youtube" | "direct" | null = null;
+  if (videoUrl.trim()) {
+    try {
+      detectedKind = parseVideoUrl(videoUrl).sourceKind;
+    } catch {
+      detectedKind = null;
+    }
+  }
+
+  return (
+    <section className="adult-section" aria-labelledby="add-video-title">
+      <div className="section-header">
+        <div>
+          <p className="section-kicker">Rápido y sencillo</p>
+          <h2 id="add-video-title">Agregar video</h2>
+          <p className="section-subtitle">
+            Pega un enlace de YouTube o un video directo (.mp4 / .webm) y listo.
+          </p>
+        </div>
+      </div>
+
+      <div className="add-video-grid">
+        <form
+          className="surface-card add-video-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const ok = onAddVideo(
+              {
+                videoUrl,
+                title,
+                activityPrompt,
+                coverTheme,
+              },
+              approveNow,
+            );
+            if (ok) {
+              setVideoUrl("");
+              setTitle("");
+              setActivityPrompt(DEFAULT_ACTIVITY_PROMPT);
+            }
+          }}
+        >
+          <div className="field-group">
+            <label htmlFor="video-url-input">Pega el enlace del video</label>
+            <input
+              id="video-url-input"
+              type="url"
+              placeholder="https://www.youtube.com/watch?v=... o enlace .mp4"
+              value={videoUrl}
+              onChange={(event) => setVideoUrl(event.currentTarget.value)}
+              disabled={disabled}
+            />
+            {detectedKind === "youtube" && (
+              <span className="detected-pill">
+                <CheckCircle size={16} weight="duotone" aria-hidden="true" />
+                Video de YouTube listo para agregar
+              </span>
+            )}
+            {detectedKind === "direct" && (
+              <span className="detected-pill">
+                <CheckCircle size={16} weight="duotone" aria-hidden="true" />
+                Archivo de video directo listo para agregar
+              </span>
+            )}
+          </div>
+
+          <div className="field-group">
+            <label htmlFor="video-title-input">Nombre del video (opcional)</label>
+            <input
+              id="video-title-input"
+              type="text"
+              maxLength={80}
+              placeholder="Ej. Cuento de la mariposa"
+              value={title}
+              onChange={(event) => setTitle(event.currentTarget.value)}
+              disabled={disabled}
+            />
+          </div>
+
+          <div className="field-group">
+            <label htmlFor="video-activity-input">Actividad al terminar</label>
+            <div className="prompt-suggestions" aria-label="Elegir actividad rápida">
+              {QUICK_ACTIVITIES.map((idea) => (
+                <button
+                  key={idea}
+                  type="button"
+                  className={`suggestion-chip${activityPrompt === idea ? " suggestion-chip--active" : ""}`}
+                  onClick={() => setActivityPrompt(idea)}
+                >
+                  {idea}
+                </button>
+              ))}
+            </div>
+            <input
+              id="video-activity-input"
+              type="text"
+              maxLength={160}
+              value={activityPrompt}
+              onChange={(event) => setActivityPrompt(event.currentTarget.value)}
+              disabled={disabled}
+            />
+          </div>
+
+          <div className="field-group">
+            <span className="field-label">Portada</span>
+            <div className="theme-picker" role="group" aria-label="Estilo de portada">
+              {COVER_THEMES.map((themeOption) => (
+                <button
+                  key={themeOption.id}
+                  type="button"
+                  className={`theme-pill${coverTheme === themeOption.id ? " theme-pill--active" : ""}`}
+                  aria-pressed={coverTheme === themeOption.id}
+                  onClick={() => setCoverTheme(themeOption.id)}
+                >
+                  {themeOption.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <label className="checkbox-row checkbox-row--highlight">
+            <input
+              type="checkbox"
+              checked={approveNow}
+              onChange={(event) => setApproveNow(event.currentTarget.checked)}
+              disabled={disabled}
+            />
+            <span>
+              Aprobar de inmediato para <strong>{activeProfileLabel}</strong>
+            </span>
+          </label>
+
+          <div className="form-actions">
+            <button type="submit" className="btn-primary btn-lg" disabled={disabled}>
+              <PlusCircle size={20} weight="duotone" aria-hidden="true" />
+              Agregar video
+            </button>
+          </div>
+        </form>
+
+        <aside className="live-preview-column" aria-label="Vista previa de tarjeta">
+          <div className="surface-card live-preview-card">
+            <p className="live-preview-label">Así lo verá {activeProfileLabel}</p>
+            <div className="live-preview-mock">
+              <VideoCover itemId="preview-draft" theme={coverTheme} />
+              <div className="live-preview-body">
+                <h4>
+                  {title.trim() ||
+                    (detectedKind === "youtube" ? "Video de YouTube" : "Tu nuevo video")}
+                </h4>
+                <div className="activity-mini-card">
+                  <PaintBrush size={18} weight="duotone" aria-hidden="true" />
+                  <p>{activityPrompt.trim() || DEFAULT_ACTIVITY_PROMPT}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+}

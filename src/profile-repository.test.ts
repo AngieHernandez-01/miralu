@@ -79,4 +79,18 @@ describe("local profile repository", () => {
     const repo = createLocalProfileRepository(memoryStorage({ failWrite: true }));
     expect(() => repo.createProfile("Sofía")).toThrow("write denied");
   });
+
+  it("persists custom profile colors on creation and updates", () => {
+    const storage = memoryStorage();
+    const repo = createLocalProfileRepository(storage);
+
+    const created = repo.createProfile("Sofía", "plum");
+    expect(created.color).toBe("plum");
+
+    const updated = repo.setProfileColor(created.id, "honey");
+    expect(updated.color).toBe("honey");
+
+    const reloaded = createLocalProfileRepository(storage);
+    expect(reloaded.listProfiles().find((p) => p.id === created.id)?.color).toBe("honey");
+  });
 });
