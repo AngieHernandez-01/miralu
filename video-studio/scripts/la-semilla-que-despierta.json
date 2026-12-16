@@ -1,0 +1,31 @@
+{
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-14%",
+  "duration": 60,
+  "cues": [
+    {
+      "start": 1.0,
+      "text": "La semilla que despierta."
+    },
+    {
+      "start": 7.0,
+      "text": "Debajo de la tierra tibia, descansa una pequeña semilla."
+    },
+    {
+      "start": 17.0,
+      "text": "Cae la lluvia suave, y la semilla bebe despacito."
+    },
+    {
+      "start": 31.5,
+      "text": "Sale el sol tibio. ¿Ves sus dos hojitas verdes?"
+    },
+    {
+      "start": 46.0,
+      "text": "Con calma y paciencia, la flor despierta."
+    },
+    {
+      "start": 53.5,
+      "text": "Ahora tú: dibuja una semillita y su flor."
+    }
+  ]
+}

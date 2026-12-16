@@ -51,10 +51,10 @@ Structure every 60-second narration script as timestamped cues so narration alig
 
 ```bash
 ffmpeg -y -i video.mp4 -i narration.wav -i music.wav \
-  -filter_complex "[1:a]highpass=f=80,loudnorm=I=-14:TP=-1.5[v]; \
-                   [2:a]volume=0.35[m]; \
-                   [m][v]sidechaincompress=threshold=0.03:ratio=4:attack=80:release=450[ducked]; \
-                   [v][ducked]amix=inputs=2:duration=first:dropout_transition=2[aout]" \
+  -filter_complex "[1:a]highpass=f=80,loudnorm=I=-14:TP=-1.5,asplit=2[v1][v2]; \
+                   [2:a]volume=0.45[m]; \
+                   [m][v1]sidechaincompress=threshold=0.025:ratio=4:attack=80:release=450[ducked]; \
+                   [v2][ducked]amix=inputs=2:duration=first:normalize=0[aout]" \
   -map 0:v -map "[aout]" -c:v copy -c:a aac -b:a 128k -movflags +faststart final.mp4
 ```
 
