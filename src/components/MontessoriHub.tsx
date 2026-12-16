@@ -1,61 +1,119 @@
 import { useState } from "react";
 import {
   ArrowLeft,
+  Brain,
+  Calculator,
+  Cards,
   PaintBrush,
   Palette,
   PuzzlePiece,
   Shapes,
+  TextAa,
 } from "@phosphor-icons/react";
-import type { MontessoriActivityId } from "../montessori/montessori-activities";
 import { CalmStudioCanvas } from "./montessori/CalmStudioCanvas";
 import { ColorSortingGame } from "./montessori/ColorSortingGame";
+import { CountingSeedsGame } from "./montessori/CountingSeedsGame";
+import { MemoryPairsGame } from "./montessori/MemoryPairsGame";
+import { PatternSequenceGame } from "./montessori/PatternSequenceGame";
+import { PhonicsLettersGame } from "./montessori/PhonicsLettersGame";
 import { ShapeInsetGame } from "./montessori/ShapeInsetGame";
 import { WoodenPuzzleGame } from "./montessori/WoodenPuzzleGame";
 
+type HubActivityId =
+  | "calm-canvas"
+  | "counting-seeds"
+  | "phonics-letters"
+  | "pattern-sequence"
+  | "memory-pairs"
+  | "shape-inset"
+  | "color-sorting"
+  | "wooden-puzzle";
+
 const ACTIVITY_CARDS: readonly {
-  id: MontessoriActivityId;
+  id: HubActivityId;
+  area: string;
   title: string;
   subtitle: string;
   badge: string;
-  tone: "terracotta" | "sage" | "sky" | "honey";
+  tone: "terracotta" | "sage" | "sky" | "honey" | "plum";
   icon: typeof Shapes;
 }[] = [
   {
-    id: "shape-inset",
-    title: "Encaje de formas",
-    subtitle: "Arrastra figuras de madera hasta su silueta",
-    badge: "3 niveles · hasta 8 formas",
-    tone: "terracotta",
-    icon: Shapes,
+    id: "calm-canvas",
+    area: "Arte y motricidad",
+    title: "Libro de colorear",
+    subtitle: "Colorea croquis con 1 toque o pinta con crayón, acuarela y sellos",
+    badge: "5 croquis + hoja libre",
+    tone: "honey",
+    icon: PaintBrush,
   },
   {
-    id: "color-sorting",
-    title: "Clasificar colores",
-    subtitle: "Arrastra cada ficha hacia su cuenco de color",
-    badge: "3 y 5 colores",
+    id: "counting-seeds",
+    area: "Matemáticas",
+    title: "Contar con semillas",
+    subtitle: "Asocia números con cantidades reales y haz primeras sumas",
+    badge: "3 niveles · 1–10 y sumas",
     tone: "sage",
-    icon: Palette,
+    icon: Calculator,
+  },
+  {
+    id: "phonics-letters",
+    area: "Lenguaje",
+    title: "Vocales y letras",
+    subtitle: "Arrastra la letra inicial de cada palabra ilustrada",
+    badge: "Vocales + consonantes",
+    tone: "plum",
+    icon: TextAa,
+  },
+  {
+    id: "pattern-sequence",
+    area: "Lógica",
+    title: "Secuencias y patrones",
+    subtitle: "Descubre el orden que se repite y completa la serie",
+    badge: "3 niveles · AB, AAB, ABC",
+    tone: "sky",
+    icon: Brain,
+  },
+  {
+    id: "memory-pairs",
+    area: "Memoria",
+    title: "Memorama de naturaleza",
+    subtitle: "Encuentra los pares iguales de tarjetas de madera",
+    badge: "3, 4 y 6 pares",
+    tone: "sage",
+    icon: Cards,
   },
   {
     id: "wooden-puzzle",
+    area: "Espacial",
     title: "Rompecabezas de madera",
-    subtitle: "Arma ilustraciones pieza por pieza arrastrando",
+    subtitle: "Arrastra las piezas para armar ilustraciones completas",
     badge: "Mariposa · Jardín",
     tone: "sky",
     icon: PuzzlePiece,
   },
   {
-    id: "calm-canvas",
-    title: "Taller de dibujo",
-    subtitle: "10 crayones, acuarela, sellos y plantillas",
-    badge: "Libre o para colorear",
-    tone: "honey",
-    icon: PaintBrush,
+    id: "shape-inset",
+    area: "Sensorial",
+    title: "Encaje de formas",
+    subtitle: "Arrastra figuras de madera hasta su silueta exacta",
+    badge: "3 niveles · 10 formas",
+    tone: "terracotta",
+    icon: Shapes,
+  },
+  {
+    id: "color-sorting",
+    area: "Sensorial",
+    title: "Clasificar colores",
+    subtitle: "Arrastra cada ficha hacia su cuenco de color",
+    badge: "3 y 5 colores",
+    tone: "terracotta",
+    icon: Palette,
   },
 ];
 
 export function MontessoriHub({ profileLabel }: { profileLabel: string }) {
-  const [activeId, setActiveId] = useState<MontessoriActivityId | null>(null);
+  const [activeId, setActiveId] = useState<HubActivityId | null>(null);
 
   if (activeId) {
     return (
@@ -68,10 +126,14 @@ export function MontessoriHub({ profileLabel }: { profileLabel: string }) {
           <ArrowLeft size={22} weight="bold" aria-hidden="true" />
           Volver a actividades
         </button>
+        {activeId === "calm-canvas" && <CalmStudioCanvas />}
+        {activeId === "counting-seeds" && <CountingSeedsGame />}
+        {activeId === "phonics-letters" && <PhonicsLettersGame />}
+        {activeId === "pattern-sequence" && <PatternSequenceGame />}
+        {activeId === "memory-pairs" && <MemoryPairsGame />}
+        {activeId === "wooden-puzzle" && <WoodenPuzzleGame />}
         {activeId === "shape-inset" && <ShapeInsetGame />}
         {activeId === "color-sorting" && <ColorSortingGame />}
-        {activeId === "wooden-puzzle" && <WoodenPuzzleGame />}
-        {activeId === "calm-canvas" && <CalmStudioCanvas />}
       </section>
     );
   }
@@ -79,9 +141,9 @@ export function MontessoriHub({ profileLabel }: { profileLabel: string }) {
   return (
     <section className="montessori-hub" aria-labelledby="montessori-hub-title">
       <div className="child-hero">
-        <h2 id="montessori-hub-title">Actividades tranquilas para {profileLabel}</h2>
+        <h2 id="montessori-hub-title">Rincón Montessori de {profileLabel}</h2>
         <p className="child-subtitle">
-          Arrastra, encaja, ordena y dibuja a tu propio ritmo.
+          Aprende matemáticas, letras, lógica, memoria y arte a tu propio ritmo.
         </p>
       </div>
 
@@ -95,9 +157,12 @@ export function MontessoriHub({ profileLabel }: { profileLabel: string }) {
                 className={`montessori-card montessori-card--${card.tone}`}
                 onClick={() => setActiveId(card.id)}
               >
-                <span className="montessori-card-icon" aria-hidden="true">
-                  <Icon size={38} weight="duotone" />
-                </span>
+                <div className="montessori-card-top">
+                  <span className="montessori-card-icon" aria-hidden="true">
+                    <Icon size={34} weight="duotone" />
+                  </span>
+                  <span className="montessori-card-area">{card.area}</span>
+                </div>
                 <span className="montessori-card-title">{card.title}</span>
                 <span className="montessori-card-subtitle">{card.subtitle}</span>
                 <span className="montessori-card-badge">{card.badge}</span>

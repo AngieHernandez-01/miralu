@@ -2030,6 +2030,379 @@ button:disabled {
   color: #2d5b73;
 }
 
+.montessori-card--plum .montessori-card-icon {
+  background: #f1e9f4;
+  color: #624075;
+}
+
+[data-theme="dark"] .montessori-card--plum .montessori-card-icon {
+  background: #2f2536;
+  color: #cfb4df;
+}
+
+.montessori-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.montessori-card-area {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+/* 2-layer Croquis Coloring Book */
+.calm-canvas-frame {
+  position: relative;
+}
+
+.croquis-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.croquis-svg--interactive {
+  pointer-events: auto;
+}
+
+/* Counting Seeds */
+.counting-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.counting-target-card {
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-soft);
+  border: 1.5px solid var(--border);
+  display: flex;
+  justify-content: center;
+}
+
+.counting-number-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.big-number {
+  font-size: 3.4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--forest);
+}
+
+.counting-progress-label {
+  font-size: 1rem;
+  color: var(--ink-muted);
+}
+
+.addition-visual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.addition-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+}
+
+.addition-num,
+.addition-op,
+.addition-result {
+  font-size: 2.1rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.addition-result {
+  min-width: 58px;
+  text-align: center;
+  padding: 0.25rem 0.7rem;
+  border-radius: 14px;
+  background: var(--bg-honey);
+  color: #7c5210;
+}
+
+.mini-seeds {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.mini-seed {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #4e826d;
+}
+
+.mini-seed--alt {
+  background: #d47555;
+}
+
+.seed-tray {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  background: #e8dcc6;
+  border: 2px solid #d1c0a3;
+}
+
+[data-theme="dark"] .seed-tray {
+  background: #27322d;
+  border-color: rgba(242, 237, 227, 0.16);
+}
+
+.seed-slot {
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 2.5px dashed rgba(34, 48, 41, 0.24);
+  background: rgba(255, 253, 249, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seed-slot--filled {
+  border-style: solid;
+  border-color: var(--forest);
+  background: var(--bg-surface);
+}
+
+.seed-slot--extra {
+  border-color: var(--terracotta);
+}
+
+.wooden-seed {
+  width: 62%;
+  height: 62%;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #6da68f 0%, #2f5d50 100%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.18);
+}
+
+.seed-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+/* Patterns */
+.pattern-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-soft);
+  border: 2px solid var(--border);
+}
+
+.pattern-tile {
+  width: 82px;
+  height: 82px;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem;
+}
+
+.pattern-tile--slot {
+  border: 2.5px dashed var(--forest);
+  background: var(--bg-sage);
+}
+
+.pattern-tile--solved {
+  border-style: solid;
+}
+
+.pattern-q {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--forest);
+}
+
+.pattern-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.pattern-choice-btn {
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
+  background: var(--bg-surface);
+  border: 2.5px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+}
+
+.nature-symbol-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Phonics Letters */
+.phonics-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-soft);
+  border: 2px solid var(--border);
+}
+
+.phonics-art-svg {
+  width: 132px;
+  height: 132px;
+  border-radius: 26px;
+  box-shadow: var(--shadow-sm);
+}
+
+.phonics-word-display {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.letter-slot {
+  width: 68px;
+  height: 76px;
+  border-radius: 18px;
+  border: 3px dashed var(--forest);
+  background: var(--bg-sage);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--forest);
+}
+
+.letter-slot--solved {
+  border-style: solid;
+}
+
+.phonics-word-rest {
+  font-size: 2.3rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.letter-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.wooden-letter-tile {
+  width: 82px;
+  height: 86px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f9eed7 0%, #ebdab7 100%);
+  border: 2.5px solid #cbb184;
+  color: #244f44;
+  font-size: 2.3rem;
+  font-weight: 800;
+  box-shadow: var(--shadow-md);
+}
+
+.floating-drag-letter {
+  position: fixed;
+  z-index: 90;
+  width: 82px;
+  height: 86px;
+  border-radius: 20px;
+  background: #f5e6c5;
+  border: 3px solid #244f44;
+  color: #244f44;
+  font-size: 2.3rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%) scale(1.1);
+  pointer-events: none;
+  box-shadow: var(--shadow-lg);
+}
+
+/* Memory Pairs */
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  max-width: 560px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.memory-grid--large {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 680px;
+}
+
+.memory-card {
+  aspect-ratio: 1;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #2b5c4e 0%, #3d7664 100%);
+  color: #e3efe8;
+  border: 2.5px solid rgba(34, 48, 41, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.memory-card--open {
+  background: var(--bg-surface);
+  border-color: var(--forest);
+  opacity: 1;
+}
+
+.memory-card--matched {
+  background: var(--bg-sage);
+  border-color: var(--forest);
+  opacity: 1;
+}
+
 .montessori-card-badge {
   margin-top: auto;
   padding: 0.28rem 0.72rem;
