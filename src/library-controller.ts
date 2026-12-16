@@ -1,5 +1,3 @@
-import paperGardenVideo from "./assets/paper-garden.mp4?no-inline";
-import colorShapesVideo from "./assets/color-shapes.mp4?no-inline";
 import seedAwakensVideo from "./assets/la-semilla-que-despierta.mp4?no-inline";
 import caterpillarVideo from "./assets/la-oruga-y-la-mariposa.mp4?no-inline";
 import woodenShapesVideo from "./assets/tres-formas-de-madera.mp4?no-inline";
@@ -31,30 +29,6 @@ type Feedback = { kind: "status" | "error"; message: string };
 export const LOCAL_PROFILES: readonly LocalProfile[] = DEFAULT_LOCAL_PROFILES;
 
 export const SAMPLE_CATALOG: readonly SampleItem[] = [
-  {
-    id: "sample-item-1",
-    title: "Jardín de papel",
-    activityPrompt: "Dibuja una hoja y una flor con los colores que más te gusten.",
-    videoUrl: paperGardenVideo,
-    creator: "Miralú · Clip local de muestra",
-    license: "CC0",
-    origin: "curated",
-    coverTheme: "nature",
-    durationLabel: "0:03 · Muestra",
-    category: "naturaleza",
-  },
-  {
-    id: "sample-item-2",
-    title: "Formas de colores",
-    activityPrompt: "Busca tres objetos en casa y ordénalos por color o forma.",
-    videoUrl: colorShapesVideo,
-    creator: "Miralú · Clip local de muestra",
-    license: "CC0",
-    origin: "curated",
-    coverTheme: "shapes",
-    durationLabel: "0:03 · Muestra",
-    category: "formas-colores",
-  },
   {
     id: "miralu-seed-1",
     title: "La semilla que despierta",

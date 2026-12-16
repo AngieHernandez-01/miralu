@@ -124,15 +124,11 @@ describe("local approval library UI", () => {
     expect(markup).not.toMatch(/<(?:video|source)\b/i);
   });
 
-  it("assigns distinct local clip URLs including the 60s original Miralú video", () => {
-    const [paperGarden, colorShapes, seedVideo] = SAMPLE_CATALOG;
-
-    expect(paperGarden.videoUrl).toBeTruthy();
-    expect(colorShapes.videoUrl).toBeTruthy();
-    expect(seedVideo.videoUrl).toBeTruthy();
-    expect(seedVideo.title).toBe("La semilla que despierta");
-    expect(colorShapes.videoUrl).not.toBe(paperGarden.videoUrl);
-    expect(seedVideo.videoUrl).not.toBe(paperGarden.videoUrl);
+  it("assigns distinct local clip URLs across the 5 original 60s Miralú videos", () => {
+    expect(SAMPLE_CATALOG).toHaveLength(5);
+    const urls = new Set(SAMPLE_CATALOG.map((item) => item.videoUrl));
+    expect(urls.size).toBe(5);
+    expect(SAMPLE_CATALOG[0].title).toBe("La semilla que despierta");
   });
 
   it("renders Videos and Perfiles sections in adult mode with create and rename controls", () => {
