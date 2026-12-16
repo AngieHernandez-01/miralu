@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
  * Deterministic HTML-to-MP4 renderer for Miralú original ~60s Montessori videos.
- * Uses local headless Chromium (via CDP) + local ffmpeg + Python calm audio synthesis.
- * Zero external npm dependencies and zero network access required.
+ * Supports optional timestamped Spanish narration JSON with automatic ffmpeg music ducking.
  */
 import { spawn, execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -10,13 +9,17 @@ import path from "node:path";
 
 const HTML_FILE = path.resolve(process.argv[2] ?? "video-studio/la-semilla-que-despierta.html");
 const OUTPUT_MP4 = path.resolve(process.argv[3] ?? "src/assets/la-semilla-que-despierta.mp4");
+const CUES_JSON = process.argv[4] ? path.resolve(process.argv[4]) : null;
 const DURATION_SEC = 60;
 const FPS = 15;
 const TOTAL_FRAMES = DURATION_SEC * FPS;
-const PORT = 9229;
-const AUDIO_WAV = "/tmp/miralu-seed-audio.wav";
+const PORT = 9229 + Math.floor(Math.random() * 40);
+const TMP_PREFIX = `/tmp/miralu-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+const MUSIC_WAV = `${TMP_PREFIX}-music.wav`;
+const NARRATION_WAV = `${TMP_PREFIX}-narration.wav`;
+const MIXED_WAV = `${TMP_PREFIX}-mixed.wav`;
 
-async function waitForDevTools(port, timeoutMs = 10000) {
+async function waitForDevTools(port, timeoutMs = 12000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     try {
@@ -27,7 +30,7 @@ async function waitForDevTools(port, timeoutMs = 10000) {
         if (page) return page.webSocketDebuggerUrl;
       }
     } catch {
-      // retry until Chromium is ready
+      // retry
     }
     await new Promise((r) => setTimeout(r, 150));
   }
@@ -68,10 +71,39 @@ function createCdpClient(wsUrl) {
 }
 
 async function main() {
-  console.log(`1/3 Synthesizing calm pentatonic audio -> ${AUDIO_WAV}`);
-  execFileSync("python3", ["scripts/generate-calm-audio.py", AUDIO_WAV], { stdio: "inherit" });
+  console.log(`1/4 Synthesizing calm pentatonic audio -> ${MUSIC_WAV}`);
+  execFileSync("python3", ["scripts/generate-calm-audio.py", MUSIC_WAV], { stdio: "inherit" });
 
-  console.log(`2/3 Launching headless Chromium for ${HTML_FILE}`);
+  let audioSource = MUSIC_WAV;
+  if (CUES_JSON) {
+    console.log(`2/4 Synthesizing Spanish narration -> ${NARRATION_WAV}`);
+    execFileSync("python3", ["scripts/generate-narration.py", CUES_JSON, NARRATION_WAV], {
+      stdio: "inherit",
+    });
+    execFileSync(
+      "ffmpeg",
+      [
+        "-y",
+        "-i",
+        NARRATION_WAV,
+        "-i",
+        MUSIC_WAV,
+        "-filter_complex",
+        "[0:a]highpass=f=80,loudnorm=I=-14:TP=-1.5,asplit=2[v1][v2];[1:a]volume=0.45[m];[m][v1]sidechaincompress=threshold=0.025:ratio=4:attack=80:release=450[ducked];[v2][ducked]amix=inputs=2:duration=first:normalize=0[aout]",
+        "-map",
+        "[aout]",
+        "-ar",
+        "44100",
+        "-ac",
+        "1",
+        MIXED_WAV,
+      ],
+      { stdio: "ignore" },
+    );
+    audioSource = MIXED_WAV;
+  }
+
+  console.log(`3/4 Launching headless Chromium for ${path.basename(HTML_FILE)}`);
   const fileUrl = `file://${HTML_FILE}?render=1`;
   const chrome = spawn(
     "chromium",
@@ -96,12 +128,10 @@ async function main() {
       deviceScaleFactor: 1,
       mobile: false,
     });
-
-    // Wait briefly for HTML script to mount window.renderFrame
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, 350));
 
     fs.mkdirSync(path.dirname(OUTPUT_MP4), { recursive: true });
-    console.log(`3/3 Rendering ${TOTAL_FRAMES} frames (${DURATION_SEC}s @ ${FPS}fps) -> ${OUTPUT_MP4}`);
+    console.log(`4/4 Rendering ${TOTAL_FRAMES} frames -> ${path.basename(OUTPUT_MP4)}`);
 
     ffmpeg = spawn(
       "ffmpeg",
@@ -116,7 +146,7 @@ async function main() {
         "-i",
         "-",
         "-i",
-        AUDIO_WAV,
+        audioSource,
         "-c:v",
         "libx264",
         "-pix_fmt",
@@ -128,7 +158,7 @@ async function main() {
         "-c:a",
         "aac",
         "-b:a",
-        "96k",
+        "128k",
         "-movflags",
         "+faststart",
         "-shortest",
@@ -147,15 +177,13 @@ async function main() {
       await cdp.send("Runtime.evaluate", {
         expression: `window.renderFrame(${t.toFixed(4)})`,
       });
-      const { data } = await cdp.send("Page.captureScreenshot", {
-        format: "png",
-      });
+      const { data } = await cdp.send("Page.captureScreenshot", { format: "png" });
       const buf = Buffer.from(data, "base64");
       if (!ffmpeg.stdin.write(buf)) {
         await new Promise((r) => ffmpeg.stdin.once("drain", r));
       }
-      if ((frame + 1) % 150 === 0 || frame === TOTAL_FRAMES - 1) {
-        console.log(`   Rendered ${frame + 1}/${TOTAL_FRAMES} frames (${Math.round(((frame + 1) / TOTAL_FRAMES) * 100)}%)`);
+      if ((frame + 1) % 300 === 0 || frame === TOTAL_FRAMES - 1) {
+        console.log(`   ${path.basename(OUTPUT_MP4)}: ${frame + 1}/${TOTAL_FRAMES} frames`);
       }
     }
 
@@ -168,10 +196,12 @@ async function main() {
     }
 
     const stats = fs.statSync(OUTPUT_MP4);
-    console.log(`Done! Created ${OUTPUT_MP4} (${(stats.size / 1024).toFixed(1)} KB)`);
+    console.log(`Done! ${OUTPUT_MP4} (${(stats.size / 1024).toFixed(1)} KB)`);
   } finally {
     chrome.kill("SIGTERM");
-    if (fs.existsSync(AUDIO_WAV)) fs.unlinkSync(AUDIO_WAV);
+    for (const f of [MUSIC_WAV, NARRATION_WAV, MIXED_WAV]) {
+      if (fs.existsSync(f)) fs.unlinkSync(f);
+    }
   }
 }
 

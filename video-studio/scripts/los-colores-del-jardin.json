@@ -1,0 +1,13 @@
+{
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-14%",
+  "duration": 60,
+  "cues": [
+    { "start": 1.0, "text": "Los colores del jardín." },
+    { "start": 7.0, "text": "Primero llegan las hojas de color verde bosque." },
+    { "start": 19.5, "text": "Después aparecen las hojas de color amarillo miel, como el sol." },
+    { "start": 33.0, "text": "Y también florecen las hojas de color terracota tibia." },
+    { "start": 43.0, "text": "¿Cuál es tu color favorito?", "pitch": "+4Hz", "rate": "-10%" },
+    { "start": 53.0, "text": "Ahora tú: junta tres objetos de colores parecidos." }
+  ]
+}

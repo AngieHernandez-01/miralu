@@ -1,6 +1,10 @@
 import paperGardenVideo from "./assets/paper-garden.mp4?no-inline";
 import colorShapesVideo from "./assets/color-shapes.mp4?no-inline";
 import seedAwakensVideo from "./assets/la-semilla-que-despierta.mp4?no-inline";
+import caterpillarVideo from "./assets/la-oruga-y-la-mariposa.mp4?no-inline";
+import woodenShapesVideo from "./assets/tres-formas-de-madera.mp4?no-inline";
+import gardenColorsVideo from "./assets/los-colores-del-jardin.mp4?no-inline";
+import cloudBreathVideo from "./assets/respira-como-las-nubes.mp4?no-inline";
 import type { ApprovalRepository } from "./approval-repository";
 import type {
   AddVideoInput,
@@ -63,6 +67,62 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     durationLabel: "1:00 · HD narrado",
     category: "naturaleza",
     seriesTitle: "Pequeño Jardín",
+    episodeNumber: 1,
+  },
+  {
+    id: "miralu-butterfly-2",
+    title: "La oruga y la mariposa",
+    activityPrompt: "Dibuja la oruga antes y la mariposa después.",
+    videoUrl: caterpillarVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "nature",
+    durationLabel: "1:00 · HD narrado",
+    category: "naturaleza",
+    seriesTitle: "Pequeño Jardín",
+    episodeNumber: 2,
+  },
+  {
+    id: "miralu-shapes-1",
+    title: "Tres formas de madera",
+    activityPrompt: "Busca en casa algo redondo como un círculo y algo con cuatro esquinas como un cuadrado.",
+    videoUrl: woodenShapesVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "shapes",
+    durationLabel: "1:00 · HD narrado",
+    category: "formas-colores",
+    seriesTitle: "Taller Montessori",
+    episodeNumber: 1,
+  },
+  {
+    id: "miralu-colors-2",
+    title: "Los colores del jardín",
+    activityPrompt: "Junta tres objetos de casa que tengan colores parecidos.",
+    videoUrl: gardenColorsVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "shapes",
+    durationLabel: "1:00 · HD narrado",
+    category: "formas-colores",
+    seriesTitle: "Taller Montessori",
+    episodeNumber: 2,
+  },
+  {
+    id: "miralu-clouds-1",
+    title: "Respira como las nubes",
+    activityPrompt: "Acuéstate un momento y haz tres respiraciones suaves mirando el techo o las nubes.",
+    videoUrl: cloudBreathVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "sky",
+    durationLabel: "1:00 · HD narrado",
+    category: "calma",
+    seriesTitle: "Momentos de Calma",
     episodeNumber: 1,
   },
 ];

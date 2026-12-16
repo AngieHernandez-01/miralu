@@ -1,0 +1,14 @@
+{
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-14%",
+  "duration": 60,
+  "cues": [
+    { "start": 1.0, "text": "La oruga y la mariposa." },
+    { "start": 7.0, "text": "Sobre una hoja verde y suave, camina una pequeña oruga." },
+    { "start": 17.5, "text": "Luego construye una casita tibia para descansar." },
+    { "start": 29.0, "text": "Pasan los días en silencio." },
+    { "start": 33.0, "text": "¿Qué saldrá de la casita?", "pitch": "+4Hz", "rate": "-10%" },
+    { "start": 42.0, "text": "¡Una mariposa abre sus alas despacio y vuela hacia el sol!" },
+    { "start": 53.0, "text": "Ahora tú: dibuja la oruga y la mariposa." }
+  ]
+}
