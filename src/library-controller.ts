@@ -3,6 +3,11 @@ import caterpillarVideo from "./assets/la-oruga-y-la-mariposa.mp4?no-inline";
 import woodenShapesVideo from "./assets/tres-formas-de-madera.mp4?no-inline";
 import gardenColorsVideo from "./assets/los-colores-del-jardin.mp4?no-inline";
 import cloudBreathVideo from "./assets/respira-como-las-nubes.mp4?no-inline";
+import seedAwakensCover from "./assets/covers/la-semilla-que-despierta.jpg";
+import caterpillarCover from "./assets/covers/la-oruga-y-la-mariposa.jpg";
+import woodenShapesCover from "./assets/covers/tres-formas-de-madera.jpg";
+import gardenColorsCover from "./assets/covers/los-colores-del-jardin.jpg";
+import cloudBreathCover from "./assets/covers/respira-como-las-nubes.jpg";
 import type { ApprovalRepository } from "./approval-repository";
 import type {
   AddVideoInput,
@@ -43,6 +48,7 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     license: "CC0",
     origin: "curated",
     coverTheme: "nature",
+    coverImageUrl: seedAwakensCover,
     durationLabel: "1:00 · HD narrado",
     category: "naturaleza",
     seriesTitle: "Pequeño Jardín",
@@ -61,6 +67,7 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     license: "CC0",
     origin: "curated",
     coverTheme: "nature",
+    coverImageUrl: caterpillarCover,
     durationLabel: "1:00 · HD narrado",
     category: "naturaleza",
     seriesTitle: "Pequeño Jardín",
@@ -79,6 +86,7 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     license: "CC0",
     origin: "curated",
     coverTheme: "shapes",
+    coverImageUrl: woodenShapesCover,
     durationLabel: "1:00 · HD narrado",
     category: "formas-colores",
     seriesTitle: "Taller Montessori",
@@ -97,6 +105,7 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     license: "CC0",
     origin: "curated",
     coverTheme: "shapes",
+    coverImageUrl: gardenColorsCover,
     durationLabel: "1:00 · HD narrado",
     category: "formas-colores",
     seriesTitle: "Taller Montessori",
@@ -115,6 +124,7 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     license: "CC0",
     origin: "curated",
     coverTheme: "sky",
+    coverImageUrl: cloudBreathCover,
     durationLabel: "1:00 · HD narrado",
     category: "calma",
     seriesTitle: "Momentos de Calma",

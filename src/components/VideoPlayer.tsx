@@ -89,6 +89,7 @@ export function VideoPlayer({
           ref={videoRef}
           className="local-video"
           src={item.videoUrl}
+          poster={item.coverImageUrl}
           controls
           playsInline
           preload="metadata"

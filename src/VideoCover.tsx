@@ -11,10 +11,19 @@ import {
 export function VideoCover({
   itemId,
   theme,
+  coverImageUrl,
 }: {
   itemId: string;
   theme?: CoverTheme;
+  coverImageUrl?: string;
 }) {
+  if (coverImageUrl) {
+    return (
+      <div className="video-cover" data-cover={itemId} aria-hidden="true">
+        <img src={coverImageUrl} alt="" loading="lazy" />
+      </div>
+    );
+  }
   const resolvedTheme: CoverTheme =
     theme ??
     (itemId === "sample-item-1"

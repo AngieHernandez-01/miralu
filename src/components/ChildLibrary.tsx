@@ -124,7 +124,11 @@ export function ChildLibrary({
                       }}
                     >
                       <div className="child-card-cover-wrap">
-                        <VideoCover itemId={item.id} theme={item.coverTheme} />
+                        <VideoCover
+                          itemId={item.id}
+                          theme={item.coverTheme}
+                          coverImageUrl={item.coverImageUrl}
+                        />
                       </div>
                       <span className="child-card-body">
                         {item.seriesTitle && (

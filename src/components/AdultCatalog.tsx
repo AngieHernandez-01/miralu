@@ -207,7 +207,11 @@ export function AdultCatalog({
                 key={item.id}
               >
                 <div className="catalog-card-media">
-                  <VideoCover itemId={item.id} theme={item.coverTheme} />
+                  <VideoCover
+                    itemId={item.id}
+                    theme={item.coverTheme}
+                    coverImageUrl={item.coverImageUrl}
+                  />
                   <div className="catalog-card-badges">
                     <span
                       className={`approval-status${approved ? " approval-status--approved" : ""}`}

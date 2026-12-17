@@ -42,6 +42,7 @@ export interface CatalogItem {
   sourceUrl?: string;
   origin?: "curated" | "adult-url";
   coverTheme?: CoverTheme;
+  coverImageUrl?: string;
   durationLabel?: string;
   category?: VideoCategory;
   seriesTitle?: string;

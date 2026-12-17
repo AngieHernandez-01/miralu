@@ -1,5 +1,6 @@
 import { Baby, FilmStrip, LinkSimple, Sparkle } from "@phosphor-icons/react";
 import type { LibrarySnapshot } from "../library-controller";
+import seedAwakensCover from "../assets/covers/la-semilla-que-despierta.jpg";
 import { ProfileAvatar, VideoCover } from "../VideoCover";
 
 export type AdultSection = "home" | "videos" | "add" | "profiles";
@@ -41,7 +42,11 @@ export function AdultHome({
           </div>
         </div>
         <div className="home-hero-art" aria-hidden="true">
-          <VideoCover itemId="home-hero" theme="nature" />
+          <VideoCover
+            itemId="home-hero"
+            theme="nature"
+            coverImageUrl={seedAwakensCover}
+          />
         </div>
       </div>
 
