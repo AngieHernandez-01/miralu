@@ -67,6 +67,7 @@ export function App({
   const [adultSection, setAdultSection] = useState<AdultSection>(initialAdultSection);
   const [childTab, setChildTab] = useState<"videos" | "activities">("videos");
   const [routinePreset, setRoutinePreset] = useState<RoutinePresetId>("unlimited");
+  const [customMinutes, setCustomMinutes] = useState<number>(15);
   const [routineSession, setRoutineSession] = useState<RoutineSession>(() =>
     createRoutineSession("unlimited"),
   );
@@ -243,7 +244,7 @@ export function App({
     if (profileId) controller.selectProfile(profileId);
     const now = Date.now();
     setNowMs(now);
-    setRoutineSession(createRoutineSession(routinePreset, now));
+    setRoutineSession(createRoutineSession(routinePreset, now, customMinutes));
     setChildTab("videos");
     controller.setMode("child");
     refresh();
@@ -329,7 +330,9 @@ export function App({
               state={state}
               theme={theme}
               routinePreset={routinePreset}
+              customMinutes={customMinutes}
               onChangeRoutinePreset={setRoutinePreset}
+              onChangeCustomMinutes={setCustomMinutes}
               onChangeAdultTheme={(mode) => setTheme(themeRepo.setAdultTheme(mode))}
               onChangeChildTheme={(mode) => setTheme(themeRepo.setChildTheme(mode))}
               onSelectProfile={(profileId) => {

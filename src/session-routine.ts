@@ -4,10 +4,11 @@ export type RoutinePresetId =
   | "videos-2"
   | "minutes-10"
   | "minutes-15"
-  | "minutes-20";
+  | "minutes-20"
+  | "custom-minutes";
 
 export interface RoutinePreset {
-  id: RoutinePresetId;
+  id: Exclude<RoutinePresetId, "custom-minutes">;
   label: string;
   maxVideos?: number;
   maxMinutes?: number;
@@ -25,15 +26,29 @@ export const ROUTINE_PRESETS: readonly RoutinePreset[] = [
   { id: "unlimited", label: "Sin límite" },
   { id: "videos-1", label: "1 video", maxVideos: 1 },
   { id: "videos-2", label: "2 videos", maxVideos: 2 },
-  { id: "minutes-10", label: "10 minutos", maxMinutes: 10 },
-  { id: "minutes-15", label: "15 minutos", maxMinutes: 15 },
-  { id: "minutes-20", label: "20 minutos", maxMinutes: 20 },
+  { id: "minutes-10", label: "10 min", maxMinutes: 10 },
+  { id: "minutes-15", label: "15 min", maxMinutes: 15 },
+  { id: "minutes-20", label: "20 min", maxMinutes: 20 },
 ];
+
+export function clampCustomMinutes(minutes: number): number {
+  if (!Number.isFinite(minutes)) return 15;
+  return Math.min(120, Math.max(1, Math.round(minutes)));
+}
 
 export function createRoutineSession(
   presetId: RoutinePresetId,
   nowMs: number = Date.now(),
+  customMinutes = 15,
 ): RoutineSession {
+  if (presetId === "custom-minutes") {
+    return {
+      presetId: "custom-minutes",
+      startedAtMs: nowMs,
+      videosCompleted: 0,
+      maxMinutes: clampCustomMinutes(customMinutes),
+    };
+  }
   const preset = ROUTINE_PRESETS.find((p) => p.id === presetId) ?? ROUTINE_PRESETS[0];
   return {
     presetId: preset.id,

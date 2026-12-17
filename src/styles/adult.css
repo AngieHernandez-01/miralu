@@ -1362,6 +1362,34 @@
   color: var(--forest);
 }
 
+.custom-timer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border);
+}
+
+.custom-timer-row label {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.custom-timer-row input {
+  width: 96px;
+  min-height: 40px;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-weight: 800;
+  text-align: center;
+}
+
 .profile-parent-controls {
   margin-top: 0.55rem;
   display: flex;

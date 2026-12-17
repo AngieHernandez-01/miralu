@@ -27,7 +27,9 @@ export interface ProfilesManagerProps {
   state: LibrarySnapshot;
   theme: ThemePreferences;
   routinePreset: RoutinePresetId;
+  customMinutes: number;
   onChangeRoutinePreset(preset: RoutinePresetId): void;
+  onChangeCustomMinutes(minutes: number): void;
   onChangeAdultTheme(mode: ThemeMode): void;
   onChangeChildTheme(mode: ThemeMode): void;
   onSelectProfile(profileId: string): void;
@@ -46,7 +48,9 @@ export function ProfilesManager({
   state,
   theme,
   routinePreset,
+  customMinutes,
   onChangeRoutinePreset,
+  onChangeCustomMinutes,
   onChangeAdultTheme,
   onChangeChildTheme,
   onSelectProfile,
@@ -224,27 +228,8 @@ export function ProfilesManager({
                               })
                             }
                           />
-                          <span>Rincón Montessori activo</span>
+                          <span>Rincón Montessori activo (desactívalo para modo solo videos)</span>
                         </label>
-                        <div className="stage-pills" role="group" aria-label={`Etapa de ${profile.label}`}>
-                          {(["2-3", "4-5"] as const).map((stage) => {
-                            const activeStage = (profile.ageStage ?? "4-5") === stage;
-                            return (
-                              <button
-                                key={stage}
-                                type="button"
-                                className={`stage-pill${activeStage ? " stage-pill--active" : ""}`}
-                                aria-pressed={activeStage}
-                                disabled={state.readError !== null}
-                                onClick={() =>
-                                  onUpdateProfileSettings(profile.id, { ageStage: stage })
-                                }
-                              >
-                                {stage} años
-                              </button>
-                            );
-                          })}
-                        </div>
                       </div>
                     </div>
                   )}
@@ -312,7 +297,32 @@ export function ProfilesManager({
                 {preset.label}
               </button>
             ))}
+            <button
+              type="button"
+              className={`level-pill${routinePreset === "custom-minutes" ? " level-pill--active" : ""}`}
+              aria-pressed={routinePreset === "custom-minutes"}
+              onClick={() => onChangeRoutinePreset("custom-minutes")}
+            >
+              Personalizado
+            </button>
           </div>
+          {routinePreset === "custom-minutes" && (
+            <div className="custom-timer-row">
+              <label htmlFor="custom-routine-minutes">Minutos en el reloj:</label>
+              <input
+                id="custom-routine-minutes"
+                type="number"
+                min={1}
+                max={120}
+                value={customMinutes}
+                onChange={(event) => {
+                  const parsed = Number.parseInt(event.currentTarget.value, 10);
+                  if (Number.isFinite(parsed)) onChangeCustomMinutes(parsed);
+                }}
+              />
+              <span className="field-hint">Entre 1 y 120 minutos</span>
+            </div>
+          )}
         </div>
 
         <div className="surface-card theme-preferences-card">
