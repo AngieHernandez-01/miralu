@@ -85,11 +85,13 @@ describe("catalog URL repository", () => {
       category: "naturaleza",
       seriesTitle: "Pequeño Jardín",
       episodeNumber: 2,
+      durationLabel: "3:40",
     });
 
     expect(ep2.category).toBe("naturaleza");
     expect(ep2.seriesTitle).toBe("Pequeño Jardín");
     expect(ep2.episodeNumber).toBe(2);
+    expect(ep2.durationLabel).toBe("3:40");
 
     const reloaded = createLocalCatalogRepository(storage);
     expect(reloaded.listCustomItems()[0]).toEqual(ep2);

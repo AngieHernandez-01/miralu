@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import {
   Baby,
   CheckCircle,
-  Eye,
   Folders,
   PaintBrush,
   Plus,
@@ -12,15 +11,15 @@ import {
   XCircle,
 } from "@phosphor-icons/react";
 import {
-  getCategoryLabel,
   type CatalogItem,
   type VideoCategory,
   type VideoCategoryOption,
 } from "../catalog-repository";
 import type { LibrarySnapshot } from "../library-controller";
-import { ProfileAvatar, VideoCover } from "../VideoCover";
+import { ProfileAvatar } from "../VideoCover";
 import type { AdultSection } from "./AdultHome";
 import { CalmModal } from "./CalmModal";
+import { CatalogVideoCard } from "./CatalogVideoCard";
 import { HorizontalShelf } from "./HorizontalShelf";
 import { VideoPlayer } from "./VideoPlayer";
 
@@ -224,118 +223,34 @@ export function AdultCatalog({
       ) : (
         <HorizontalShelf ariaLabel="Catálogo de videos">
           <ul className="catalog-grid catalog-grid--shelf">
-          {filteredCatalog.map((item) => {
-            const approved = approvedIds.has(item.id);
-            const previewOpen = activePreview?.id === item.id;
-            const isCustomVideo = item.origin === "adult-url";
-            const approvalLabel = approved ? "Quitar aprobación" : "Aprobar";
-            const approvalAriaLabel = approved
-              ? `Quitar aprobación de ${item.title} para ${state.selectedProfile.label}`
-              : `Aprobar ${item.title} para ${state.selectedProfile.label}`;
-            const previewAction = previewOpen ? "Cerrar vista previa" : "Ver vista previa";
-            const previewId = `adult-preview-${item.id}`;
-            return (
-              <li
-                className={`catalog-card${approved ? " catalog-card--approved" : ""}`}
-                key={item.id}
-              >
-                <div className="catalog-card-media">
-                  <VideoCover
-                    itemId={item.id}
-                    theme={item.coverTheme}
-                    coverImageUrl={item.coverImageUrl}
-                  />
-                  <div className="catalog-card-badges">
-                    <span
-                      className={`approval-status${approved ? " approval-status--approved" : ""}`}
-                      role="status"
-                    >
-                      {state.readError
-                        ? "Estado de aprobación no disponible"
-                        : `${approved ? "Aprobado" : "No aprobado"} para ${state.selectedProfile.label}`}
-                    </span>
-                    <span className="origin-badge">
-                      {item.sourceKind === "youtube"
-                        ? "YouTube"
-                        : item.origin === "adult-url"
-                          ? "Enlace"
-                          : "Catálogo"}
-                    </span>
-                  </div>
-                  {isCustomVideo && (
-                    <button
-                      type="button"
-                      className="catalog-card-trash"
-                      aria-label={`Eliminar video ${item.title}`}
-                      title={`Eliminar "${item.title}"`}
-                      onClick={() => setVideoToDelete(item)}
-                    >
-                      <Trash size={16} weight="duotone" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-                <div className="catalog-card-content">
-                  {(item.seriesTitle || item.category) && (
-                    <div className="catalog-series-row">
-                      {item.seriesTitle && (
-                        <span className="series-chip">
-                          {item.seriesTitle}
-                          {item.episodeNumber !== undefined ? ` · Cap. ${item.episodeNumber}` : ""}
-                        </span>
-                      )}
-                      {item.category && (
-                        <span className="category-tag">
-                          {getCategoryLabel(item.category, state.categories)}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  <div className="catalog-card-head">
-                    <h3>{item.title}</h3>
-                    {item.durationLabel && (
-                      <span className="duration-tag">{item.durationLabel}</span>
-                    )}
-                  </div>
-                  <p className="catalog-meta">{item.creator ?? "Miralú"}</p>
-                  <div className="card-actions">
-                    <button
-                      type="button"
-                      className={approved ? "btn-secondary" : "btn-primary"}
-                      disabled={state.readError !== null}
-                      aria-label={approvalAriaLabel}
-                      onClick={() => (approved ? onRemove(item.id) : onApprove(item.id))}
-                    >
-                      {approved ? (
-                        <XCircle size={18} weight="duotone" aria-hidden="true" />
-                      ) : (
-                        <CheckCircle size={18} weight="duotone" aria-hidden="true" />
-                      )}
-                      {approvalLabel}
-                    </button>
-                    {item.videoUrl && (
-                      <button
-                        type="button"
-                        className="preview-toggle"
-                        aria-expanded={previewOpen}
-                        aria-controls={previewId}
-                        aria-label={`${previewAction} de ${item.title}`}
-                        onClick={() =>
+            {filteredCatalog.map((item) => {
+              const approved = approvedIds.has(item.id);
+              const previewOpen = activePreview?.id === item.id;
+              const isCustomVideo = item.origin === "adult-url";
+              return (
+                <CatalogVideoCard
+                  key={item.id}
+                  item={item}
+                  categories={state.categories}
+                  profileLabel={state.selectedProfile.label}
+                  approved={approved}
+                  previewOpen={previewOpen}
+                  readError={state.readError}
+                  onToggleApproval={() => (approved ? onRemove(item.id) : onApprove(item.id))}
+                  onTogglePreview={
+                    item.videoUrl
+                      ? () =>
                           setPreview(
                             previewOpen
                               ? null
                               : { profileId: state.selectedProfile.id, itemId: item.id },
                           )
-                        }
-                      >
-                        <Eye size={18} weight="duotone" aria-hidden="true" />
-                        {previewAction}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+                      : undefined
+                  }
+                  onDelete={isCustomVideo ? () => setVideoToDelete(item) : undefined}
+                />
+              );
+            })}
           </ul>
         </HorizontalShelf>
       )}

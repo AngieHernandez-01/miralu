@@ -99,6 +99,7 @@ export interface AddVideoInput {
   creator?: string;
   license?: CatalogLicense;
   coverTheme?: CoverTheme;
+  durationLabel?: string;
   category?: VideoCategory;
   seriesTitle?: string;
   episodeNumber?: number;
@@ -343,6 +344,9 @@ function decodeItems(
         coverTheme: isValidTheme(entry.coverTheme) ? entry.coverTheme : "linen",
         category: isValidCategory(entry.category, allCategories) ? entry.category : "familia",
       };
+      if (typeof entry.durationLabel === "string" && entry.durationLabel.trim().length > 0) {
+        item.durationLabel = entry.durationLabel.trim();
+      }
       if (typeof entry.seriesTitle === "string" && entry.seriesTitle.trim().length > 0) {
         item.seriesTitle = entry.seriesTitle.trim();
       }
@@ -385,6 +389,11 @@ function createValidatedItem(
     seriesRaw.length > 0
       ? normalizeOptionalText(seriesRaw, "", "El nombre de la serie", 60)
       : undefined;
+  const durationRaw = (input.durationLabel ?? "").trim();
+  const durationLabel =
+    durationRaw.length > 0
+      ? normalizeOptionalText(durationRaw, "", "La duración", 32)
+      : undefined;
   const episodeNumber = seriesTitle ? normalizeEpisodeNumber(input.episodeNumber) : undefined;
 
   let id = `adult-video-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -407,6 +416,7 @@ function createValidatedItem(
     coverTheme,
     category,
   };
+  if (durationLabel) item.durationLabel = durationLabel;
   if (seriesTitle) item.seriesTitle = seriesTitle;
   if (episodeNumber !== undefined) item.episodeNumber = episodeNumber;
   return item;

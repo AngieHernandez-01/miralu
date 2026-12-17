@@ -1,14 +1,16 @@
-import { useState } from "react";
-import { CheckCircle, PaintBrush, Plus, PlusCircle } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import { CheckCircle, Clock, PaintBrush, Plus, PlusCircle } from "@phosphor-icons/react";
 import {
   COVER_THEME_OPTIONS,
   DEFAULT_ACTIVITY_PROMPT,
   parseVideoUrl,
   type AddVideoInput,
   type CoverTheme,
+  type ParsedVideoUrl,
   type VideoCategory,
   type VideoCategoryOption,
 } from "../catalog-repository";
+import { fetchVideoMetadata } from "../video-metadata";
 import { VideoCover } from "../VideoCover";
 
 const QUICK_ACTIVITIES: readonly string[] = [
@@ -34,6 +36,9 @@ export function AddVideoForm({
 }: AddVideoFormProps) {
   const [videoUrl, setVideoUrl] = useState("");
   const [title, setTitle] = useState("");
+  const [creator, setCreator] = useState("");
+  const [durationLabel, setDurationLabel] = useState("");
+  const [detectingMeta, setDetectingMeta] = useState(false);
   const [activityPrompt, setActivityPrompt] = useState(DEFAULT_ACTIVITY_PROMPT);
   const [coverTheme, setCoverTheme] = useState<CoverTheme>("linen");
   const [category, setCategory] = useState<VideoCategory>("familia");
@@ -43,14 +48,47 @@ export function AddVideoForm({
   const [episodeNumber, setEpisodeNumber] = useState("");
   const [approveNow, setApproveNow] = useState(true);
 
-  let detectedKind: "youtube" | "direct" | null = null;
+  let parsedUrl: ParsedVideoUrl | null = null;
   if (videoUrl.trim()) {
     try {
-      detectedKind = parseVideoUrl(videoUrl).sourceKind;
+      parsedUrl = parseVideoUrl(videoUrl);
     } catch {
-      detectedKind = null;
+      parsedUrl = null;
     }
   }
+  const detectedKind = parsedUrl?.sourceKind ?? null;
+  const parsedCacheKey = parsedUrl ? `${parsedUrl.sourceKind}:${parsedUrl.videoUrl}` : "";
+
+  useEffect(() => {
+    if (!parsedUrl) {
+      setDetectingMeta(false);
+      return;
+    }
+    let cancelled = false;
+    const currentParsed = parsedUrl;
+    setDetectingMeta(true);
+
+    fetchVideoMetadata(currentParsed)
+      .then((meta) => {
+        if (cancelled) return;
+        if (meta.title) {
+          setTitle((prev) => (prev.trim() ? prev : meta.title!));
+        }
+        if (meta.creator) {
+          setCreator(meta.creator);
+        }
+        if (meta.durationLabel) {
+          setDurationLabel((prev) => (prev.trim() ? prev : meta.durationLabel!));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setDetectingMeta(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [parsedCacheKey]);
 
   const handleCreateCategory = () => {
     const created = onAddCategory(newCategoryName);
@@ -83,6 +121,8 @@ export function AddVideoForm({
               {
                 videoUrl,
                 title,
+                creator: creator.trim() || undefined,
+                durationLabel: durationLabel.trim() || undefined,
                 activityPrompt,
                 coverTheme,
                 category,
@@ -94,6 +134,8 @@ export function AddVideoForm({
             if (ok) {
               setVideoUrl("");
               setTitle("");
+              setCreator("");
+              setDurationLabel("");
               setSeriesTitle("");
               setEpisodeNumber("");
               setActivityPrompt(DEFAULT_ACTIVITY_PROMPT);
@@ -107,34 +149,61 @@ export function AddVideoForm({
               type="url"
               placeholder="https://www.youtube.com/watch?v=... o enlace .mp4"
               value={videoUrl}
-              onChange={(event) => setVideoUrl(event.currentTarget.value)}
+              onChange={(event) => {
+                setVideoUrl(event.currentTarget.value);
+                setDurationLabel("");
+                setCreator("");
+              }}
               disabled={disabled}
             />
             {detectedKind === "youtube" && (
               <span className="detected-pill">
                 <CheckCircle size={16} weight="duotone" aria-hidden="true" />
-                Video de YouTube listo para agregar
+                {detectingMeta
+                  ? "Video de YouTube detectado · buscando título y duración..."
+                  : durationLabel
+                    ? `YouTube listo · duración detectada: ${durationLabel}`
+                    : "Video de YouTube listo para agregar"}
               </span>
             )}
             {detectedKind === "direct" && (
               <span className="detected-pill">
                 <CheckCircle size={16} weight="duotone" aria-hidden="true" />
-                Archivo de video directo listo para agregar
+                {detectingMeta
+                  ? "Archivo de video detectado · leyendo duración..."
+                  : durationLabel
+                    ? `Video directo listo · duración: ${durationLabel}`
+                    : "Archivo de video directo listo para agregar"}
               </span>
             )}
           </div>
 
-          <div className="field-group">
-            <label htmlFor="video-title-input">Nombre del video (opcional)</label>
-            <input
-              id="video-title-input"
-              type="text"
-              maxLength={80}
-              placeholder="Ej. Cuento de la mariposa"
-              value={title}
-              onChange={(event) => setTitle(event.currentTarget.value)}
-              disabled={disabled}
-            />
+          <div className="field-row">
+            <div className="field-group">
+              <label htmlFor="video-title-input">Nombre del video (opcional)</label>
+              <input
+                id="video-title-input"
+                type="text"
+                maxLength={80}
+                placeholder="Ej. Cuento de la mariposa"
+                value={title}
+                onChange={(event) => setTitle(event.currentTarget.value)}
+                disabled={disabled}
+              />
+            </div>
+
+            <div className="field-group">
+              <label htmlFor="video-duration-input">Duración (automática u opcional)</label>
+              <input
+                id="video-duration-input"
+                type="text"
+                maxLength={32}
+                placeholder="Ej. 3:45"
+                value={durationLabel}
+                onChange={(event) => setDurationLabel(event.currentTarget.value)}
+                disabled={disabled}
+              />
+            </div>
           </div>
 
           <div className="field-group">
@@ -293,10 +362,17 @@ export function AddVideoForm({
             <div className="live-preview-mock">
               <VideoCover itemId="preview-draft" theme={coverTheme} />
               <div className="live-preview-body">
-                <h4>
-                  {title.trim() ||
-                    (detectedKind === "youtube" ? "Video de YouTube" : "Tu nuevo video")}
-                </h4>
+                <div className="catalog-card-head">
+                  <h4>
+                    {title.trim() ||
+                      (detectedKind === "youtube" ? "Video de YouTube" : "Tu nuevo video")}
+                  </h4>
+                  {durationLabel.trim() && (
+                    <span className="duration-tag">
+                      <Clock size={12} weight="duotone" aria-hidden="true" /> {durationLabel.trim()}
+                    </span>
+                  )}
+                </div>
                 <div className="activity-mini-card">
                   <PaintBrush size={18} weight="duotone" aria-hidden="true" />
                   <p>{activityPrompt.trim() || DEFAULT_ACTIVITY_PROMPT}</p>
