@@ -33,18 +33,19 @@
       const H = 720;
 
       const XFADE = 1.0;
+
+      // 8 story beats using ONLY clean, animal-free watercolor backgrounds
       const PAGES = [
-        { src: "page-01.jpg", duration: 21, motion: "zoom-in" },
-        { src: "page-02.jpg", duration: 21, motion: "pan-right" },
-        { src: "page-03.jpg", duration: 21, motion: "zoom-out" },
-        { src: "page-04.jpg", duration: 21, motion: "pan-left" },
-        { src: "page-05.jpg", duration: 21, motion: "zoom-in" },
-        { src: "page-06.jpg", duration: 22, motion: "zoom-out" },
-        { src: "page-07.jpg", duration: 21, motion: "pan-right" },
-        { src: "page-08.jpg", duration: 22, motion: "zoom-in" },
+        { bgKey: "dawn", duration: 21, motion: "zoom-in" },
+        { bgKey: "path", duration: 21, motion: "pan-right" },
+        { bgKey: "meadow", duration: 21, motion: "zoom-out" },
+        { bgKey: "sky", duration: 21, motion: "pan-left" },
+        { bgKey: "path", duration: 21, motion: "zoom-in" },
+        { bgKey: "garden", duration: 22, motion: "zoom-out" },
+        { bgKey: "sky", duration: 21, motion: "pan-right" },
+        { bgKey: "meadow", duration: 22, motion: "zoom-in" },
       ];
 
-      // Compute exact timeline windows
       const pageWindows = [];
       let cursor = 0;
       for (let i = 0; i < PAGES.length; i++) {
@@ -55,25 +56,36 @@
       }
       const TOTAL_DURATION = cursor + 0.5;
 
-      // Preload all 8 watercolor illustrations
-      const images = PAGES.map((p) => {
+      // Load clean watercolor backgrounds + transparent PNG character sprites
+      const ASSET_SOURCES = {
+        bg_dawn: "../../backgrounds/la-semilla-que-despierta-bg.jpg",
+        bg_path: "bg-path.jpg",
+        bg_meadow: "../../backgrounds/la-oruga-y-la-mariposa-bg.jpg",
+        bg_sky: "../../backgrounds/respira-como-las-nubes-bg.jpg",
+        bg_garden: "../../backgrounds/los-colores-del-jardin-bg.jpg",
+        lulo_walk: "sprites/lulo-walk.png",
+        lulo_blink: "sprites/lulo-blink.png",
+        lulo_lookup: "sprites/lulo-lookup.png",
+        lulo_cozy: "sprites/lulo-cozy.png",
+        butterfly_open: "sprites/butterfly-open.png",
+        butterfly_fold: "sprites/butterfly-fold.png",
+      };
+
+      const assets = {};
+      const preloadPromises = Object.entries(ASSET_SOURCES).map(([key, src]) => {
         const img = new Image();
-        img.src = p.src;
-        return img;
+        img.src = src;
+        assets[key] = img;
+        return new Promise((res) => {
+          if (img.complete) res(true);
+          else {
+            img.onload = () => res(true);
+            img.onerror = () => res(true);
+          }
+        });
       });
 
-      window.__miraluReady = Promise.all(
-        images.map(
-          (img) =>
-            new Promise((res) => {
-              if (img.complete) res(true);
-              else {
-                img.onload = () => res(true);
-                img.onerror = () => res(true);
-              }
-            }),
-        ),
-      );
+      window.__miraluReady = Promise.all(preloadPromises);
 
       const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
       const lerp = (a, b, t) => a + (b - a) * clamp(t);
@@ -81,6 +93,368 @@
         const x = clamp(t);
         return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
       };
+
+      /**
+       * Draws a transparent watercolor Lulo sprite grounded on (x, groundY)
+       * with a soft watercolor contact shadow and gentle breathing / gliding motion.
+       */
+      function drawLuloSprite(poseKey, x, groundY, scale, alpha, t, options = {}) {
+        const img = assets[poseKey];
+        if (!img || !img.complete || img.naturalWidth === 0 || alpha <= 0.01) return;
+
+        const {
+          facing = 1,
+          bobAmp = 2.0,
+          breatheRate = 1.6,
+          tilt = 0,
+          glideStretch = 0.018,
+        } = options;
+
+        const w = img.naturalWidth * scale;
+        const h = img.naturalHeight * scale;
+        const breathe = Math.sin(t * breatheRate);
+        const sx = (1 + breathe * glideStretch) * facing;
+        const sy = 1 - breathe * (glideStretch * 0.85);
+        const bobY = Math.sin(t * breatheRate * 0.8) * bobAmp;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Soft elliptical watercolor contact shadow under Lulo's foot
+        ctx.save();
+        ctx.fillStyle = "rgba(48, 60, 44, 0.22)";
+        ctx.beginPath();
+        ctx.ellipse(x, groundY - 4, w * 0.44, h * 0.085, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Anchor sprite bottom-center at (x, groundY)
+        ctx.translate(x, groundY + bobY);
+        ctx.rotate(tilt);
+        ctx.scale(sx, sy);
+        ctx.drawImage(img, -w / 2, -h + 6 * scale, w, h);
+        ctx.restore();
+      }
+
+      /**
+       * Smoothly crossfades or picks Lulo's walking/blinking pose naturally.
+       */
+      function pickLuloWalkOrBlink(localT) {
+        const cycle = localT % 3.6;
+        return cycle > 3.25 && cycle < 3.5 ? "lulo_blink" : "lulo_walk";
+      }
+
+      /**
+       * Draws the real watercolor butterfly sprite alternating open/folded wings smoothly.
+       */
+      function drawButterflySprite(x, y, scale, alpha, flapPhase, facing = 1, tilt = 0) {
+        if (alpha <= 0.01) return;
+        const openImg = assets.butterfly_open;
+        const foldImg = assets.butterfly_fold;
+        if (!openImg.complete || !foldImg.complete) return;
+
+        // Smooth wingbeat wave: 0 = folded, 1 = fully open
+        const wave = 0.5 + 0.5 * Math.sin(flapPhase);
+        const useOpen = wave > 0.38;
+        const img = useOpen ? openImg : foldImg;
+        const squashX = useOpen ? lerp(0.84, 1.04, (wave - 0.38) / 0.62) : lerp(0.88, 1.0, wave / 0.38);
+        const squashY = useOpen ? lerp(0.96, 1.03, wave) : 0.98;
+
+        const w = img.naturalWidth * scale;
+        const h = img.naturalHeight * scale;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.rotate(tilt);
+        ctx.scale(facing * squashX, squashY);
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
+
+      /**
+       * Draws ONE charming, warm watercolor-style ladybug resting on a pebble
+       * that gently opens and stretches its tiny wings when wingOpen > 0.
+       */
+      function drawGentleLadybug(x, y, scale, alpha, wingOpen, facing = -1) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.scale(facing * scale, scale);
+
+        // Soft pebble contact shadow
+        ctx.fillStyle = "rgba(45, 52, 38, 0.24)";
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 24, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Delicate translucent inner wings peeking out when stretching
+        if (wingOpen > 0.05) {
+          ctx.save();
+          ctx.fillStyle = `rgba(248, 242, 224, ${0.72 * wingOpen})`;
+          ctx.strokeStyle = `rgba(120, 96, 78, ${0.4 * wingOpen})`;
+          ctx.lineWidth = 1.2;
+          ctx.translate(-4, -4);
+          ctx.rotate(-0.45 * wingOpen);
+          ctx.beginPath();
+          ctx.ellipse(-10, -10 * wingOpen, 18, 9, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Little feet
+        ctx.strokeStyle = "#3B2D26";
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = "round";
+        for (const lx of [-10, 0, 9]) {
+          ctx.beginPath();
+          ctx.moveTo(lx, 7);
+          ctx.lineTo(lx - 2, 13);
+          ctx.stroke();
+        }
+
+        // Warm dark head + tiny antennae
+        ctx.fillStyle = "#3A2D26";
+        ctx.beginPath();
+        ctx.arc(17, 2, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FAF6EE";
+        ctx.beginPath();
+        ctx.arc(20, 0, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#241B17";
+        ctx.beginPath();
+        ctx.arc(20.6, 0, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#3A2D26";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(22, -4);
+        ctx.quadraticCurveTo(27, -11, 30, -9);
+        ctx.moveTo(20, -5);
+        ctx.quadraticCurveTo(24, -13, 27, -13);
+        ctx.stroke();
+
+        // Warm watercolor terracotta-red shell dome (lifts slightly when wings stretch)
+        ctx.save();
+        ctx.translate(4, 2);
+        ctx.rotate(-0.34 * wingOpen);
+        const shellGrad = ctx.createRadialGradient(-8, -10, 2, -4, -2, 24);
+        shellGrad.addColorStop(0, "#E47A5E");
+        shellGrad.addColorStop(0.65, "#C9523D");
+        shellGrad.addColorStop(1, "#9B3A2A");
+        ctx.fillStyle = shellGrad;
+        ctx.beginPath();
+        ctx.ellipse(-6, -3, 18, 13, 0, Math.PI, 0, false);
+        ctx.quadraticCurveTo(12, 7, -6, 6);
+        ctx.quadraticCurveTo(-24, 7, -24, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(68, 34, 26, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Soft organic spots
+        ctx.fillStyle = "#3A2B24";
+        for (const [sx, sy, sr] of [[-13, -3, 2.8], [-5, -8, 3.0], [2, -3, 2.6], [-10, 2, 2.2]]) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      /**
+       * Softly painted storybook mushroom shelter for Beat 6.
+       */
+      function drawWatercolorMushroom(x, baseY, scale, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, baseY);
+        ctx.scale(scale, scale);
+
+        // Ground moss & shadow under mushroom
+        ctx.fillStyle = "rgba(56, 72, 50, 0.25)";
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 180, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm cream curved stem
+        const stemGrad = ctx.createLinearGradient(-45, -240, 45, 0);
+        stemGrad.addColorStop(0, "#F3E5CA");
+        stemGrad.addColorStop(0.55, "#EAD8B7");
+        stemGrad.addColorStop(1, "#D2BC96");
+        ctx.fillStyle = stemGrad;
+        ctx.beginPath();
+        ctx.moveTo(-32, -235);
+        ctx.bezierCurveTo(-40, -140, -54, -40, -64, 4);
+        ctx.quadraticCurveTo(0, 18, 66, 4);
+        ctx.bezierCurveTo(52, -45, 42, -145, 36, -235);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(116, 94, 70, 0.45)";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Underside gills (warm ochre shadow)
+        const gillGrad = ctx.createRadialGradient(0, -225, 25, 0, -225, 235);
+        gillGrad.addColorStop(0, "#C9A57C");
+        gillGrad.addColorStop(0.75, "#DFC5A0");
+        gillGrad.addColorStop(1, "#B8936C");
+        ctx.fillStyle = gillGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, -232, 238, 46, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle radiating gill lines
+        ctx.strokeStyle = "rgba(128, 98, 70, 0.28)";
+        ctx.lineWidth = 1.5;
+        for (let i = -9; i <= 9; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * 4, -228);
+          ctx.lineTo(i * 23, -214 + Math.abs(i) * 1.4);
+          ctx.stroke();
+        }
+
+        // Lush warm terracotta-rose storybook cap
+        const capGrad = ctx.createRadialGradient(-55, -345, 30, 0, -280, 265);
+        capGrad.addColorStop(0, "#E48D69");
+        capGrad.addColorStop(0.55, "#CC694B");
+        capGrad.addColorStop(1, "#9B4834");
+        ctx.fillStyle = capGrad;
+        ctx.beginPath();
+        ctx.moveTo(-244, -232);
+        ctx.bezierCurveTo(-235, -378, -110, -432, 0, -432);
+        ctx.bezierCurveTo(118, -432, 235, -372, 244, -232);
+        ctx.quadraticCurveTo(0, -264, -244, -232);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(96, 44, 30, 0.45)";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Soft creamy watercolor spots on cap
+        ctx.fillStyle = "rgba(252, 244, 224, 0.78)";
+        for (const [sx, sy, rx, ry, rot] of [
+          [-125, -295, 22, 15, -0.35],
+          [-42, -356, 28, 19, -0.1],
+          [66, -345, 24, 17, 0.2],
+          [142, -285, 20, 14, 0.35],
+          [12, -292, 17, 12, 0.05],
+          [-178, -260, 14, 10, -0.4],
+        ]) {
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      /**
+       * Soft swaying chamomile / daisy flowers for foreground depth.
+       */
+      function drawChamomileCluster(x, y, scale, localT, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        const flowers = [
+          { dx: -44, h: 92, phase: 0.2, r: 16 },
+          { dx: 0, h: 124, phase: 1.1, r: 20 },
+          { dx: 46, h: 84, phase: 2.0, r: 15 },
+        ];
+
+        for (const f of flowers) {
+          const sway = Math.sin(localT * 1.1 + f.phase) * 9;
+          ctx.strokeStyle = "#6F8B5F";
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(f.dx, 0);
+          ctx.quadraticCurveTo(f.dx + sway * 0.45, -f.h * 0.5, f.dx + sway, -f.h);
+          ctx.stroke();
+
+          // Soft petals
+          const fx = f.dx + sway;
+          const fy = -f.h;
+          ctx.fillStyle = "rgba(255, 252, 244, 0.92)";
+          for (let p = 0; p < 8; p++) {
+            const ang = (p * Math.PI) / 4 + sway * 0.012;
+            ctx.save();
+            ctx.translate(fx + Math.cos(ang) * f.r * 0.85, fy + Math.sin(ang) * f.r * 0.85);
+            ctx.rotate(ang);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, f.r * 0.55, f.r * 0.28, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          // Warm honey center
+          ctx.fillStyle = "#E6B655";
+          ctx.beginPath();
+          ctx.arc(fx, fy, f.r * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      /**
+       * Glistening dewdrop on a curved botanical leaf (Beat 5).
+       */
+      function drawLeafWithDroplet(x, y, localT, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+
+        // Soft sage-green watercolor leaf
+        const leafGrad = ctx.createLinearGradient(-70, 0, 70, 12);
+        leafGrad.addColorStop(0, "#7D9B6B");
+        leafGrad.addColorStop(1, "#5E7B4F");
+        ctx.fillStyle = leafGrad;
+        ctx.beginPath();
+        ctx.moveTo(-68, 28);
+        ctx.quadraticCurveTo(-8, -26, 74, 6);
+        ctx.quadraticCurveTo(10, 34, -68, 28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(62, 84, 52, 0.48)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Falling & settling luminous raindrop
+        const fallT = clamp((localT - 5.5) / 2.2);
+        const dropY = lerp(-240, -10, easeInOut(fallT));
+        const wobble = fallT >= 1 ? Math.sin((localT - 7.7) * 3.2) * 1.6 : 0;
+        if (localT > 5.3) {
+          const dropGrad = ctx.createRadialGradient(-4, dropY - 5, 2, 0, dropY, 17);
+          dropGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+          dropGrad.addColorStop(0.55, "rgba(186, 224, 242, 0.85)");
+          dropGrad.addColorStop(1, "rgba(130, 184, 212, 0.72)");
+          ctx.fillStyle = dropGrad;
+          ctx.beginPath();
+          ctx.ellipse(0, dropY, 15 + wobble * 0.6, 12 - wobble * 0.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+          ctx.beginPath();
+          ctx.ellipse(-5, dropY - 4, 4.5, 2.6, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
 
       function drawSoftCloud(x, y, scale, alpha, tint = "#FFFDF9") {
         ctx.save();
@@ -98,94 +472,6 @@
         ctx.restore();
       }
 
-      function drawButterfly(x, y, flapPhase, scale, alpha, tilt = 0) {
-        if (alpha <= 0.01) return;
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.translate(x, y);
-        ctx.rotate(tilt);
-        ctx.scale(scale, scale);
-
-        const wingFlap = 0.45 + Math.abs(Math.sin(flapPhase)) * 0.55;
-        ctx.save();
-        ctx.scale(1, wingFlap);
-
-        // Upper warm peach-terracotta wings
-        ctx.fillStyle = "#E18654";
-        ctx.beginPath();
-        ctx.ellipse(-22, -10, 26, 18, -0.35, 0, Math.PI * 2);
-        ctx.ellipse(22, -10, 26, 18, 0.35, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Lower honey-ochre wings
-        ctx.fillStyle = "#EFA96B";
-        ctx.beginPath();
-        ctx.ellipse(-15, 13, 17, 13, 0.3, 0, Math.PI * 2);
-        ctx.ellipse(15, 13, 17, 13, -0.3, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Soft cream wing spots
-        ctx.fillStyle = "#FBF2DA";
-        ctx.beginPath();
-        ctx.arc(-24, -12, 6, 0, Math.PI * 2);
-        ctx.arc(24, -12, 6, 0, Math.PI * 2);
-        ctx.arc(-16, 14, 3.5, 0, Math.PI * 2);
-        ctx.arc(16, 14, 3.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Body & tiny antennae
-        ctx.fillStyle = "#3E2F26";
-        ctx.beginPath();
-        ctx.roundRect(-3.5, -17, 7, 36, 4);
-        ctx.fill();
-        ctx.strokeStyle = "#3E2F26";
-        ctx.lineWidth = 2;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(-1, -16);
-        ctx.quadraticCurveTo(-8, -28, -13, -27);
-        ctx.moveTo(1, -16);
-        ctx.quadraticCurveTo(8, -28, 13, -27);
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      function drawLadybug(x, y, rot, scale, alpha) {
-        if (alpha <= 0.01) return;
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.translate(x, y);
-        ctx.rotate(rot);
-        ctx.scale(scale, scale);
-
-        ctx.fillStyle = "#2E2520";
-        ctx.beginPath();
-        ctx.arc(11, 0, 7, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#D45C45";
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 14, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = "#2E2520";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(-13, 0);
-        ctx.lineTo(10, 0);
-        ctx.stroke();
-
-        ctx.fillStyle = "#2E2520";
-        for (const [dx, dy] of [[-5, -4], [-5, 4], [2, -5], [2, 5]]) {
-          ctx.beginPath();
-          ctx.arc(dx, dy, 2.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-
       function drawGoldenMotes(localT, count, alpha, color = "#FFF4CE") {
         ctx.save();
         for (let i = 0; i < count; i++) {
@@ -195,7 +481,7 @@
           const y = baseY + Math.sin(localT * 0.9 + i) * 18;
           const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(localT * 1.8 + i * 1.7));
           const r = 2.5 + (i % 4) * 1.3;
-          ctx.globalAlpha = alpha * twinkle * 0.65;
+          ctx.globalAlpha = alpha * twinkle * 0.62;
           ctx.fillStyle = color;
           ctx.beginPath();
           ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -226,7 +512,7 @@
           }
 
           const len = 18 + (i % 3) * 8;
-          ctx.strokeStyle = "rgba(182, 214, 232, 0.72)";
+          ctx.strokeStyle = "rgba(176, 210, 230, 0.72)";
           ctx.lineWidth = i % 3 === 0 ? 2.4 : 1.7;
           ctx.globalAlpha = alpha * (0.45 + (i % 3) * 0.2);
           ctx.beginPath();
@@ -234,10 +520,9 @@
           ctx.lineTo(x + slant * 0.035, y + len);
           ctx.stroke();
 
-          // Soft splash ripple near bottom
           if (cycle > 0.88) {
             const p = (cycle - 0.88) / 0.12;
-            ctx.globalAlpha = alpha * (1 - p) * 0.45;
+            ctx.globalAlpha = alpha * (1 - p) * 0.42;
             ctx.strokeStyle = "#DCEEF7";
             ctx.lineWidth = 1.6;
             ctx.beginPath();
@@ -251,7 +536,7 @@
       function drawSunbeams(x, y, localT, alpha) {
         if (alpha <= 0.01) return;
         ctx.save();
-        const pulse = 0.85 + 0.15 * Math.sin(localT * 0.8);
+        const pulse = 0.88 + 0.12 * Math.sin(localT * 0.8);
         const grad = ctx.createRadialGradient(x, y, 20, x, y, 360 * pulse);
         grad.addColorStop(0, `rgba(255, 234, 168, ${alpha * 0.55})`);
         grad.addColorStop(0.5, `rgba(255, 224, 145, ${alpha * 0.2})`);
@@ -261,73 +546,125 @@
         ctx.restore();
       }
 
-      function drawLivingPage(win, localT, pageAlpha) {
-        const img = images[win.index];
-        const progress = clamp(localT / win.duration);
+      function drawBackdrop(bgKey, motion, progress, alpha) {
+        const img = assets[`bg_${bgKey}`];
+        if (!img || !img.complete || img.naturalWidth === 0) return;
 
-        // 1. Subtle Ken Burns watercolor backdrop
         ctx.save();
-        ctx.globalAlpha = pageAlpha;
-        if (img.complete && img.naturalWidth > 0) {
-          let scale = 1.0;
-          let offsetX = 0;
-          let offsetY = 0;
-          if (win.motion === "zoom-in") {
-            scale = lerp(1.0, 1.065, progress);
-          } else if (win.motion === "zoom-out") {
-            scale = lerp(1.065, 1.0, progress);
-          } else if (win.motion === "pan-right") {
-            scale = 1.06;
-            offsetX = lerp(-32, 32, progress);
-          } else if (win.motion === "pan-left") {
-            scale = 1.06;
-            offsetX = lerp(32, -32, progress);
-          }
-          const dw = W * scale;
-          const dh = H * scale;
-          ctx.drawImage(img, (W - dw) / 2 + offsetX, (H - dh) / 2 + offsetY, dw, dh);
+        ctx.globalAlpha = alpha;
+        let scale = 1.0;
+        let offsetX = 0;
+        let offsetY = 0;
+        if (motion === "zoom-in") {
+          scale = lerp(1.0, 1.055, progress);
+        } else if (motion === "zoom-out") {
+          scale = lerp(1.055, 1.0, progress);
+        } else if (motion === "pan-right") {
+          scale = 1.055;
+          offsetX = lerp(-26, 26, progress);
+        } else if (motion === "pan-left") {
+          scale = 1.055;
+          offsetX = lerp(26, -26, progress);
         }
+        const dw = W * scale;
+        const dh = H * scale;
+        ctx.drawImage(img, (W - dw) / 2 + offsetX, (H - dh) / 2 + offsetY, dw, dh);
+        ctx.restore();
+      }
 
-        // 2. Living animated overlays tailored to each story page!
+      function drawLivingPage(win, localT, pageAlpha) {
+        const progress = clamp(localT / win.duration);
+        ctx.save();
+
+        // 1. Clean animal-free watercolor backdrop
+        drawBackdrop(win.bgKey, win.motion, progress, pageAlpha);
+
+        // 2. Story choreography with REAL watercolor character sprites!
         if (win.index === 0) {
-          // Page 1: Sunrise shimmer, drifting clouds, dewdrop glint, distant fluttering butterfly
-          drawSunbeams(790, 315, localT, pageAlpha * 0.9);
-          drawSoftCloud(140 + localT * 11, 115, 0.9, pageAlpha * 0.55);
-          drawSoftCloud(940 + localT * 7, 92, 0.72, pageAlpha * 0.48);
-          drawGoldenMotes(localT, 18, pageAlpha);
-          const bx = lerp(1120, 620, easeInOut(clamp((localT - 3) / 16)));
-          const by = 240 + Math.sin(localT * 1.6) * 28;
-          drawButterfly(bx, by, localT * 7.5, 0.72, pageAlpha * 0.9, Math.sin(localT * 1.4) * 0.14);
-        } else if (win.index === 1) {
-          // Page 2: Dappled morning light, crawling ladybug, floating dandelion seeds
-          drawSunbeams(240, 120, localT, pageAlpha * 0.65);
-          drawGoldenMotes(localT, 22, pageAlpha, "#FFFBF0");
-          const lx = lerp(890, 740, easeInOut(clamp(localT / 19)));
-          const ly = 538 + Math.sin(localT * 2.2) * 4;
-          drawLadybug(lx, ly, Math.PI + Math.sin(localT * 1.5) * 0.15, 1.15, pageAlpha * 0.95);
-        } else if (win.index === 2) {
-          // Page 3: Graceful animated butterfly dancing in figure-8 above chamomile flowers
-          drawSunbeams(980, 140, localT, pageAlpha * 0.75);
-          drawGoldenMotes(localT, 18, pageAlpha);
-          const bx = 660 + Math.sin(localT * 0.52) * 320;
-          const by = 235 + Math.sin(localT * 1.04) * 78;
-          const tilt = Math.cos(localT * 0.52) * 0.22;
-          drawButterfly(bx, by, localT * 8.2, 1.18, pageAlpha * 0.98, tilt);
-        } else if (win.index === 3) {
-          // Page 4: Rolling clouds gathering & gentle breeze ribbons before the rain
-          const cloudTint = "#DDEAF2";
-          drawSoftCloud(-60 + localT * 26, 128, 1.35, pageAlpha * 0.72, cloudTint);
-          drawSoftCloud(420 + localT * 20, 96, 1.5, pageAlpha * 0.68, "#D3E2EC");
-          drawSoftCloud(940 + localT * 16, 152, 1.25, pageAlpha * 0.62, cloudTint);
+          // BEAT 1: Dawn sunrise — Lulo wakes up from his cozy shell and stretches his antennae
+          drawSunbeams(640, 390, localT, pageAlpha * 0.85);
+          drawSoftCloud(150 + localT * 10, 118, 0.9, pageAlpha * 0.55);
+          drawSoftCloud(920 + localT * 6, 98, 0.72, pageAlpha * 0.45);
+          drawChamomileCluster(175, 650, 0.85, localT, pageAlpha * 0.9);
+          drawChamomileCluster(1090, 645, 0.95, localT, pageAlpha * 0.9);
 
-          // Gentle wind wisps gliding across sky
+          const wakeProgress = easeInOut(clamp((localT - 5.2) / 10.5));
+          const luloX = lerp(420, 560, wakeProgress);
+          const luloY = 602;
+          if (localT < 5.5) {
+            drawLuloSprite("lulo_cozy", luloX, luloY, 0.96, pageAlpha, localT, {
+              bobAmp: 1.0,
+              breatheRate: 1.1,
+            });
+          } else if (localT < 15.2) {
+            drawLuloSprite(pickLuloWalkOrBlink(localT), luloX, luloY, 0.98, pageAlpha, localT, {
+              bobAmp: 1.8,
+              breatheRate: 1.8,
+            });
+          } else {
+            drawLuloSprite("lulo_lookup", luloX, luloY, 0.92, pageAlpha, localT, {
+              bobAmp: 1.5,
+              breatheRate: 1.4,
+            });
+          }
+          drawGoldenMotes(localT, 18, pageAlpha);
+        } else if (win.index === 1) {
+          // BEAT 2: Mossy pebble path — Lulo glides slowly and meets ONE gentle ladybug on a pebble
+          drawSunbeams(240, 120, localT, pageAlpha * 0.65);
+
+          // Lulo glides steadily along the mossy stone path
+          const glide = easeInOut(clamp(localT / 18.5));
+          const luloX = lerp(240, 585, glide);
+          const luloY = lerp(552, 594, glide);
+          const pose = localT > 14.5 ? "lulo_lookup" : pickLuloWalkOrBlink(localT);
+          const luloScale = pose === "lulo_lookup" ? 0.86 : 0.92;
+          drawLuloSprite(pose, luloX, luloY, luloScale, pageAlpha, localT, {
+            bobAmp: 1.8,
+            breatheRate: 2.0,
+          });
+
+          // ONE ladybug resting on the smooth pebble right ahead of Lulo, stretching wings at t=14–19s!
+          const wingStretch =
+            localT > 13.8 && localT < 19.6
+              ? Math.sin(clamp((localT - 13.8) / 5.8) * Math.PI)
+              : 0;
+          const lbBob = wingStretch * -3.5;
+          drawGentleLadybug(830, 584 + lbBob, 1.32, pageAlpha, wingStretch, -1);
+          drawGoldenMotes(localT, 16, pageAlpha, "#FFFBF0");
+        } else if (win.index === 2) {
+          // BEAT 3: Sunlit chamomile meadow — Lulo watches our REAL watercolor butterfly dance!
+          drawSunbeams(960, 140, localT, pageAlpha * 0.72);
+          drawChamomileCluster(210, 675, 1.05, localT, pageAlpha * 0.95);
+          drawChamomileCluster(980, 680, 1.12, localT, pageAlpha * 0.95);
+
+          const glide = easeInOut(clamp(localT / 19));
+          const luloX = lerp(310, 480, glide);
+          const luloY = 640;
+          const pose = localT > 8.0 && localT < 17.5 ? "lulo_lookup" : pickLuloWalkOrBlink(localT);
+          drawLuloSprite(pose, luloX, luloY, pose === "lulo_lookup" ? 0.88 : 0.96, pageAlpha, localT);
+
+          // Graceful figure-8 butterfly flight using our real watercolor butterfly sprites
+          const prevX = 690 + Math.sin((localT - 0.1) * 0.48) * 320;
+          const bx = 690 + Math.sin(localT * 0.48) * 320;
+          const by = 245 + Math.sin(localT * 0.96) * 82;
+          const facing = bx >= prevX ? 1 : -1;
+          const tilt = Math.cos(localT * 0.48) * 0.14 * facing;
+          drawButterflySprite(bx, by, 0.56, pageAlpha, localT * 11.5, facing, tilt);
+          drawGoldenMotes(localT, 16, pageAlpha);
+        } else if (win.index === 3) {
+          // BEAT 4: Soft blue clouds gather & breeze wisps pass as Lulo lifts his antennae
+          drawSoftCloud(-60 + localT * 24, 132, 1.4, pageAlpha * 0.76, "#DDEAF2");
+          drawSoftCloud(420 + localT * 18, 98, 1.55, pageAlpha * 0.72, "#D2E2EC");
+          drawSoftCloud(920 + localT * 15, 155, 1.3, pageAlpha * 0.66, "#DDEAF2");
+
+          // Gentle wind wisps
           ctx.save();
-          ctx.strokeStyle = "rgba(255, 253, 249, 0.55)";
+          ctx.strokeStyle = "rgba(255, 253, 249, 0.58)";
           ctx.lineWidth = 3;
           ctx.lineCap = "round";
           for (let i = 0; i < 4; i++) {
-            const wx = ((localT * 115 + i * 340) % (W + 260)) - 130;
-            const wy = 210 + i * 72 + Math.sin(localT * 1.4 + i) * 14;
+            const wx = ((localT * 110 + i * 340) % (W + 260)) - 130;
+            const wy = 220 + i * 68 + Math.sin(localT * 1.4 + i) * 14;
             ctx.globalAlpha = pageAlpha * 0.42;
             ctx.beginPath();
             ctx.moveTo(wx, wy);
@@ -335,83 +672,142 @@
             ctx.stroke();
           }
           ctx.restore();
+
+          const luloX = lerp(390, 520, easeInOut(clamp(localT / 14)));
+          const pose = localT > 7.5 ? "lulo_lookup" : pickLuloWalkOrBlink(localT);
+          drawLuloSprite(pose, luloX, 646, pose === "lulo_lookup" ? 0.92 : 0.98, pageAlpha, localT);
         } else if (win.index === 4) {
-          // Page 5: First gentle raindrops falling & shimmering ripples on leaves
-          ctx.fillStyle = `rgba(176, 206, 224, ${pageAlpha * 0.14})`;
+          // BEAT 5: First gentle raindrops — Lulo pauses calmly to watch a glistening droplet on a leaf
+          ctx.fillStyle = `rgba(162, 196, 218, ${pageAlpha * 0.2})`;
           ctx.fillRect(0, 0, W, H);
-          drawRainLayer(localT, pageAlpha * 0.85, 42, 0.55, -75);
+
+          const luloX = lerp(320, 465, easeInOut(clamp(localT / 8.5)));
+          const luloY = 588;
+          const pose = localT > 8.5 ? "lulo_lookup" : pickLuloWalkOrBlink(localT);
+          drawLuloSprite(pose, luloX, luloY, pose === "lulo_lookup" ? 0.9 : 0.96, pageAlpha, localT);
+
+          drawLeafWithDroplet(690, 560, localT, pageAlpha * 0.96);
+          drawRainLayer(localT, pageAlpha * 0.85, 44, 0.56, -75);
         } else if (win.index === 5) {
-          // Page 6: Cozy rain outside the sheltering mushroom + dripping cap edges + warm dry glow around Lulo
-          ctx.fillStyle = `rgba(165, 198, 218, ${pageAlpha * 0.16})`;
+          // BEAT 6: Lulo walks under a cozy sheltering mushroom and snuggles inside his shell
+          ctx.fillStyle = `rgba(154, 188, 210, ${pageAlpha * 0.24})`;
           ctx.fillRect(0, 0, W, H);
+
+          // Paint the warm sheltering mushroom
+          drawWatercolorMushroom(680, 642, 0.96, pageAlpha);
+
+          // Warm dry golden lantern glow beneath the mushroom cap
+          drawSunbeams(640, 520, localT, pageAlpha * 0.48);
+
+          // Lulo glides under the mushroom (0–8s) then snuggles into his cozy shell (8.5–22s)
+          const walkUnder = easeInOut(clamp(localT / 8.2));
+          const luloX = lerp(240, 575, walkUnder);
+          const luloY = 634;
+          if (localT < 8.4) {
+            drawLuloSprite(pickLuloWalkOrBlink(localT), luloX, luloY, 0.92, pageAlpha, localT);
+          } else {
+            drawLuloSprite("lulo_cozy", luloX, luloY, 0.94, pageAlpha, localT, {
+              bobAmp: 0.9,
+              breatheRate: 1.0,
+            });
+          }
+
+          // Rain outside the mushroom shelter
           drawRainLayer(localT, pageAlpha * 0.9, 54, 0.62, -90, {
-            x1: 280,
-            x2: 780,
-            y1: 290,
-            y2: 640,
+            x1: 445,
+            x2: 915,
+            y1: 370,
+            y2: 660,
           });
 
-          // Warm cozy golden glow around Lulo resting dry under the mushroom
-          drawSunbeams(640, 485, localT, pageAlpha * 0.45);
-
-          // Water droplets dripping gently off both edges of the mushroom cap
+          // Sparkling raindrops dripping off both edges of the mushroom cap
           for (const [dx, startY, offset] of [
-            [200, 325, 0.0],
-            [245, 345, 0.45],
-            [790, 335, 0.25],
-            [820, 315, 0.72],
+            [452, 418, 0.0],
+            [482, 428, 0.45],
+            [880, 424, 0.25],
+            [910, 416, 0.72],
           ]) {
             const cyc = (localT * 0.52 + offset) % 1;
-            const dy = startY + cyc * cyc * 290;
+            const dy = startY + cyc * cyc * 245;
             ctx.save();
             ctx.globalAlpha = pageAlpha * (1 - cyc * 0.4) * 0.85;
             ctx.fillStyle = "#D4EBF7";
             ctx.beginPath();
-            ctx.ellipse(dx, dy, 4.5, 8.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(dx, dy, 4.2, 8.2, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
           }
         } else if (win.index === 6) {
-          // Page 7: Rain fades out, golden sun returns, luminous pastel rainbow arcs across the sky
-          const rainFade = clamp(1 - localT / 5.5);
+          // BEAT 7: Rain fades, golden sun returns, pastel rainbow arcs across the clean sky
+          const rainFade = clamp(1 - localT / 5.0);
           if (rainFade > 0.02) {
-            drawRainLayer(localT, pageAlpha * rainFade * 0.6, 28, 0.5, -60);
+            drawRainLayer(localT, pageAlpha * rainFade * 0.58, 28, 0.5, -60);
           }
           const sunStrength = easeInOut(clamp((localT - 1.5) / 6));
-          drawSunbeams(940, 140, localT, pageAlpha * sunStrength * 0.85);
+          drawSunbeams(960, 145, localT, pageAlpha * sunStrength * 0.88);
 
-          // Gently growing pastel watercolor rainbow arc
+          // ONE single pastel watercolor rainbow drawing smoothly over the hills
           const rainbowGrow = easeInOut(clamp((localT - 4.0) / 8.0));
           if (rainbowGrow > 0.01) {
             ctx.save();
             const colors = [
-              "rgba(232, 142, 122, 0.34)",
-              "rgba(244, 198, 118, 0.34)",
-              "rgba(162, 206, 174, 0.34)",
-              "rgba(148, 194, 220, 0.34)",
-              "rgba(182, 168, 214, 0.32)",
+              "rgba(232, 142, 122, 0.36)",
+              "rgba(244, 198, 118, 0.36)",
+              "rgba(162, 206, 174, 0.36)",
+              "rgba(148, 194, 220, 0.36)",
+              "rgba(182, 168, 214, 0.34)",
             ];
             const endAngle = Math.PI + Math.PI * rainbowGrow;
             colors.forEach((col, idx) => {
               ctx.globalAlpha = pageAlpha * rainbowGrow;
               ctx.strokeStyle = col;
-              ctx.lineWidth = 18;
+              ctx.lineWidth = 19;
               ctx.lineCap = "round";
               ctx.beginPath();
-              ctx.arc(640, 560, 440 - idx * 17, Math.PI, endAngle);
+              ctx.arc(640, 580, 445 - idx * 18, Math.PI, endAngle);
               ctx.stroke();
             });
             ctx.restore();
           }
+
+          // Lulo peeks out of his shell (localT=7.5s) and looks up happily at the rainbow
+          const luloX = 480;
+          const luloY = 648;
+          if (localT < 7.2) {
+            drawLuloSprite("lulo_cozy", luloX, luloY, 0.94, pageAlpha, localT, {
+              bobAmp: 0.9,
+              breatheRate: 1.0,
+            });
+          } else {
+            drawLuloSprite("lulo_lookup", luloX, luloY, 0.92, pageAlpha, localT, {
+              bobAmp: 1.5,
+              breatheRate: 1.5,
+            });
+          }
           drawGoldenMotes(localT, 16, pageAlpha * sunStrength);
         } else if (win.index === 7) {
-          // Page 8: Golden afternoon glow, friendly butterfly fluttering peacefully down, floating firefly motes
-          drawSunbeams(960, 170, localT, pageAlpha * 0.9);
+          // BEAT 8: Golden afternoon glow — Lulo rests beside a warm flower as his butterfly friend lands nearby
+          ctx.fillStyle = `rgba(255, 222, 152, ${pageAlpha * 0.14})`;
+          ctx.fillRect(0, 0, W, H);
+          drawSunbeams(980, 160, localT, pageAlpha * 0.92);
+          drawChamomileCluster(760, 665, 1.18, localT, pageAlpha * 0.96);
+          drawChamomileCluster(215, 675, 0.92, localT, pageAlpha * 0.9);
+
+          const settleLulo = easeInOut(clamp(localT / 7.5));
+          const luloX = lerp(420, 515, settleLulo);
+          drawLuloSprite(pickLuloWalkOrBlink(localT), luloX, 642, 0.98, pageAlpha, localT, {
+            bobAmp: 1.2,
+            breatheRate: 1.3,
+          });
+
+          // Real watercolor butterfly flutters peacefully in and settles near the flower
+          const settleBf = easeInOut(clamp(localT / 10.5));
+          const bx = lerp(220, 748, settleBf) + Math.sin(localT * 1.1) * (1 - settleBf) * 35;
+          const by = lerp(175, 492, settleBf) + Math.cos(localT * 1.5) * (1 - settleBf * 0.85) * 20;
+          const flapSpeed = lerp(11.0, 2.2, settleBf);
+          drawButterflySprite(bx, by, 0.52, pageAlpha, localT * flapSpeed, -1, Math.sin(localT) * 0.08 * (1 - settleBf));
+
           drawGoldenMotes(localT, 24, pageAlpha, "#FFE8A8");
-          const settle = easeInOut(clamp(localT / 11));
-          const bx = lerp(180, 740, settle) + Math.sin(localT * 1.1) * (1 - settle * 0.7) * 32;
-          const by = lerp(170, 310, settle) + Math.cos(localT * 1.5) * 14;
-          drawButterfly(bx, by, localT * lerp(7.2, 3.2, settle), 0.92, pageAlpha * 0.95, Math.sin(localT) * 0.12);
         }
 
         ctx.restore();
@@ -422,7 +818,6 @@
         ctx.fillStyle = "#FAF6EE";
         ctx.fillRect(0, 0, W, H);
 
-        // Render active page(s) with smooth 1.0s crossfades
         for (const win of pageWindows) {
           if (time < win.start - 0.05 || time > win.end + 0.05) continue;
           const localT = clamp(time - win.start, 0, win.duration);
@@ -433,7 +828,6 @@
           drawLivingPage(win, localT, alpha);
         }
 
-        // Soft intro fade-in and calm closing fade-out
         if (time < 1.2) {
           ctx.fillStyle = `rgba(250, 246, 238, ${1 - easeInOut(time / 1.2)})`;
           ctx.fillRect(0, 0, W, H);
