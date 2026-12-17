@@ -2,7 +2,7 @@ import { Baby, FilmStrip, LinkSimple, Sparkle } from "@phosphor-icons/react";
 import type { LibrarySnapshot } from "../library-controller";
 import { ProfileAvatar, VideoCover } from "../VideoCover";
 
-export type AdultSection = "home" | "videos" | "add" | "profiles";
+export type AdultSection = "home" | "videos" | "add" | "profiles" | "devices";
 
 export interface AdultHomeProps {
   state: LibrarySnapshot;

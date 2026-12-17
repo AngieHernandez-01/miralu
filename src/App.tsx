@@ -6,6 +6,10 @@ import type { LibraryMode } from "./library-controller";
 import { createLocalLibraryController } from "./library-controller";
 import type { ProfileRepository } from "./profile-repository";
 import {
+  createMemoryPairingRepository,
+  type PairingRepository,
+} from "./pairing-repository";
+import {
   createRoutineSession,
   isRoutineEnded,
   recordVideoCompleted,
@@ -27,6 +31,7 @@ import {
   MobileTopbar,
 } from "./components/AdultNavigation";
 import { ChildLibrary } from "./components/ChildLibrary";
+import { DevicesManager } from "./components/DevicesManager";
 import { MiraluLogo } from "./components/MiraluLogo";
 import { MontessoriHub } from "./components/MontessoriHub";
 import { ParentalMathModal } from "./components/ParentalMathModal";
@@ -40,6 +45,7 @@ interface AppProps {
   profileRepository?: ProfileRepository;
   catalogRepository?: CatalogRepository;
   themeRepository?: ThemeRepository;
+  pairingRepository?: PairingRepository;
   initialMode?: LibraryMode;
   initialAdultSection?: AdultSection;
 }
@@ -49,6 +55,7 @@ export function App({
   profileRepository,
   catalogRepository,
   themeRepository,
+  pairingRepository,
   initialMode = "adult",
   initialAdultSection = "videos",
 }: AppProps) {
@@ -62,6 +69,9 @@ export function App({
   );
   const [themeRepo] = useState(
     () => themeRepository ?? createMemoryThemeRepository(),
+  );
+  const [pairingRepo] = useState(
+    () => pairingRepository ?? createMemoryPairingRepository(),
   );
   const [theme, setTheme] = useState(() => themeRepo.getPreferences());
   const [adultSection, setAdultSection] = useState<AdultSection>(initialAdultSection);
@@ -361,6 +371,17 @@ export function App({
               }}
               onOpenChildMode={launchChildMode}
               onNavigate={setAdultSection}
+            />
+          )}
+
+          {adultSection === "devices" && (
+            <DevicesManager
+              state={state}
+              pairingRepository={pairingRepo}
+              onSelectProfile={(profileId) => {
+                controller.selectProfile(profileId);
+                refresh();
+              }}
             />
           )}
         </main>

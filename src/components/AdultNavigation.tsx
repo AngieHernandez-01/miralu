@@ -1,6 +1,7 @@
 import {
   Baby,
   Compass,
+  Devices,
   House,
   Moon,
   PlusCircle,
@@ -22,6 +23,7 @@ const NAV_ITEMS: readonly {
   { id: "videos", label: "Catálogo", shortLabel: "Catálogo", icon: Compass },
   { id: "add", label: "Agregar video", shortLabel: "Agregar", icon: PlusCircle },
   { id: "profiles", label: "Perfiles", shortLabel: "Perfiles", icon: UsersThree },
+  { id: "devices", label: "Dispositivos", shortLabel: "Equipos", icon: Devices },
 ];
 
 export interface AdultNavigationProps {
