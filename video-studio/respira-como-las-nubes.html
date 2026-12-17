@@ -14,6 +14,12 @@
     <script>
       const ctx = document.getElementById("stage").getContext("2d");
       const W = 1280, H = 720, DURATION = 60;
+      const bgImg = new Image();
+      bgImg.src = "backgrounds/respira-como-las-nubes-bg.jpg";
+      window.__miraluReady = new Promise((res) => {
+        if (bgImg.complete) res(true);
+        else { bgImg.onload = () => res(true); bgImg.onerror = () => res(true); }
+      });
       const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
       const lerp = (a, b, t) => a + (b - a) * clamp(t);
       const ease = (t) => { const x = clamp(t); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -64,11 +70,15 @@
 
       window.renderFrame = function renderFrame(t) {
         const time = clamp(t, 0, DURATION);
-        const sky = ctx.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, "#D5E7F1");
-        sky.addColorStop(1, "#F7EFE0");
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, H);
+        if (bgImg.complete && bgImg.naturalWidth > 0) {
+          const driftScale = lerp(1.0, 1.035, time / DURATION);
+          const drawW = W * driftScale;
+          const drawH = H * driftScale;
+          ctx.drawImage(bgImg, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+        } else {
+          ctx.fillStyle = "#D5E7F1";
+          ctx.fillRect(0, 0, W, H);
+        }
 
         // Soft background clouds drifting
         drawCloud(220 + time * 4, 180, 0.65, 0.55);
@@ -87,12 +97,6 @@
         ctx.restore();
 
         drawCloud(W / 2, 340 + Math.sin(time * 0.9) * 8, cloudScale, 0.96);
-
-        // Soft hills
-        ctx.fillStyle = "#C3D8CB";
-        ctx.beginPath();
-        ctx.moveTo(0, 540); ctx.quadraticCurveTo(440, 485, 860, 535); ctx.quadraticCurveTo(1080, 558, W, 520);
-        ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
 
         drawTitle("Respira como las nubes", "Momentos de Calma · Capítulo 1", seg(time, 0.5, 2) * (1 - seg(time, 4.8, 6.2)));
         if (time >= 6.5 && time < 14) drawCaption("Mira esta nube blanca y suave en el cielo.", seg(time, 6.5, 8) * (1 - seg(time, 12.5, 14)));

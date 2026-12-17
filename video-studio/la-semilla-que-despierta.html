@@ -35,6 +35,13 @@
       const H = 720;
       const DURATION = 60;
 
+      const bgImg = new Image();
+      bgImg.src = "backgrounds/la-semilla-que-despierta-bg.jpg";
+      window.__miraluReady = new Promise((res) => {
+        if (bgImg.complete) res(true);
+        else { bgImg.onload = () => res(true); bgImg.onerror = () => res(true); }
+      });
+
       const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
       const lerp = (a, b, t) => a + (b - a) * clamp(t);
       const easeInOut = (t) => {
@@ -138,75 +145,46 @@
       window.renderFrame = function renderFrame(t) {
         const time = clamp(t, 0, DURATION);
 
-        // 1. Sky gradient gently shifts from dawn -> soft rain -> warm golden afternoon
+        // 1. Painterly watercolor garden background with subtle slow breathing drift
         const rainMood = seg(time, 14, 18) * (1 - seg(time, 29, 34));
-        const topSky = rainMood > 0.5 ? "#D9E7EE" : "#FBF4E2";
-        const botSky = rainMood > 0.5 ? "#EDF2F0" : "#F4E5C8";
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, 500);
-        skyGrad.addColorStop(0, topSky);
-        skyGrad.addColorStop(1, botSky);
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, H);
+        if (bgImg.complete && bgImg.naturalWidth > 0) {
+          const driftScale = lerp(1.0, 1.035, time / DURATION);
+          const drawW = W * driftScale;
+          const drawH = H * driftScale;
+          ctx.drawImage(bgImg, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+        } else {
+          ctx.fillStyle = "#FBF4E2";
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Soft atmospheric tint during gentle rain beat
+        if (rainMood > 0.01) {
+          ctx.fillStyle = `rgba(170, 200, 214, ${rainMood * 0.28})`;
+          ctx.fillRect(0, 0, W, H);
+        }
 
         // 2. Warm sun rising calmly and glowing brighter after rain
         const sunY = lerp(190, 130, seg(time, 28, 42));
         const sunGlow = lerp(0.35, 0.72, seg(time, 30, 44)) * (1 - rainMood * 0.55);
         ctx.save();
-        ctx.fillStyle = `rgba(246, 212, 126, ${sunGlow * 0.45})`;
+        ctx.fillStyle = `rgba(246, 212, 126, ${sunGlow * 0.42})`;
         ctx.beginPath();
         ctx.arc(1030, sunY, 118, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = `rgba(242, 198, 98, ${0.65 + sunGlow * 0.35})`;
+        ctx.fillStyle = `rgba(242, 198, 98, ${0.58 + sunGlow * 0.35})`;
         ctx.beginPath();
-        ctx.arc(1030, sunY, 64, 0, Math.PI * 2);
+        ctx.arc(1030, sunY, 60, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         // 3. Soft drifting clouds
         const cloudDrift = time * 5.5;
-        drawCloud(180 + cloudDrift * 0.8, 125, 1.15, 0.85);
-        drawCloud(560 + cloudDrift * 0.65, 108, 1.35, 0.45 + rainMood * 0.5);
-        drawCloud(820 - cloudDrift * 0.35, 148, 1.05, 0.4 + rainMood * 0.48);
+        drawCloud(180 + cloudDrift * 0.8, 125, 1.15, 0.78);
+        drawCloud(560 + cloudDrift * 0.65, 108, 1.35, 0.42 + rainMood * 0.48);
+        drawCloud(820 - cloudDrift * 0.35, 148, 1.05, 0.36 + rainMood * 0.46);
 
-        // 4. Distant rolling botanical hills
-        ctx.fillStyle = "#CFE1D4";
-        ctx.beginPath();
-        ctx.moveTo(0, 455);
-        ctx.quadraticCurveTo(320, 385, 640, 435);
-        ctx.quadraticCurveTo(960, 485, W, 415);
-        ctx.lineTo(W, H);
-        ctx.lineTo(0, H);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = "#A9C8B5";
-        ctx.beginPath();
-        ctx.moveTo(0, 490);
-        ctx.quadraticCurveTo(420, 442, 820, 486);
-        ctx.quadraticCurveTo(1060, 512, W, 476);
-        ctx.lineTo(W, H);
-        ctx.lineTo(0, H);
-        ctx.closePath();
-        ctx.fill();
-
-        // 5. Rich earthy soil cross-section
+        // 4. Soil horizon reference (painted organically in the watercolor backdrop)
         const soilY = 508;
-        ctx.fillStyle = "#8C6B52";
-        ctx.fillRect(0, soilY, W, H - soilY);
-        ctx.fillStyle = "#765740";
-        ctx.beginPath();
-        ctx.moveTo(0, soilY + 18);
-        ctx.quadraticCurveTo(640, soilY - 6, W, soilY + 18);
-        ctx.lineTo(W, H);
-        ctx.lineTo(0, H);
-        ctx.closePath();
-        ctx.fill();
-
-        // Grass rim
-        ctx.fillStyle = "#6E9E85";
-        ctx.beginPath();
-        ctx.roundRect(0, soilY - 12, W, 24, 12);
-        ctx.fill();
 
         // 6. Gentle raindrops (15s to 30s)
         const rainAlpha = seg(time, 15, 18) * (1 - seg(time, 28, 31));

@@ -12,22 +12,21 @@ Creative production workspace for Miralú's original, low-stimulation, 60-second
 
 ## Folder structure
 
-- `video-studio/*.html` — Self-contained 1280×720 HTML5 storybook scenes exposing `window.renderFrame(t)` (open directly in any browser for live preview).
-- `video-studio/backgrounds/` — Planned painterly watercolor/paper-cut backdrops (`1280x720`).
-- `video-studio/audio/` — Planned Spanish narration `.wav` cues and acoustic background tracks.
-- `scripts/render-html-video.mjs` — Deterministic headless Chromium + `ffmpeg` HTML-to-MP4 renderer.
-- `scripts/generate-calm-audio.py` — Pure-Python calm pentatonic audio synthesizer.
+- `video-studio/*.html` — Self-contained 1280×720 HTML5 storybook scenes exposing `window.renderFrame(t)` and `window.__miraluReady` (open directly in any browser for live preview).
+- `video-studio/backgrounds/` — Painterly watercolor storybook backdrops (`1280×720` JPEG) layered behind animated foreground subjects.
+- `video-studio/scripts/` — Timestamped Spanish narration JSON cue files (`es-CO-SalomeNeural`, `-14%` base rate, isolated question intonation).
+- `scripts/render-html-video.mjs` — Deterministic headless Chromium + `ffmpeg` HTML-to-MP4 renderer with sidechain music ducking.
+- `scripts/generate-calm-audio.py` — Pure-Python calm pentatonic kalimba + soft natural ambience synthesizer (`rain`, `meadow`, `room`, `garden`, `sky`).
+- `scripts/generate-narration.py` — `edge-tts` + `ffmpeg` narration timeline builder.
 
 ## Render a video to MP4
 
 ```bash
 node scripts/render-html-video.mjs \
   video-studio/la-semilla-que-despierta.html \
-  src/assets/la-semilla-que-despierta.mp4
+  src/assets/la-semilla-que-despierta.mp4 \
+  video-studio/scripts/la-semilla-que-despierta.json \
+  rain
 ```
 
-## Planned next studio upgrades
-
-1. **Add Spanish narration to `La semilla que despierta`** using `edge-tts` (`es-CO-SalomeNeural` / `es-MX-DaliaNeural` at `-14%` speed) or offline `Piper TTS`, mixed with automatic `ffmpeg` music ducking (`-14 LUFS` voice over `-28 LUFS` kalimba).
-2. **Painterly watercolor backgrounds** layered behind animated foreground subjects for richer picture-book depth.
-3. **Episodes 2–4** from [docs/montessori-pedagogy.md](../docs/montessori-pedagogy.md): *Tres formas de madera*, *Los colores del jardín*, and *Respira como las nubes*.
+Available ambient moods (5th argument): `rain`, `meadow`, `room`, `garden`, `sky`.

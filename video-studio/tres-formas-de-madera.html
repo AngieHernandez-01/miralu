@@ -14,6 +14,12 @@
     <script>
       const ctx = document.getElementById("stage").getContext("2d");
       const W = 1280, H = 720, DURATION = 60;
+      const bgImg = new Image();
+      bgImg.src = "backgrounds/tres-formas-de-madera-bg.jpg";
+      window.__miraluReady = new Promise((res) => {
+        if (bgImg.complete) res(true);
+        else { bgImg.onload = () => res(true); bgImg.onerror = () => res(true); }
+      });
       const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
       const lerp = (a, b, t) => a + (b - a) * clamp(t);
       const ease = (t) => { const x = clamp(t); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -49,14 +55,16 @@
 
       window.renderFrame = function renderFrame(t) {
         const time = clamp(t, 0, DURATION);
-        // Montessori playroom backdrop
-        const bg = ctx.createLinearGradient(0, 0, W, H);
-        bg.addColorStop(0, "#FAF5EB"); bg.addColorStop(1, "#F1E9DA");
-        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
-        // Wooden shelf
-        ctx.fillStyle = "#DFD0B7"; ctx.fillRect(0, 500, W, H - 500);
-        ctx.fillStyle = "#CEBC9E"; ctx.fillRect(0, 500, W, 10);
+        // Sunlit Montessori watercolor playroom & birch wood table backdrop
+        if (bgImg.complete && bgImg.naturalWidth > 0) {
+          const driftScale = lerp(1.0, 1.028, time / DURATION);
+          const drawW = W * driftScale;
+          const drawH = H * driftScale;
+          ctx.drawImage(bgImg, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+        } else {
+          ctx.fillStyle = "#FAF5EB";
+          ctx.fillRect(0, 0, W, H);
+        }
 
         // Isolation of shape: all three shapes share the same warm terracotta wooden color!
         const WOOD = "#D67757";

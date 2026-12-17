@@ -10,6 +10,7 @@ import path from "node:path";
 const HTML_FILE = path.resolve(process.argv[2] ?? "video-studio/la-semilla-que-despierta.html");
 const OUTPUT_MP4 = path.resolve(process.argv[3] ?? "src/assets/la-semilla-que-despierta.mp4");
 const CUES_JSON = process.argv[4] ? path.resolve(process.argv[4]) : null;
+const AUDIO_MOOD = process.argv[5] ?? "garden";
 const DURATION_SEC = 60;
 const FPS = 15;
 const TOTAL_FRAMES = DURATION_SEC * FPS;
@@ -71,8 +72,8 @@ function createCdpClient(wsUrl) {
 }
 
 async function main() {
-  console.log(`1/4 Synthesizing calm pentatonic audio -> ${MUSIC_WAV}`);
-  execFileSync("python3", ["scripts/generate-calm-audio.py", MUSIC_WAV], { stdio: "inherit" });
+  console.log(`1/4 Synthesizing calm pentatonic + ambient audio (${AUDIO_MOOD}) -> ${MUSIC_WAV}`);
+  execFileSync("python3", ["scripts/generate-calm-audio.py", MUSIC_WAV, AUDIO_MOOD], { stdio: "inherit" });
 
   let audioSource = MUSIC_WAV;
   if (CUES_JSON) {
@@ -128,7 +129,11 @@ async function main() {
       deviceScaleFactor: 1,
       mobile: false,
     });
-    await new Promise((r) => setTimeout(r, 350));
+    await new Promise((r) => setTimeout(r, 450));
+    await cdp.send("Runtime.evaluate", {
+      expression: "Promise.resolve(window.__miraluReady || true)",
+      awaitPromise: true,
+    });
 
     fs.mkdirSync(path.dirname(OUTPUT_MP4), { recursive: true });
     console.log(`4/4 Rendering ${TOTAL_FRAMES} frames -> ${path.basename(OUTPUT_MP4)}`);
