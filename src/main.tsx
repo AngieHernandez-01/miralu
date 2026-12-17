@@ -5,6 +5,7 @@ import { createLocalApprovalRepository } from "./approval-repository";
 import type { ApprovalStorage } from "./approval-repository";
 import { createLocalCatalogRepository } from "./catalog-repository";
 import { createLocalStorageGamesRepository } from "./games-repository";
+import { createLocalPairingRepository } from "./pairing-repository";
 import { createLocalProfileRepository } from "./profile-repository";
 import { createLocalThemeRepository } from "./theme-repository";
 import "@fontsource/nunito/500.css";
@@ -31,6 +32,7 @@ const gamesRepository = createLocalStorageGamesRepository(
   browserStorage,
   profileRepository.listProfiles().map((p) => p.id),
 );
+const pairingRepository = createLocalPairingRepository(browserStorage);
 
 createRoot(rootElement).render(
   <StrictMode>
@@ -40,6 +42,7 @@ createRoot(rootElement).render(
       catalogRepository={catalogRepository}
       themeRepository={themeRepository}
       gamesRepository={gamesRepository}
+      pairingRepository={pairingRepository}
       initialAdultSection="home"
     />
   </StrictMode>,

@@ -3,6 +3,10 @@ const DISABLED_BUILTIN_STORAGE_KEY = "miralu.games.disabled-builtin.v1";
 
 export type BuiltinGameId =
   | "calm-canvas"
+  | "nature-cycles"
+  | "color-grading"
+  | "montessori-bells"
+  | "calm-breathing"
   | "pink-tower"
   | "sandpaper-trace"
   | "practical-life"
@@ -14,8 +18,11 @@ export type BuiltinGameId =
   | "color-sorting"
   | "wooden-puzzle";
 
+export type BuiltinAreaGroup = "sensorial" | "nature" | "literacy" | "art";
+
 export interface BuiltinGameMetadata {
   id: BuiltinGameId;
+  areaGroup: BuiltinAreaGroup;
   area: string;
   title: string;
   subtitle: string;
@@ -26,6 +33,7 @@ export interface BuiltinGameMetadata {
 export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   {
     id: "calm-canvas",
+    areaGroup: "art",
     area: "Arte y motricidad",
     title: "Libro de colorear",
     subtitle: "Colorea croquis con 1 toque o pinta con crayón, acuarela y sellos",
@@ -33,7 +41,44 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     tone: "honey",
   },
   {
+    id: "nature-cycles",
+    areaGroup: "nature",
+    area: "Ciencia y naturaleza",
+    title: "Ciclos de la naturaleza",
+    subtitle: "Ordena cómo crecen las plantas, las mariposas y el agua",
+    badge: "3 ciclos · 4 etapas",
+    tone: "sage",
+  },
+  {
+    id: "color-grading",
+    areaGroup: "sensorial",
+    area: "Sensorial · Caja III",
+    title: "Degradado de tonos",
+    subtitle: "Ordena tablillas del mismo color del tono más claro al más oscuro",
+    badge: "3 paletas · 4 y 5 tonos",
+    tone: "terracotta",
+  },
+  {
+    id: "montessori-bells",
+    areaGroup: "sensorial",
+    area: "Auditivo y música",
+    title: "Campanas Montessori",
+    subtitle: "Escucha notas suaves para emparejar sonidos o tocar libremente",
+    badge: "Emparejar + tocar libre",
+    tone: "honey",
+  },
+  {
+    id: "calm-breathing",
+    areaGroup: "nature",
+    area: "Calma y respiración",
+    title: "Respira con la nube",
+    subtitle: "Acompaña a una nube suave con tres respiraciones a tu ritmo",
+    badge: "3 respiraciones suaves",
+    tone: "sky",
+  },
+  {
     id: "pink-tower",
+    areaGroup: "sensorial",
     area: "Sensorial · Clásico",
     title: "La Torre Rosa",
     subtitle: "Ordena bloques de madera del más grande al más pequeño",
@@ -42,6 +87,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "sandpaper-trace",
+    areaGroup: "literacy",
     area: "Pre-escritura",
     title: "Letras y números de lija",
     subtitle: "Traza vocales y números gigantes con el dedo y voz guía",
@@ -50,6 +96,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "practical-life",
+    areaGroup: "nature",
     area: "Vida práctica",
     title: "¿Dónde va cada cosa?",
     subtitle: "Ordena objetos cotidianos entre cocina, jardín y habitación",
@@ -58,6 +105,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "counting-seeds",
+    areaGroup: "literacy",
     area: "Matemáticas",
     title: "Contar con semillas",
     subtitle: "Asocia números con cantidades reales y haz primeras sumas",
@@ -66,6 +114,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "phonics-letters",
+    areaGroup: "literacy",
     area: "Lenguaje",
     title: "Vocales y letras",
     subtitle: "Escucha y arrastra la letra inicial de cada palabra ilustrada",
@@ -74,6 +123,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "pattern-sequence",
+    areaGroup: "literacy",
     area: "Lógica",
     title: "Secuencias y patrones",
     subtitle: "Descubre el orden que se repite y completa la serie",
@@ -82,6 +132,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "memory-pairs",
+    areaGroup: "nature",
     area: "Memoria",
     title: "Memorama de naturaleza",
     subtitle: "Encuentra los pares iguales de tarjetas de madera",
@@ -90,6 +141,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "wooden-puzzle",
+    areaGroup: "art",
     area: "Espacial",
     title: "Rompecabezas de madera",
     subtitle: "Arrastra las piezas para armar ilustraciones completas",
@@ -98,6 +150,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "shape-inset",
+    areaGroup: "sensorial",
     area: "Sensorial",
     title: "Encaje de formas",
     subtitle: "Arrastra figuras de madera hasta su silueta exacta",
@@ -106,6 +159,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "color-sorting",
+    areaGroup: "sensorial",
     area: "Sensorial",
     title: "Clasificar colores",
     subtitle: "Arrastra cada ficha hacia su cuenco de color",

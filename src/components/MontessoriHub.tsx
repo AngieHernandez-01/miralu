@@ -1,31 +1,40 @@
 import { useState } from "react";
 import {
   ArrowLeft,
+  Basket,
+  BellSimple,
   Brain,
   Calculator,
   Cards,
+  Cloud,
   HouseLine,
   LinkSimple,
   ListChecks,
   PaintBrush,
   Palette,
   PencilLine,
+  Plant,
   PuzzlePiece,
   Shapes,
-  Basket,
   Stack,
+  Swatches,
   TextAa,
 } from "@phosphor-icons/react";
 import {
   MONTESSORI_GAME_CATALOG,
+  type BuiltinAreaGroup,
   type BuiltinGameId,
   type FamilyGame,
 } from "../games-repository";
+import { CalmBreathingGame } from "./montessori/CalmBreathingGame";
 import { CalmStudioCanvas } from "./montessori/CalmStudioCanvas";
+import { ColorGradingGame } from "./montessori/ColorGradingGame";
 import { ColorSortingGame } from "./montessori/ColorSortingGame";
 import { CountingSeedsGame } from "./montessori/CountingSeedsGame";
 import { FamilyGamePlayer } from "./montessori/FamilyGamePlayer";
 import { MemoryPairsGame } from "./montessori/MemoryPairsGame";
+import { MontessoriBellsGame } from "./montessori/MontessoriBellsGame";
+import { NatureCyclesGame } from "./montessori/NatureCyclesGame";
 import { PatternSequenceGame } from "./montessori/PatternSequenceGame";
 import { PhonicsLettersGame } from "./montessori/PhonicsLettersGame";
 import { PinkTowerGame } from "./montessori/PinkTowerGame";
@@ -34,8 +43,22 @@ import { SandpaperTraceGame } from "./montessori/SandpaperTraceGame";
 import { ShapeInsetGame } from "./montessori/ShapeInsetGame";
 import { WoodenPuzzleGame } from "./montessori/WoodenPuzzleGame";
 
+type AreaFilterId = "all" | BuiltinAreaGroup;
+
+const AREA_FILTERS: readonly { id: AreaFilterId; label: string }[] = [
+  { id: "all", label: "Todas" },
+  { id: "sensorial", label: "Sensorial" },
+  { id: "nature", label: "Naturaleza y calma" },
+  { id: "literacy", label: "Letras y números" },
+  { id: "art", label: "Arte y espacio" },
+];
+
 const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "calm-canvas": PaintBrush,
+  "nature-cycles": Plant,
+  "color-grading": Swatches,
+  "montessori-bells": BellSimple,
+  "calm-breathing": Cloud,
   "pink-tower": Stack,
   "sandpaper-trace": PencilLine,
   "practical-life": HouseLine,
@@ -52,6 +75,10 @@ export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId })
   return (
     <>
       {gameId === "calm-canvas" && <CalmStudioCanvas />}
+      {gameId === "nature-cycles" && <NatureCyclesGame />}
+      {gameId === "color-grading" && <ColorGradingGame />}
+      {gameId === "montessori-bells" && <MontessoriBellsGame />}
+      {gameId === "calm-breathing" && <CalmBreathingGame />}
       {gameId === "pink-tower" && <PinkTowerGame />}
       {gameId === "sandpaper-trace" && <SandpaperTraceGame />}
       {gameId === "practical-life" && <PracticalLifeGame />}
@@ -79,10 +106,16 @@ export function MontessoriHub({
 }: MontessoriHubProps) {
   const [activeBuiltinId, setActiveBuiltinId] = useState<BuiltinGameId | null>(null);
   const [activeFamilyGameId, setActiveFamilyGameId] = useState<string | null>(null);
+  const [areaFilter, setAreaFilter] = useState<AreaFilterId>("all");
 
-  const visibleBuiltins = enabledBuiltinIds
+  const enabledBuiltins = enabledBuiltinIds
     ? MONTESSORI_GAME_CATALOG.filter((card) => enabledBuiltinIds.includes(card.id))
     : MONTESSORI_GAME_CATALOG;
+
+  const visibleBuiltins =
+    areaFilter === "all"
+      ? enabledBuiltins
+      : enabledBuiltins.filter((card) => card.areaGroup === areaFilter);
 
   const activeFamilyGame = familyGames.find((g) => g.id === activeFamilyGameId) ?? null;
 
@@ -123,7 +156,7 @@ export function MontessoriHub({
       <div className="child-hero">
         <h2 id="montessori-hub-title">Rincón Montessori de {profileLabel}</h2>
         <p className="child-subtitle">
-          Aprende matemáticas, letras, lógica, vida práctica, memoria y juegos de tu familia a tu propio ritmo.
+          Aprende naturaleza, música, colores, matemáticas, letras, calma y juegos de tu familia a tu propio ritmo.
         </p>
       </div>
 
@@ -183,11 +216,25 @@ export function MontessoriHub({
         </div>
       )}
 
-      {visibleBuiltins.length > 0 && (
+      {enabledBuiltins.length > 0 && (
         <div className="child-family-games-block">
           {familyGames.length > 0 && (
             <h3 className="child-section-title">Actividades Montessori</h3>
           )}
+          <div className="montessori-area-filters" role="group" aria-label="Áreas Montessori">
+            {AREA_FILTERS.map((filter) => (
+              <button
+                key={filter.id}
+                type="button"
+                className={`montessori-filter-pill${areaFilter === filter.id ? " montessori-filter-pill--active" : ""}`}
+                aria-pressed={areaFilter === filter.id}
+                onClick={() => setAreaFilter(filter.id)}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+
           <ul className="montessori-cards-grid">
             {visibleBuiltins.map((card) => {
               const Icon = BUILTIN_ICONS[card.id];

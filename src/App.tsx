@@ -13,6 +13,10 @@ import type { LibraryMode } from "./library-controller";
 import { createLocalLibraryController } from "./library-controller";
 import type { ProfileRepository } from "./profile-repository";
 import {
+  createMemoryPairingRepository,
+  type PairingRepository,
+} from "./pairing-repository";
+import {
   createRoutineSession,
   isRoutineEnded,
   recordVideoCompleted,
@@ -36,6 +40,7 @@ import {
 } from "./components/AdultNavigation";
 import { CalmModal } from "./components/CalmModal";
 import { ChildLibrary } from "./components/ChildLibrary";
+import { DevicesManager } from "./components/DevicesManager";
 import { MiraluLogo } from "./components/MiraluLogo";
 import { BuiltinMontessoriActivity, MontessoriHub } from "./components/MontessoriHub";
 import { FamilyGamePlayer } from "./components/montessori/FamilyGamePlayer";
@@ -51,6 +56,7 @@ interface AppProps {
   catalogRepository?: CatalogRepository;
   themeRepository?: ThemeRepository;
   gamesRepository?: GamesRepository;
+  pairingRepository?: PairingRepository;
   initialMode?: LibraryMode;
   initialAdultSection?: AdultSection;
 }
@@ -61,6 +67,7 @@ export function App({
   catalogRepository,
   themeRepository,
   gamesRepository,
+  pairingRepository,
   initialMode = "adult",
   initialAdultSection = "videos",
 }: AppProps) {
@@ -79,6 +86,9 @@ export function App({
     () =>
       gamesRepository ??
       createMemoryGamesRepository(controller.snapshot().profiles.map((p) => p.id)),
+  );
+  const [pairingRepo] = useState(
+    () => pairingRepository ?? createMemoryPairingRepository(),
   );
   const [previewGame, setPreviewGame] = useState<
     { kind: "family"; game: FamilyGame } | { kind: "builtin"; gameId: BuiltinGameId } | null
@@ -415,6 +425,17 @@ export function App({
               }}
               onOpenChildMode={launchChildMode}
               onNavigate={setAdultSection}
+            />
+          )}
+
+          {adultSection === "devices" && (
+            <DevicesManager
+              state={state}
+              pairingRepository={pairingRepo}
+              onSelectProfile={(profileId) => {
+                controller.selectProfile(profileId);
+                refresh();
+              }}
             />
           )}
         </main>

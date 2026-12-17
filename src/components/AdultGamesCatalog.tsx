@@ -1,10 +1,12 @@
 import { useState } from "react";
 import {
   Basket,
+  BellSimple,
   Brain,
   Calculator,
   Cards,
   CheckCircle,
+  Cloud,
   HouseLine,
   LinkSimple,
   ListChecks,
@@ -12,10 +14,12 @@ import {
   Palette,
   PencilLine,
   PencilSimple,
+  Plant,
   Play,
   PuzzlePiece,
   Shapes,
   Stack,
+  Swatches,
   TextAa,
   Trash,
 } from "@phosphor-icons/react";
@@ -33,6 +37,10 @@ import { ProfileSwitcherBar } from "./ProfileSwitcherBar";
 
 const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "calm-canvas": PaintBrush,
+  "nature-cycles": Plant,
+  "color-grading": Swatches,
+  "montessori-bells": BellSimple,
+  "calm-breathing": Cloud,
   "pink-tower": Stack,
   "sandpaper-trace": PencilLine,
   "practical-life": HouseLine,

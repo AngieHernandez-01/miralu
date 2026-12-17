@@ -7,9 +7,9 @@ import {
 } from "./games-repository";
 
 describe("GamesRepository", () => {
-  it("exposes all 11 built-in Montessori activities and enables them by default per profile", () => {
+  it("exposes all 15 built-in Montessori activities and enables them by default per profile", () => {
     const repo = createMemoryGamesRepository(["profile-1", "profile-2"]);
-    expect(MONTESSORI_GAME_CATALOG).toHaveLength(11);
+    expect(MONTESSORI_GAME_CATALOG).toHaveLength(15);
     expect(repo.isBuiltinEnabled("profile-1", "pink-tower")).toBe(true);
 
     repo.setBuiltinEnabled("profile-1", "pink-tower", false);

@@ -175,4 +175,18 @@ describe("local approval library UI", () => {
     expect(markup).toContain(firstItem.title);
     expect(markup).toContain("Salir");
   });
+
+  it("renders the Dispositivos section in adult mode with pairing code and revocation controls", () => {
+    const markup = renderToStaticMarkup(
+      createElement(App, {
+        repository: memoryRepository(),
+        initialAdultSection: "devices",
+      }),
+    );
+
+    expect(markup).toContain("Dispositivos");
+    expect(markup).toContain("Generar código");
+    expect(markup).toContain("Vincular dispositivo");
+    expect(markup).toContain("Dispositivos vinculados");
+  });
 });
