@@ -33,7 +33,13 @@ export const ROUTINE_PRESETS: readonly RoutinePreset[] = [
 
 export function clampCustomMinutes(minutes: number): number {
   if (!Number.isFinite(minutes)) return 15;
-  return Math.min(120, Math.max(1, Math.round(minutes)));
+  return Math.min(240, Math.max(1, Math.round(minutes)));
+}
+
+export function hoursAndMinutesToTotal(hours: number, minutes: number): number {
+  const safeHours = Number.isFinite(hours) ? Math.max(0, Math.min(4, Math.trunc(hours))) : 0;
+  const safeMinutes = Number.isFinite(minutes) ? Math.max(0, Math.min(59, Math.trunc(minutes))) : 0;
+  return clampCustomMinutes(safeHours * 60 + safeMinutes);
 }
 
 export function createRoutineSession(
@@ -85,6 +91,11 @@ export function routineRemainingLabel(
   if (session.maxMinutes !== undefined) {
     const elapsedMs = Math.max(0, nowMs - session.startedAtMs);
     const leftMin = Math.max(0, Math.ceil((session.maxMinutes * 60_000 - elapsedMs) / 60_000));
+    if (leftMin >= 60) {
+      const h = Math.floor(leftMin / 60);
+      const m = leftMin % 60;
+      return m === 0 ? `${h} h restantes` : `${h} h ${m} min restantes`;
+    }
     return `${leftMin} min restantes`;
   }
   return null;

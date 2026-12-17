@@ -37,14 +37,15 @@ describe("calm screen-time routine", () => {
     expect(isRoutineEnded(session, start + 10 * 60_000)).toBe(true);
   });
 
-  it("supports custom parent-chosen minute limits bounded to 1-120 minutes", () => {
+  it("supports custom parent-chosen hours and minutes up to 4 hours (240 min)", () => {
     const start = 0;
-    const session = createRoutineSession("custom-minutes", start, 7);
-    expect(session.maxMinutes).toBe(7);
-    expect(routineRemainingLabel(session, start + 2 * 60_000)).toBe("5 min restantes");
-    expect(isRoutineEnded(session, start + 7 * 60_000)).toBe(true);
+    const session = createRoutineSession("custom-minutes", start, 120);
+    expect(session.maxMinutes).toBe(120);
+    expect(routineRemainingLabel(session, start)).toBe("2 h restantes");
+    expect(routineRemainingLabel(session, start + 30 * 60_000)).toBe("1 h 30 min restantes");
+    expect(isRoutineEnded(session, start + 120 * 60_000)).toBe(true);
 
     expect(createRoutineSession("custom-minutes", 0, 0).maxMinutes).toBe(1);
-    expect(createRoutineSession("custom-minutes", 0, 999).maxMinutes).toBe(120);
+    expect(createRoutineSession("custom-minutes", 0, 999).maxMinutes).toBe(240);
   });
 });

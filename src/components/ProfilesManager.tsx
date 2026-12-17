@@ -7,6 +7,7 @@ import {
   Moon,
   PencilSimple,
   PlusCircle,
+  ShieldCheck,
   Sun,
 } from "@phosphor-icons/react";
 import type { LibrarySnapshot } from "../library-controller";
@@ -16,6 +17,7 @@ import {
   type ProfileColor,
 } from "../profile-repository";
 import {
+  hoursAndMinutesToTotal,
   ROUTINE_PRESETS,
   type RoutinePresetId,
 } from "../session-routine";
@@ -66,85 +68,44 @@ export function ProfilesManager({
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
 
+  const customHours = Math.floor(customMinutes / 60);
+  const customMins = customMinutes % 60;
+
   return (
     <section className="adult-section" aria-labelledby="adult-profiles-title">
       <div className="section-header">
         <div>
-          <p className="section-kicker">Familia y apariencia</p>
+          <p className="section-kicker">Familia y ajustes</p>
           <h2 id="adult-profiles-title">Perfiles infantiles</h2>
           <p className="section-subtitle">
-            Personaliza el nombre, el color de cada niño y el tema visual del espacio adulto e infantil.
+            Organiza cada perfil, su color, el límite de tiempo de pantalla y la apariencia visual.
           </p>
         </div>
       </div>
 
       <div className="profiles-workspace">
-        <form
-          className="surface-card profile-create-card"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (onCreateProfile(newProfileName.trim(), newProfileColor)) {
-              setNewProfileName("");
-            }
-          }}
-        >
-          <h3>Nuevo perfil infantil</h3>
-          <p className="field-hint">
-            Usa un apodo o nombre corto (1 a 40 caracteres) y elige su color favorito.
-          </p>
-          <div className="profile-create-row">
-            <label htmlFor="new-profile-name" className="sr-only">Nombre del nuevo perfil</label>
-            <input
-              id="new-profile-name"
-              type="text"
-              maxLength={40}
-              placeholder="Ej. Sofía o Lucas"
-              value={newProfileName}
-              onChange={(event) => setNewProfileName(event.currentTarget.value)}
-              disabled={state.readError !== null}
-            />
-            <button
-              type="submit"
-              className="btn-primary"
-              disabled={state.readError !== null}
-            >
-              <PlusCircle size={19} weight="duotone" aria-hidden="true" />
-              Crear perfil
-            </button>
-          </div>
-          <div className="color-swatches" role="group" aria-label="Color para el nuevo perfil">
-            {PROFILE_COLOR_OPTIONS.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                className={`color-swatch${newProfileColor === option.id ? " color-swatch--active" : ""}`}
-                style={{ backgroundColor: option.bg, borderColor: option.accent }}
-                aria-label={`Color ${option.label}`}
-                aria-pressed={newProfileColor === option.id}
-                onClick={() => setNewProfileColor(option.id)}
-              >
-                <span className="color-swatch-dot" style={{ backgroundColor: option.fg }} />
-              </button>
-            ))}
-          </div>
-        </form>
-
-        <ul className="profile-list">
+        {/* 1. Child Profile Cards */}
+        <ul className="profile-cards-grid">
           {state.profiles.map((profile, index) => {
             const isSelected = profile.id === state.selectedProfile.id;
             const isEditing = editingProfileId === profile.id;
             const count = state.approvedCountByProfile[profile.id] ?? 0;
+            const montessoriOn = profile.montessoriEnabled !== false;
+            const currentColor =
+              profile.color ??
+              PROFILE_COLOR_OPTIONS[index % PROFILE_COLOR_OPTIONS.length].id;
+
             return (
               <li
                 key={profile.id}
-                className={`surface-card profile-row${isSelected ? " profile-row--active" : ""}`}
+                className={`surface-card profile-card${isSelected ? " profile-card--active" : ""}`}
               >
-                <div className="profile-row-info">
+                <div className="profile-card-header">
                   <ProfileAvatar
                     label={profile.label}
                     index={index}
                     color={profile.color}
-                    size="md"
+                    size="lg"
                   />
                   {isEditing ? (
                     <form
@@ -167,78 +128,35 @@ export function ProfilesManager({
                         value={editingName}
                         onChange={(event) => setEditingName(event.currentTarget.value)}
                       />
-                      <button type="submit" className="btn-primary">Guardar</button>
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        onClick={() => {
-                          setEditingProfileId(null);
-                          setEditingName("");
-                        }}
-                      >
-                        Cancelar
-                      </button>
+                      <div className="profile-rename-btns">
+                        <button type="submit" className="btn-primary btn-sm">Guardar</button>
+                        <button
+                          type="button"
+                          className="btn-secondary btn-sm"
+                          onClick={() => {
+                            setEditingProfileId(null);
+                            setEditingName("");
+                          }}
+                        >
+                          Cancelar
+                        </button>
+                      </div>
                     </form>
                   ) : (
-                    <div className="profile-row-details">
-                      <p className="profile-row-name">{profile.label}</p>
-                      <div className="profile-row-meta">
-                        <span>
-                          {count} {count === 1 ? "video aprobado" : "videos aprobados"}
-                        </span>
-                        {isSelected && <span className="profile-active-tag">Perfil activo</span>}
+                    <div className="profile-card-identity">
+                      <div className="profile-card-name-row">
+                        <h3 className="profile-card-name">{profile.label}</h3>
+                        {isSelected && <span className="profile-active-tag">Activo</span>}
                       </div>
-                      <div
-                        className="color-swatches color-swatches--compact"
-                        role="group"
-                        aria-label={`Color de ${profile.label}`}
-                      >
-                        {PROFILE_COLOR_OPTIONS.map((option) => {
-                          const currentColor =
-                            profile.color ??
-                            PROFILE_COLOR_OPTIONS[index % PROFILE_COLOR_OPTIONS.length].id;
-                          return (
-                            <button
-                              key={option.id}
-                              type="button"
-                              className={`color-swatch color-swatch--sm${currentColor === option.id ? " color-swatch--active" : ""}`}
-                              style={{ backgroundColor: option.bg, borderColor: option.accent }}
-                              aria-label={`Cambiar color de ${profile.label} a ${option.label}`}
-                              aria-pressed={currentColor === option.id}
-                              disabled={state.readError !== null}
-                              onClick={() => onChangeProfileColor(profile.id, option.id)}
-                            >
-                              <span
-                                className="color-swatch-dot"
-                                style={{ backgroundColor: option.fg }}
-                              />
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <div className="profile-parent-controls">
-                        <label className="mini-toggle">
-                          <input
-                            type="checkbox"
-                            checked={profile.montessoriEnabled !== false}
-                            disabled={state.readError !== null}
-                            onChange={(event) =>
-                              onUpdateProfileSettings(profile.id, {
-                                montessoriEnabled: event.currentTarget.checked,
-                              })
-                            }
-                          />
-                          <span>Rincón Montessori activo (desactívalo para modo solo videos)</span>
-                        </label>
-                      </div>
+                      <p className="profile-card-count">
+                        {count} {count === 1 ? "video aprobado" : "videos aprobados"}
+                      </p>
                     </div>
                   )}
-                </div>
-                {!isEditing && (
-                  <div className="profile-row-actions">
+                  {!isEditing && (
                     <button
                       type="button"
-                      className="btn-secondary"
+                      className="profile-edit-btn"
                       disabled={state.readError !== null}
                       aria-label={`Renombrar ${profile.label}`}
                       onClick={() => {
@@ -246,45 +164,158 @@ export function ProfilesManager({
                         setEditingName(profile.label);
                       }}
                     >
-                      <PencilSimple size={18} weight="duotone" aria-hidden="true" />
-                      Renombrar
+                      <PencilSimple size={17} weight="duotone" aria-hidden="true" />
+                      <span>Renombrar</span>
                     </button>
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      onClick={() => {
-                        onSelectProfile(profile.id);
-                        onNavigate("videos");
-                      }}
-                    >
-                      <FilmStrip size={18} weight="duotone" aria-hidden="true" />
-                      Ver catálogo
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-warm"
-                      onClick={() => onOpenChildMode(profile.id)}
-                    >
-                      <Baby size={18} weight="duotone" aria-hidden="true" />
-                      Modo niño
-                    </button>
+                  )}
+                </div>
+
+                <div className="profile-card-setting">
+                  <span className="profile-setting-label">Color del perfil</span>
+                  <div
+                    className="color-swatches color-swatches--compact"
+                    role="group"
+                    aria-label={`Color de ${profile.label}`}
+                  >
+                    {PROFILE_COLOR_OPTIONS.map((option) => (
+                      <button
+                        key={option.id}
+                        type="button"
+                        className={`color-swatch color-swatch--sm${currentColor === option.id ? " color-swatch--active" : ""}`}
+                        style={{ backgroundColor: option.bg, borderColor: option.accent }}
+                        aria-label={`Cambiar color de ${profile.label} a ${option.label}`}
+                        aria-pressed={currentColor === option.id}
+                        disabled={state.readError !== null}
+                        onClick={() => onChangeProfileColor(profile.id, option.id)}
+                      >
+                        <span
+                          className="color-swatch-dot"
+                          style={{ backgroundColor: option.fg }}
+                        />
+                      </button>
+                    ))}
                   </div>
-                )}
+                </div>
+
+                <div className="profile-card-setting profile-card-setting--switch">
+                  <div>
+                    <span className="profile-setting-label">Rincón Montessori</span>
+                    <p className="profile-setting-hint">
+                      Apágalo si prefieres solo videos (ej. antes de dormir)
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={montessoriOn}
+                    aria-label={`Rincón Montessori para ${profile.label}`}
+                    className={`calm-switch${montessoriOn ? " calm-switch--on" : ""}`}
+                    disabled={state.readError !== null}
+                    onClick={() =>
+                      onUpdateProfileSettings(profile.id, {
+                        montessoriEnabled: !montessoriOn,
+                      })
+                    }
+                  >
+                    <span className="calm-switch-thumb" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="profile-card-footer">
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => {
+                      onSelectProfile(profile.id);
+                      onNavigate("videos");
+                    }}
+                  >
+                    <FilmStrip size={18} weight="duotone" aria-hidden="true" />
+                    Elegir videos
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-warm"
+                    onClick={() => onOpenChildMode(profile.id)}
+                  >
+                    <Baby size={18} weight="duotone" aria-hidden="true" />
+                    Modo niño
+                  </button>
+                </div>
               </li>
             );
           })}
         </ul>
 
-        <div className="surface-card theme-preferences-card">
-          <div className="routine-card-head">
-            <Clock size={22} weight="duotone" aria-hidden="true" />
+        {/* 2. Create New Profile */}
+        <form
+          className="surface-card profile-create-card"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (onCreateProfile(newProfileName.trim(), newProfileColor)) {
+              setNewProfileName("");
+            }
+          }}
+        >
+          <div className="profile-create-head">
             <div>
-              <h3>Rutina de calma (límite suave de pantalla)</h3>
+              <h3>Agregar otro perfil infantil</h3>
               <p className="field-hint">
-                Elige cuántos videos o minutos durará la sesión del modo niño. Al terminar, la biblioteca se despide con calma sin alarmas bruscas.
+                Escribe un nombre corto o apodo y elige su color.
+              </p>
+            </div>
+            <div className="color-swatches" role="group" aria-label="Color para el nuevo perfil">
+              {PROFILE_COLOR_OPTIONS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={`color-swatch${newProfileColor === option.id ? " color-swatch--active" : ""}`}
+                  style={{ backgroundColor: option.bg, borderColor: option.accent }}
+                  aria-label={`Color ${option.label}`}
+                  aria-pressed={newProfileColor === option.id}
+                  onClick={() => setNewProfileColor(option.id)}
+                >
+                  <span className="color-swatch-dot" style={{ backgroundColor: option.fg }} />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="profile-create-row">
+            <label htmlFor="new-profile-name" className="sr-only">Nombre del nuevo perfil</label>
+            <input
+              id="new-profile-name"
+              type="text"
+              maxLength={40}
+              placeholder="Ej. Sofía o Lucas"
+              value={newProfileName}
+              onChange={(event) => setNewProfileName(event.currentTarget.value)}
+              disabled={state.readError !== null}
+            />
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={state.readError !== null}
+            >
+              <PlusCircle size={19} weight="duotone" aria-hidden="true" />
+              Crear perfil
+            </button>
+          </div>
+        </form>
+
+        {/* 3. Calm Screen-Time Routine (Hours & Minutes) */}
+        <div className="surface-card settings-panel">
+          <div className="routine-card-head">
+            <span className="settings-icon-badge" aria-hidden="true">
+              <Clock size={22} weight="duotone" />
+            </span>
+            <div>
+              <h3>Rutina de calma (tiempo de pantalla)</h3>
+              <p className="field-hint">
+                Elige cuántos videos, minutos u horas durará la sesión del modo niño antes de la despedida tranquila.
               </p>
             </div>
           </div>
+
           <div className="level-pills" role="group" aria-label="Elegir rutina de calma">
             {ROUTINE_PRESETS.map((preset) => (
               <button
@@ -303,40 +334,73 @@ export function ProfilesManager({
               aria-pressed={routinePreset === "custom-minutes"}
               onClick={() => onChangeRoutinePreset("custom-minutes")}
             >
-              Personalizado
+              Elegir reloj (h / min)
             </button>
           </div>
+
           {routinePreset === "custom-minutes" && (
-            <div className="custom-timer-row">
-              <label htmlFor="custom-routine-minutes">Minutos en el reloj:</label>
-              <input
-                id="custom-routine-minutes"
-                type="number"
-                min={1}
-                max={120}
-                value={customMinutes}
-                onChange={(event) => {
-                  const parsed = Number.parseInt(event.currentTarget.value, 10);
-                  if (Number.isFinite(parsed)) onChangeCustomMinutes(parsed);
-                }}
-              />
-              <span className="field-hint">Entre 1 y 120 minutos</span>
+            <div className="clock-picker-box">
+              <div className="clock-field">
+                <label htmlFor="custom-routine-hours">Horas</label>
+                <select
+                  id="custom-routine-hours"
+                  value={customHours}
+                  onChange={(event) => {
+                    const nextH = Number.parseInt(event.currentTarget.value, 10);
+                    onChangeCustomMinutes(hoursAndMinutesToTotal(nextH, customMins));
+                  }}
+                >
+                  {[0, 1, 2, 3, 4].map((h) => (
+                    <option key={h} value={h}>
+                      {h} {h === 1 ? "hora" : "horas"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="clock-field">
+                <label htmlFor="custom-routine-minutes">Minutos</label>
+                <select
+                  id="custom-routine-minutes"
+                  value={customMins}
+                  onChange={(event) => {
+                    const nextM = Number.parseInt(event.currentTarget.value, 10);
+                    onChangeCustomMinutes(hoursAndMinutesToTotal(customHours, nextM));
+                  }}
+                >
+                  {[0, 5, 10, 15, 20, 25, 30, 40, 45, 50, 55].map((m) => (
+                    <option key={m} value={m}>
+                      {m} min
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <p className="clock-summary">
+                Sesión configurada:{" "}
+                <strong>
+                  {customHours > 0 ? `${customHours} h ` : ""}
+                  {customMins > 0 || customHours === 0 ? `${customMins} min` : ""}
+                </strong>
+              </p>
             </div>
           )}
         </div>
 
-        <div className="surface-card theme-preferences-card">
-          <h3>Apariencia y modo nocturno cálido</h3>
+        {/* 4. Appearance & Night Mode (Symmetrical & Aligned) */}
+        <div className="surface-card settings-panel">
+          <h3>Apariencia y modo nocturno</h3>
           <p className="field-hint">
-            Puedes elegir tema claro o modo oscuro suave de forma independiente para el espacio adulto y el modo niño.
+            Configura el tema claro u oscuro cálido por separado para adultos y niños.
           </p>
           <div className="theme-settings-grid">
-            <div className="theme-setting-row">
-              <div>
-                <strong>Espacio adulto</strong>
-                <p className="field-hint">Panel de curaduría y perfiles</p>
+            <div className="theme-setting-card">
+              <div className="theme-setting-head">
+                <ShieldCheck size={20} weight="duotone" aria-hidden="true" />
+                <div>
+                  <strong>Espacio adulto</strong>
+                  <p className="field-hint">Panel familiar y catálogo</p>
+                </div>
               </div>
-              <div className="theme-segmented" role="group" aria-label="Tema del espacio adulto">
+              <div className="theme-segmented-equal" role="group" aria-label="Tema del espacio adulto">
                 <button
                   type="button"
                   className={`theme-seg-btn${theme.adultTheme === "light" ? " theme-seg-btn--active" : ""}`}
@@ -358,12 +422,15 @@ export function ProfilesManager({
               </div>
             </div>
 
-            <div className="theme-setting-row">
-              <div>
-                <strong>Modo niño</strong>
-                <p className="field-hint">Ideal en modo oscuro cálido antes de dormir</p>
+            <div className="theme-setting-card">
+              <div className="theme-setting-head">
+                <Baby size={20} weight="duotone" aria-hidden="true" />
+                <div>
+                  <strong>Modo niño</strong>
+                  <p className="field-hint">Suave para la tarde o la noche</p>
+                </div>
               </div>
-              <div className="theme-segmented" role="group" aria-label="Tema del modo niño">
+              <div className="theme-segmented-equal" role="group" aria-label="Tema del modo niño">
                 <button
                   type="button"
                   className={`theme-seg-btn${theme.childTheme === "light" ? " theme-seg-btn--active" : ""}`}
@@ -387,6 +454,7 @@ export function ProfilesManager({
           </div>
         </div>
 
+        {/* 5. Pairing Roadmap */}
         <div className="surface-card pairing-roadmap-card">
           <div className="pairing-roadmap-icon" aria-hidden="true">
             <DeviceTablet size={28} weight="duotone" />
