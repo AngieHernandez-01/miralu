@@ -11,6 +11,9 @@ describe("MontessoriHub UI", () => {
 
     expect(markup).toContain("Rincón Montessori de Luna");
     expect(markup).toContain("Libro de colorear");
+    expect(markup).toContain("La Torre Rosa");
+    expect(markup).toContain("Letras y números de lija");
+    expect(markup).toContain("¿Dónde va cada cosa?");
     expect(markup).toContain("Contar con semillas");
     expect(markup).toContain("Vocales y letras");
     expect(markup).toContain("Secuencias y patrones");

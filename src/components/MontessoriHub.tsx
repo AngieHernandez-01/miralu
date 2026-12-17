@@ -4,10 +4,13 @@ import {
   Brain,
   Calculator,
   Cards,
+  HouseLine,
   PaintBrush,
   Palette,
+  PencilLine,
   PuzzlePiece,
   Shapes,
+  Stack,
   TextAa,
 } from "@phosphor-icons/react";
 import { CalmStudioCanvas } from "./montessori/CalmStudioCanvas";
@@ -16,11 +19,17 @@ import { CountingSeedsGame } from "./montessori/CountingSeedsGame";
 import { MemoryPairsGame } from "./montessori/MemoryPairsGame";
 import { PatternSequenceGame } from "./montessori/PatternSequenceGame";
 import { PhonicsLettersGame } from "./montessori/PhonicsLettersGame";
+import { PinkTowerGame } from "./montessori/PinkTowerGame";
+import { PracticalLifeGame } from "./montessori/PracticalLifeGame";
+import { SandpaperTraceGame } from "./montessori/SandpaperTraceGame";
 import { ShapeInsetGame } from "./montessori/ShapeInsetGame";
 import { WoodenPuzzleGame } from "./montessori/WoodenPuzzleGame";
 
 type HubActivityId =
   | "calm-canvas"
+  | "pink-tower"
+  | "sandpaper-trace"
+  | "practical-life"
   | "counting-seeds"
   | "phonics-letters"
   | "pattern-sequence"
@@ -48,6 +57,33 @@ const ACTIVITY_CARDS: readonly {
     icon: PaintBrush,
   },
   {
+    id: "pink-tower",
+    area: "Sensorial · Clásico",
+    title: "La Torre Rosa",
+    subtitle: "Ordena bloques de madera del más grande al más pequeño",
+    badge: "2 niveles · 4 y 6 bloques",
+    tone: "terracotta",
+    icon: Stack,
+  },
+  {
+    id: "sandpaper-trace",
+    area: "Pre-escritura",
+    title: "Letras y números de lija",
+    subtitle: "Traza vocales y números gigantes con el dedo y voz guía",
+    badge: "Vocales + 1 al 5",
+    tone: "plum",
+    icon: PencilLine,
+  },
+  {
+    id: "practical-life",
+    area: "Vida práctica",
+    title: "¿Dónde va cada cosa?",
+    subtitle: "Ordena objetos cotidianos entre cocina, jardín y habitación",
+    badge: "9 objetos · Orden diario",
+    tone: "sage",
+    icon: HouseLine,
+  },
+  {
     id: "counting-seeds",
     area: "Matemáticas",
     title: "Contar con semillas",
@@ -60,7 +96,7 @@ const ACTIVITY_CARDS: readonly {
     id: "phonics-letters",
     area: "Lenguaje",
     title: "Vocales y letras",
-    subtitle: "Arrastra la letra inicial de cada palabra ilustrada",
+    subtitle: "Escucha y arrastra la letra inicial de cada palabra ilustrada",
     badge: "Vocales + consonantes",
     tone: "plum",
     icon: TextAa,
@@ -127,6 +163,9 @@ export function MontessoriHub({ profileLabel }: { profileLabel: string }) {
           Volver a actividades
         </button>
         {activeId === "calm-canvas" && <CalmStudioCanvas />}
+        {activeId === "pink-tower" && <PinkTowerGame />}
+        {activeId === "sandpaper-trace" && <SandpaperTraceGame />}
+        {activeId === "practical-life" && <PracticalLifeGame />}
         {activeId === "counting-seeds" && <CountingSeedsGame />}
         {activeId === "phonics-letters" && <PhonicsLettersGame />}
         {activeId === "pattern-sequence" && <PatternSequenceGame />}
@@ -143,7 +182,7 @@ export function MontessoriHub({ profileLabel }: { profileLabel: string }) {
       <div className="child-hero">
         <h2 id="montessori-hub-title">Rincón Montessori de {profileLabel}</h2>
         <p className="child-subtitle">
-          Aprende matemáticas, letras, lógica, memoria y arte a tu propio ritmo.
+          Aprende matemáticas, letras, lógica, vida práctica, memoria y arte a tu propio ritmo.
         </p>
       </div>
 

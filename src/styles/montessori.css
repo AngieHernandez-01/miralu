@@ -468,6 +468,250 @@
   opacity: 1;
 }
 
+/* Pink Tower */
+.pink-tower-stage {
+  width: 100%;
+  max-width: 520px;
+  min-height: 290px;
+  margin: 0 auto;
+  padding: 1.4rem 1.25rem 0.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-soft);
+  border: 2px dashed var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.pink-tower-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pink-tower-block {
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #e59a82 0%, #d47555 100%);
+  border: 2px solid #ad5538;
+  box-shadow: var(--shadow-sm);
+}
+
+.pink-tower-ghost {
+  height: 34px;
+  border-radius: 10px;
+  border: 2px dashed rgba(212, 117, 85, 0.55);
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pink-tower-floor {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: #cbb695;
+  margin-top: 4px;
+}
+
+.pink-tower-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 1.15rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-soft);
+  border: 2px solid var(--border);
+}
+
+.pink-tower-piece {
+  border-radius: 12px;
+  background: linear-gradient(180deg, #e59a82 0%, #d47555 100%);
+  border: 2.5px solid #ad5538;
+  box-shadow: var(--shadow-sm);
+}
+
+.floating-drag-tower {
+  position: fixed;
+  z-index: 90;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #e59a82 0%, #d47555 100%);
+  border: 3px solid #fffdf9;
+  transform: translate(-50%, -50%) scale(1.08);
+  pointer-events: none;
+  box-shadow: var(--shadow-lg);
+}
+
+/* Sandpaper Letters & Numbers */
+.sandpaper-glyph-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.glyph-pill {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.glyph-pill--active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #fffdf9;
+}
+
+.sandpaper-tablet {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  aspect-ratio: 640 / 420;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, #efe2c9 0%, #e4d2b2 100%);
+  border: 4px solid #c9b28d;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 4px 12px rgba(34, 48, 41, 0.12);
+}
+
+.sandpaper-guide-glyph {
+  font-size: clamp(11rem, 26vw, 18rem);
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(36, 79, 68, 0.16);
+  user-select: none;
+  pointer-events: none;
+}
+
+.sandpaper-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Practical Life */
+.practical-rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.practical-room-card {
+  min-height: 150px;
+  padding: 1.15rem;
+  border-radius: var(--radius-lg);
+  border: 2.5px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  color: #223029;
+}
+
+.practical-room-card--honey {
+  background: var(--bg-honey);
+  border-color: var(--honey-border);
+}
+
+.practical-room-card--sage {
+  background: var(--bg-sage);
+  border-color: #79a792;
+}
+
+.practical-room-card--sky {
+  background: var(--bg-sky);
+  border-color: #7ea6bd;
+}
+
+[data-theme="dark"] .practical-room-card {
+  color: var(--ink);
+}
+
+.practical-room-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.practical-room-count {
+  font-size: 0.84rem;
+  font-weight: 700;
+  opacity: 0.78;
+}
+
+.practical-room-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.practical-mini-chip {
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.82);
+  color: #223029;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.practical-tray {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 0.8rem;
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-soft);
+  border: 2px solid var(--border);
+}
+
+.practical-item-card {
+  min-height: 112px;
+  padding: 0.7rem 0.5rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-weight: 800;
+  font-size: 0.86rem;
+}
+
+.practical-svg {
+  width: 58px;
+  height: 58px;
+}
+
+@media (max-width: 680px) {
+  .practical-rooms-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .montessori-card-badge {
   margin-top: auto;
   padding: 0.28rem 0.72rem;
