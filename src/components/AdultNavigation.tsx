@@ -4,6 +4,7 @@ import {
   House,
   Moon,
   PlusCircle,
+  PuzzlePiece,
   ShieldCheck,
   Sun,
   UsersThree,
@@ -20,6 +21,7 @@ const NAV_ITEMS: readonly {
 }[] = [
   { id: "home", label: "Inicio", shortLabel: "Inicio", icon: House },
   { id: "videos", label: "Catálogo", shortLabel: "Catálogo", icon: Compass },
+  { id: "games", label: "Juegos", shortLabel: "Juegos", icon: PuzzlePiece },
   { id: "add", label: "Agregar video", shortLabel: "Agregar", icon: PlusCircle },
   { id: "profiles", label: "Perfiles", shortLabel: "Perfiles", icon: UsersThree },
 ];

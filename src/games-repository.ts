@@ -1,0 +1,551 @@
+const FAMILY_GAMES_STORAGE_KEY = "miralu.games.family.v1";
+const DISABLED_BUILTIN_STORAGE_KEY = "miralu.games.disabled-builtin.v1";
+
+export type BuiltinGameId =
+  | "calm-canvas"
+  | "pink-tower"
+  | "sandpaper-trace"
+  | "practical-life"
+  | "counting-seeds"
+  | "phonics-letters"
+  | "pattern-sequence"
+  | "memory-pairs"
+  | "shape-inset"
+  | "color-sorting"
+  | "wooden-puzzle";
+
+export interface BuiltinGameMetadata {
+  id: BuiltinGameId;
+  area: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+  tone: "terracotta" | "sage" | "sky" | "honey" | "plum";
+}
+
+export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
+  {
+    id: "calm-canvas",
+    area: "Arte y motricidad",
+    title: "Libro de colorear",
+    subtitle: "Colorea croquis con 1 toque o pinta con crayón, acuarela y sellos",
+    badge: "5 croquis + hoja libre",
+    tone: "honey",
+  },
+  {
+    id: "pink-tower",
+    area: "Sensorial · Clásico",
+    title: "La Torre Rosa",
+    subtitle: "Ordena bloques de madera del más grande al más pequeño",
+    badge: "2 niveles · 4 y 6 bloques",
+    tone: "terracotta",
+  },
+  {
+    id: "sandpaper-trace",
+    area: "Pre-escritura",
+    title: "Letras y números de lija",
+    subtitle: "Traza vocales y números gigantes con el dedo y voz guía",
+    badge: "Vocales + 1 al 5",
+    tone: "plum",
+  },
+  {
+    id: "practical-life",
+    area: "Vida práctica",
+    title: "¿Dónde va cada cosa?",
+    subtitle: "Ordena objetos cotidianos entre cocina, jardín y habitación",
+    badge: "9 objetos · Orden diario",
+    tone: "sage",
+  },
+  {
+    id: "counting-seeds",
+    area: "Matemáticas",
+    title: "Contar con semillas",
+    subtitle: "Asocia números con cantidades reales y haz primeras sumas",
+    badge: "3 niveles · 1–10 y sumas",
+    tone: "sage",
+  },
+  {
+    id: "phonics-letters",
+    area: "Lenguaje",
+    title: "Vocales y letras",
+    subtitle: "Escucha y arrastra la letra inicial de cada palabra ilustrada",
+    badge: "Vocales + consonantes",
+    tone: "plum",
+  },
+  {
+    id: "pattern-sequence",
+    area: "Lógica",
+    title: "Secuencias y patrones",
+    subtitle: "Descubre el orden que se repite y completa la serie",
+    badge: "3 niveles · AB, AAB, ABC",
+    tone: "sky",
+  },
+  {
+    id: "memory-pairs",
+    area: "Memoria",
+    title: "Memorama de naturaleza",
+    subtitle: "Encuentra los pares iguales de tarjetas de madera",
+    badge: "3, 4 y 6 pares",
+    tone: "sage",
+  },
+  {
+    id: "wooden-puzzle",
+    area: "Espacial",
+    title: "Rompecabezas de madera",
+    subtitle: "Arrastra las piezas para armar ilustraciones completas",
+    badge: "Mariposa · Jardín",
+    tone: "sky",
+  },
+  {
+    id: "shape-inset",
+    area: "Sensorial",
+    title: "Encaje de formas",
+    subtitle: "Arrastra figuras de madera hasta su silueta exacta",
+    badge: "3 niveles · 10 formas",
+    tone: "terracotta",
+  },
+  {
+    id: "color-sorting",
+    area: "Sensorial",
+    title: "Clasificar colores",
+    subtitle: "Arrastra cada ficha hacia su cuenco de color",
+    badge: "3 y 5 colores",
+    tone: "terracotta",
+  },
+];
+
+export type FamilyGameKind = "quiz" | "pairs" | "baskets";
+
+export interface QuizOption {
+  id: string;
+  label: string;
+  emoji: string;
+}
+
+export interface QuizQuestion {
+  id: string;
+  prompt: string;
+  options: readonly QuizOption[];
+  correctOptionId: string;
+}
+
+export interface PairItem {
+  id: string;
+  leftLabel: string;
+  leftEmoji: string;
+  rightLabel: string;
+  rightEmoji: string;
+}
+
+export interface BasketDefinition {
+  label: string;
+  emoji: string;
+}
+
+export interface BasketSortItem {
+  id: string;
+  label: string;
+  emoji: string;
+  basket: "A" | "B";
+}
+
+interface FamilyGameBase {
+  id: string;
+  title: string;
+  description?: string;
+  relatedVideoId?: string;
+  profileIds: readonly string[];
+  origin: "sample" | "family";
+  createdAt: number;
+}
+
+export interface FamilyQuizGame extends FamilyGameBase {
+  kind: "quiz";
+  questions: readonly QuizQuestion[];
+}
+
+export interface FamilyPairsGame extends FamilyGameBase {
+  kind: "pairs";
+  pairs: readonly PairItem[];
+}
+
+export interface FamilyBasketsGame extends FamilyGameBase {
+  kind: "baskets";
+  basketA: BasketDefinition;
+  basketB: BasketDefinition;
+  items: readonly BasketSortItem[];
+}
+
+export type FamilyGame = FamilyQuizGame | FamilyPairsGame | FamilyBasketsGame;
+
+export type SaveFamilyGameInput =
+  | (Omit<FamilyQuizGame, "id" | "origin" | "createdAt"> & { id?: string })
+  | (Omit<FamilyPairsGame, "id" | "origin" | "createdAt"> & { id?: string })
+  | (Omit<FamilyBasketsGame, "id" | "origin" | "createdAt"> & { id?: string });
+
+export const GAME_EMOJI_CHOICES: readonly string[] = [
+  "🌱", "🌸", "🦋", "🐛", "☀️", "🌧️", "☁️", "🌙",
+  "⭐", "🐝", "🐶", "🐱", "🐸", "🐄", "🐦", "🐢",
+  "🍎", "🍌", "🍓", "🥕", "🍞", "🥛", "☂️", "🏠",
+  "🛏️", "🧸", "🎨", "📚", "🪵", "🔵", "🔺", "🟩",
+];
+
+export const SAMPLE_FAMILY_GAMES: readonly FamilyGame[] = [
+  {
+    id: "sample-quiz-seed",
+    kind: "quiz",
+    title: "¿Qué pasó con la semilla?",
+    description: "Preguntas suaves para conversar después de ver La semilla que despierta.",
+    relatedVideoId: "miralu-seed-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 1,
+    questions: [
+      {
+        id: "sq-1",
+        prompt: "¿Qué cayó del cielo para que la semilla pudiera beber?",
+        options: [
+          { id: "sq-1a", label: "Lluvia suave", emoji: "🌧️" },
+          { id: "sq-1b", label: "Un carrito", emoji: "🚗" },
+          { id: "sq-1c", label: "Una almohada", emoji: "🛏️" },
+        ],
+        correctOptionId: "sq-1a",
+      },
+      {
+        id: "sq-2",
+        prompt: "¿Qué despertó arriba de las hojitas verdes?",
+        options: [
+          { id: "sq-2a", label: "Un zapato", emoji: "👟" },
+          { id: "sq-2b", label: "Una flor", emoji: "🌸" },
+          { id: "sq-2c", label: "Una cuchara", emoji: "🥄" },
+        ],
+        correctOptionId: "sq-2b",
+      },
+      {
+        id: "sq-3",
+        prompt: "¿Quién llegó volando a saludar la flor?",
+        options: [
+          { id: "sq-3a", label: "Una mariposa", emoji: "🦋" },
+          { id: "sq-3b", label: "Un pez", emoji: "🐟" },
+        ],
+        correctOptionId: "sq-3a",
+      },
+    ],
+  },
+  {
+    id: "sample-pairs-nature",
+    kind: "pairs",
+    title: "¿Qué va junto en el jardín?",
+    description: "Une cada pareja de la naturaleza con calma.",
+    relatedVideoId: "miralu-butterfly-2",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 2,
+    pairs: [
+      { id: "sp-1", leftLabel: "Oruga", leftEmoji: "🐛", rightLabel: "Mariposa", rightEmoji: "🦋" },
+      { id: "sp-2", leftLabel: "Lluvia", leftEmoji: "🌧️", rightLabel: "Semilla", rightEmoji: "🌱" },
+      { id: "sp-3", leftLabel: "Abeja", leftEmoji: "🐝", rightLabel: "Flor", rightEmoji: "🌸" },
+      { id: "sp-4", leftLabel: "Sol", leftEmoji: "☀️", rightLabel: "Nube", rightEmoji: "☁️" },
+    ],
+  },
+  {
+    id: "sample-baskets-day",
+    kind: "baskets",
+    title: "¿De día o de noche?",
+    description: "Clasifica cada tarjeta en la canasta del día o de la noche.",
+    relatedVideoId: "miralu-clouds-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 3,
+    basketA: { label: "De día", emoji: "☀️" },
+    basketB: { label: "De noche", emoji: "🌙" },
+    items: [
+      { id: "sb-1", label: "Sol tibio", emoji: "☀️", basket: "A" },
+      { id: "sb-2", label: "Mariposa", emoji: "🦋", basket: "A" },
+      { id: "sb-3", label: "Estrellas", emoji: "⭐", basket: "B" },
+      { id: "sb-4", label: "Luna", emoji: "🌙", basket: "B" },
+      { id: "sb-5", label: "Flor", emoji: "🌸", basket: "A" },
+      { id: "sb-6", label: "Dormir", emoji: "🛏️", basket: "B" },
+    ],
+  },
+];
+
+export class GameValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "GameValidationError";
+  }
+}
+
+export type GamesStorage = Pick<Storage, "getItem" | "setItem">;
+
+export interface GamesRepository {
+  isBuiltinEnabled(profileId: string, gameId: BuiltinGameId): boolean;
+  listEnabledBuiltinIds(profileId: string): readonly BuiltinGameId[];
+  setBuiltinEnabled(profileId: string, gameId: BuiltinGameId, enabled: boolean): void;
+  listFamilyGames(): readonly FamilyGame[];
+  listApprovedFamilyGames(profileId: string): readonly FamilyGame[];
+  isFamilyGameApproved(profileId: string, gameId: string): boolean;
+  setFamilyGameApproved(profileId: string, gameId: string, approved: boolean): void;
+  saveFamilyGame(input: SaveFamilyGameInput): FamilyGame;
+  deleteFamilyGame(gameId: string): void;
+}
+
+function validateFamilyGame(input: SaveFamilyGameInput): SaveFamilyGameInput {
+  const title = input.title.trim();
+  if (!title) {
+    throw new GameValidationError("Escribe un título para tu juego.");
+  }
+
+  if (input.kind === "quiz") {
+    if (input.questions.length < 1) {
+      throw new GameValidationError("Agrega al menos una pregunta.");
+    }
+    const cleanQuestions = input.questions.map((q, index) => {
+      const prompt = q.prompt.trim();
+      if (!prompt) {
+        throw new GameValidationError(`Escribe el texto de la pregunta ${index + 1}.`);
+      }
+      const cleanOptions = q.options
+        .map((o) => ({
+          id: o.id,
+          label: o.label.trim(),
+          emoji: o.emoji.trim() || "✨",
+        }))
+        .filter((o) => o.label.length > 0);
+      if (cleanOptions.length < 2) {
+        throw new GameValidationError(
+          `La pregunta ${index + 1} necesita al menos 2 respuestas con texto.`,
+        );
+      }
+      const hasCorrect = cleanOptions.some((o) => o.id === q.correctOptionId);
+      if (!hasCorrect) {
+        throw new GameValidationError(
+          `Marca cuál es la respuesta correcta en la pregunta ${index + 1}.`,
+        );
+      }
+      return {
+        id: q.id,
+        prompt,
+        options: cleanOptions,
+        correctOptionId: q.correctOptionId,
+      };
+    });
+
+    return {
+      ...input,
+      title,
+      description: input.description?.trim() || undefined,
+      relatedVideoId: input.relatedVideoId || undefined,
+      questions: cleanQuestions,
+    };
+  }
+
+  if (input.kind === "pairs") {
+    const cleanPairs = input.pairs
+      .map((p) => ({
+        id: p.id,
+        leftLabel: p.leftLabel.trim(),
+        leftEmoji: p.leftEmoji.trim() || "✨",
+        rightLabel: p.rightLabel.trim(),
+        rightEmoji: p.rightEmoji.trim() || "✨",
+      }))
+      .filter((p) => p.leftLabel.length > 0 && p.rightLabel.length > 0);
+    if (cleanPairs.length < 2) {
+      throw new GameValidationError("Agrega al menos 2 parejas completas.");
+    }
+    return {
+      ...input,
+      title,
+      description: input.description?.trim() || undefined,
+      relatedVideoId: input.relatedVideoId || undefined,
+      pairs: cleanPairs,
+    };
+  }
+
+  // baskets
+  const labelA = input.basketA.label.trim();
+  const labelB = input.basketB.label.trim();
+  if (!labelA || !labelB) {
+    throw new GameValidationError("Escribe el nombre de ambas canastas.");
+  }
+  const cleanItems = input.items
+    .map((item) => ({
+      id: item.id,
+      label: item.label.trim(),
+      emoji: item.emoji.trim() || "✨",
+      basket: item.basket,
+    }))
+    .filter((item) => item.label.length > 0);
+  if (cleanItems.length < 2) {
+    throw new GameValidationError("Agrega al menos 2 fichas para clasificar.");
+  }
+  return {
+    ...input,
+    title,
+    description: input.description?.trim() || undefined,
+    relatedVideoId: input.relatedVideoId || undefined,
+    basketA: { label: labelA, emoji: input.basketA.emoji.trim() || "🧺" },
+    basketB: { label: labelB, emoji: input.basketB.emoji.trim() || "🧺" },
+    items: cleanItems,
+  };
+}
+
+function seedSamples(defaultProfileIds: readonly string[]): FamilyGame[] {
+  return SAMPLE_FAMILY_GAMES.map((game) => ({
+    ...game,
+    profileIds: [...defaultProfileIds],
+  }));
+}
+
+function buildRepository(
+  readFamily: () => FamilyGame[],
+  writeFamily: (games: FamilyGame[]) => void,
+  readDisabled: () => Record<string, BuiltinGameId[]>,
+  writeDisabled: (map: Record<string, BuiltinGameId[]>) => void,
+): GamesRepository {
+  return {
+    isBuiltinEnabled(profileId, gameId) {
+      const disabled = readDisabled()[profileId] ?? [];
+      return !disabled.includes(gameId);
+    },
+
+    listEnabledBuiltinIds(profileId) {
+      const disabled = new Set(readDisabled()[profileId] ?? []);
+      return MONTESSORI_GAME_CATALOG.map((g) => g.id).filter((id) => !disabled.has(id));
+    },
+
+    setBuiltinEnabled(profileId, gameId, enabled) {
+      const map = { ...readDisabled() };
+      const current = new Set<BuiltinGameId>(map[profileId] ?? []);
+      if (enabled) current.delete(gameId);
+      else current.add(gameId);
+      map[profileId] = [...current];
+      writeDisabled(map);
+    },
+
+    listFamilyGames() {
+      return readFamily();
+    },
+
+    listApprovedFamilyGames(profileId) {
+      return readFamily().filter((g) => g.profileIds.includes(profileId));
+    },
+
+    isFamilyGameApproved(profileId, gameId) {
+      const game = readFamily().find((g) => g.id === gameId);
+      return game ? game.profileIds.includes(profileId) : false;
+    },
+
+    setFamilyGameApproved(profileId, gameId, approved) {
+      const next = readFamily().map((game) => {
+        if (game.id !== gameId) return game;
+        const set = new Set(game.profileIds);
+        if (approved) set.add(profileId);
+        else set.delete(profileId);
+        return { ...game, profileIds: [...set] };
+      });
+      writeFamily(next);
+    },
+
+    saveFamilyGame(rawInput) {
+      const validated = validateFamilyGame(rawInput);
+      const current = readFamily();
+      const existing = validated.id
+        ? current.find((g) => g.id === validated.id)
+        : undefined;
+
+      const saved: FamilyGame = existing
+        ? ({
+            ...validated,
+            id: existing.id,
+            origin: existing.origin,
+            createdAt: existing.createdAt,
+          } as FamilyGame)
+        : ({
+            ...validated,
+            id: `family-game-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            origin: "family",
+            createdAt: Date.now(),
+          } as FamilyGame);
+
+      const next = existing
+        ? current.map((g) => (g.id === existing.id ? saved : g))
+        : [saved, ...current];
+      writeFamily(next);
+      return saved;
+    },
+
+    deleteFamilyGame(gameId) {
+      writeFamily(readFamily().filter((g) => g.id !== gameId));
+    },
+  };
+}
+
+export function createMemoryGamesRepository(
+  defaultProfileIds: readonly string[] = [],
+): GamesRepository {
+  let familyGames = seedSamples(defaultProfileIds);
+  let disabledBuiltin: Record<string, BuiltinGameId[]> = {};
+  return buildRepository(
+    () => familyGames,
+    (next) => {
+      familyGames = next;
+    },
+    () => disabledBuiltin,
+    (next) => {
+      disabledBuiltin = next;
+    },
+  );
+}
+
+export function createLocalStorageGamesRepository(
+  storage: GamesStorage,
+  defaultProfileIds: readonly string[] = [],
+): GamesRepository {
+  const readFamily = (): FamilyGame[] => {
+    try {
+      const raw = storage.getItem(FAMILY_GAMES_STORAGE_KEY);
+      if (!raw) {
+        const seeded = seedSamples(defaultProfileIds);
+        storage.setItem(FAMILY_GAMES_STORAGE_KEY, JSON.stringify(seeded));
+        return seeded;
+      }
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as FamilyGame[]) : seedSamples(defaultProfileIds);
+    } catch {
+      return seedSamples(defaultProfileIds);
+    }
+  };
+
+  const writeFamily = (games: FamilyGame[]) => {
+    try {
+      storage.setItem(FAMILY_GAMES_STORAGE_KEY, JSON.stringify(games));
+    } catch {
+      // Ignore quota errors in private browsing
+    }
+  };
+
+  const readDisabled = (): Record<string, BuiltinGameId[]> => {
+    try {
+      const raw = storage.getItem(DISABLED_BUILTIN_STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object"
+        ? (parsed as Record<string, BuiltinGameId[]>)
+        : {};
+    } catch {
+      return {};
+    }
+  };
+
+  const writeDisabled = (map: Record<string, BuiltinGameId[]>) => {
+    try {
+      storage.setItem(DISABLED_BUILTIN_STORAGE_KEY, JSON.stringify(map));
+    } catch {
+      // Ignore quota errors
+    }
+  };
+
+  return buildRepository(readFamily, writeFamily, readDisabled, writeDisabled);
+}

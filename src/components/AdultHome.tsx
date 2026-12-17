@@ -3,7 +3,7 @@ import type { LibrarySnapshot } from "../library-controller";
 import seedAwakensCover from "../assets/covers/la-semilla-que-despierta.jpg";
 import { ProfileAvatar, VideoCover } from "../VideoCover";
 
-export type AdultSection = "home" | "videos" | "add" | "profiles";
+export type AdultSection = "home" | "videos" | "games" | "add" | "profiles";
 
 export interface AdultHomeProps {
   state: LibrarySnapshot;

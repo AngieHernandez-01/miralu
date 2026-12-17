@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
-import { Clock, FilmStrip, MoonStars, Shapes, SignOut } from "@phosphor-icons/react";
+import { Clock, FilmStrip, MoonStars, Shapes, SignOut, X } from "@phosphor-icons/react";
 import type { ApprovalRepository } from "./approval-repository";
 import type { CatalogRepository } from "./catalog-repository";
+import {
+  createMemoryGamesRepository,
+  type FamilyGame,
+  type GamesRepository,
+} from "./games-repository";
 import type { LibraryMode } from "./library-controller";
 import { createLocalLibraryController } from "./library-controller";
 import type { ProfileRepository } from "./profile-repository";
@@ -20,6 +25,7 @@ import {
 import { ProfileAvatar } from "./VideoCover";
 import { AddVideoForm } from "./components/AddVideoForm";
 import { AdultCatalog } from "./components/AdultCatalog";
+import { AdultGamesCatalog } from "./components/AdultGamesCatalog";
 import { AdultHome, type AdultSection } from "./components/AdultHome";
 import {
   AdultSidebar,
@@ -29,6 +35,7 @@ import {
 import { ChildLibrary } from "./components/ChildLibrary";
 import { MiraluLogo } from "./components/MiraluLogo";
 import { MontessoriHub } from "./components/MontessoriHub";
+import { FamilyGamePlayer } from "./components/montessori/FamilyGamePlayer";
 import { ParentalMathModal } from "./components/ParentalMathModal";
 import { ProfilesManager } from "./components/ProfilesManager";
 
@@ -40,6 +47,7 @@ interface AppProps {
   profileRepository?: ProfileRepository;
   catalogRepository?: CatalogRepository;
   themeRepository?: ThemeRepository;
+  gamesRepository?: GamesRepository;
   initialMode?: LibraryMode;
   initialAdultSection?: AdultSection;
 }
@@ -49,6 +57,7 @@ export function App({
   profileRepository,
   catalogRepository,
   themeRepository,
+  gamesRepository,
   initialMode = "adult",
   initialAdultSection = "videos",
 }: AppProps) {
@@ -63,6 +72,12 @@ export function App({
   const [themeRepo] = useState(
     () => themeRepository ?? createMemoryThemeRepository(),
   );
+  const [gamesRepo] = useState(
+    () =>
+      gamesRepository ??
+      createMemoryGamesRepository(controller.snapshot().profiles.map((p) => p.id)),
+  );
+  const [previewFamilyGame, setPreviewFamilyGame] = useState<FamilyGame | null>(null);
   const [theme, setTheme] = useState(() => themeRepo.getPreferences());
   const [adultSection, setAdultSection] = useState<AdultSection>(initialAdultSection);
   const [childTab, setChildTab] = useState<"videos" | "activities">("videos");
@@ -196,6 +211,8 @@ export function App({
                 <MontessoriHub
                   key={`montessori:${state.selectedProfile.id}`}
                   profileLabel={state.selectedProfile.label}
+                  enabledBuiltinIds={gamesRepo.listEnabledBuiltinIds(state.selectedProfile.id)}
+                  familyGames={gamesRepo.listApprovedFamilyGames(state.selectedProfile.id)}
                 />
               )}
             </main>
@@ -312,6 +329,37 @@ export function App({
             />
           )}
 
+          {adultSection === "games" && (
+            <AdultGamesCatalog
+              profiles={state.profiles}
+              selectedProfile={state.selectedProfile}
+              videos={state.catalog}
+              familyGames={gamesRepo.listFamilyGames()}
+              enabledBuiltinIds={gamesRepo.listEnabledBuiltinIds(state.selectedProfile.id)}
+              onSelectProfile={(profileId) => {
+                controller.selectProfile(profileId);
+                refresh();
+              }}
+              onToggleBuiltinGame={(gameId, enabled) => {
+                gamesRepo.setBuiltinEnabled(state.selectedProfile.id, gameId, enabled);
+                refresh();
+              }}
+              onToggleFamilyGameApproval={(gameId, approved) => {
+                gamesRepo.setFamilyGameApproved(state.selectedProfile.id, gameId, approved);
+                refresh();
+              }}
+              onSaveFamilyGame={(input) => {
+                gamesRepo.saveFamilyGame(input);
+                refresh();
+              }}
+              onDeleteFamilyGame={(gameId) => {
+                gamesRepo.deleteFamilyGame(gameId);
+                refresh();
+              }}
+              onPreviewFamilyGame={(game) => setPreviewFamilyGame(game)}
+            />
+          )}
+
           {adultSection === "add" && (
             <AddVideoForm
               activeProfileLabel={state.selectedProfile.label}
@@ -367,6 +415,33 @@ export function App({
       </div>
 
       <MobileBottomNav section={adultSection} onChangeSection={setAdultSection} />
+
+      {previewFamilyGame && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Vista previa del juego: ${previewFamilyGame.title}`}
+        >
+          <div className="modal-card modal-card--wide">
+            <div className="modal-header">
+              <div>
+                <p className="page-kicker">Vista previa adulta</p>
+                <h3>{previewFamilyGame.title}</h3>
+              </div>
+              <button
+                type="button"
+                className="btn-ghost btn-sm"
+                onClick={() => setPreviewFamilyGame(null)}
+              >
+                <X size={18} weight="bold" aria-hidden="true" />
+                Cerrar
+              </button>
+            </div>
+            <FamilyGamePlayer game={previewFamilyGame} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

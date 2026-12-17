@@ -1337,3 +1337,209 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ==========================================================================
+   Family Games in Child Mode (Quiz, Pairs, 2 Baskets)
+   ========================================================================== */
+
+.child-family-games-block {
+  margin-bottom: 2rem;
+}
+
+.child-section-title {
+  margin: 0 0 0.9rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.family-player-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.family-player-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.family-quiz-prompt {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  line-height: 1.35;
+  text-align: center;
+  color: var(--text-main);
+}
+
+.family-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.95rem;
+}
+
+.family-quiz-option,
+.family-pair-card,
+.family-basket-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 78px;
+  padding: 1rem 1.2rem;
+  border-radius: 22px;
+  border: 2px solid var(--border-soft);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.family-quiz-option:hover,
+.family-pair-card:hover:not(:disabled),
+.family-basket-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-pine);
+}
+
+.family-quiz-option--correct,
+.family-pair-card--matched {
+  border-color: var(--accent-pine);
+  background: rgba(155, 196, 174, 0.28);
+  color: var(--accent-pine);
+}
+
+.family-quiz-option--retry {
+  border-color: #d99b66;
+  background: rgba(244, 204, 114, 0.22);
+}
+
+.family-pair-card--selected {
+  border-color: var(--accent-pine);
+  box-shadow: 0 0 0 3px rgba(36, 79, 68, 0.16);
+}
+
+.family-option-emoji {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.family-option-label {
+  text-align: left;
+}
+
+.family-pairs-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.family-pairs-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.family-basket-token {
+  margin: 0.25rem auto;
+  padding: 1.5rem 2.2rem;
+  border-radius: 28px;
+  border: 2px solid var(--border-soft);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: var(--shadow-card);
+  min-width: 220px;
+}
+
+.family-basket-token--ok {
+  border-color: var(--accent-pine);
+  background: rgba(155, 196, 174, 0.25);
+}
+
+.family-token-emoji {
+  font-size: 3.4rem;
+  line-height: 1;
+}
+
+.family-token-label {
+  font-size: 1.35rem;
+  color: var(--text-main);
+}
+
+.family-baskets-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.family-basket-btn {
+  flex-direction: column;
+  min-height: 112px;
+  font-size: 1.2rem;
+}
+
+.family-gentle-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #8a562c;
+}
+
+.family-gentle-hint--ok {
+  color: var(--accent-pine);
+}
+
+.family-game-celebration {
+  text-align: center;
+  padding: 2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.family-game-celebration-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(244, 204, 114, 0.3);
+  color: var(--accent-pine);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.family-game-celebration h3 {
+  margin: 0;
+  font-size: 1.65rem;
+}
+
+.family-game-celebration p {
+  margin: 0;
+  color: var(--text-muted);
+  max-width: 420px;
+}
+
+@media (max-width: 600px) {
+  .family-pairs-board,
+  .family-baskets-row {
+    grid-template-columns: 1fr;
+  }
+}
