@@ -3,7 +3,7 @@ import {
   ArrowCounterClockwise,
   CheckCircle,
   SpeakerHigh,
-  Sparkle,
+  Sun,
 } from "@phosphor-icons/react";
 import type {
   FamilyBasketsGame,
@@ -52,7 +52,7 @@ function QuizPlayer({ game }: { game: FamilyQuizGame }) {
     return (
       <div className="family-game-celebration" role="status" aria-live="polite">
         <span className="family-game-celebration-icon" aria-hidden="true">
-          <Sparkle size={42} weight="duotone" />
+          <Sun size={42} weight="duotone" />
         </span>
         <h3>¡Muy bien!</h3>
         <p>Terminaste todas las preguntas de «{game.title}» con mucha calma.</p>
@@ -171,7 +171,7 @@ function PairsPlayer({ game }: { game: FamilyPairsGame }) {
     return (
       <div className="family-game-celebration" role="status" aria-live="polite">
         <span className="family-game-celebration-icon" aria-hidden="true">
-          <Sparkle size={42} weight="duotone" />
+          <Sun size={42} weight="duotone" />
         </span>
         <h3>¡Todas las parejas unidas!</h3>
         <p>Encontraste cada pareja de «{game.title}».</p>
@@ -281,7 +281,7 @@ function BasketsPlayer({ game }: { game: FamilyBasketsGame }) {
     return (
       <div className="family-game-celebration" role="status" aria-live="polite">
         <span className="family-game-celebration-icon" aria-hidden="true">
-          <Sparkle size={42} weight="duotone" />
+          <Sun size={42} weight="duotone" />
         </span>
         <h3>¡Todo ordenado!</h3>
         <p>Clasificaste todas las fichas de «{game.title}».</p>

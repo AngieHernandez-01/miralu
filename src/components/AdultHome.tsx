@@ -1,4 +1,4 @@
-import { Baby, FilmStrip, LinkSimple, Sparkle } from "@phosphor-icons/react";
+import { Baby, FilmStrip, LinkSimple, Sun } from "@phosphor-icons/react";
 import type { LibrarySnapshot } from "../library-controller";
 import seedAwakensCover from "../assets/covers/la-semilla-que-despierta.jpg";
 import { ProfileAvatar, VideoCover } from "../VideoCover";
@@ -23,7 +23,7 @@ export function AdultHome({
       <div className="home-hero-card">
         <div className="home-hero-copy">
           <span className="eyebrow-pill">
-            <Sparkle size={16} weight="duotone" aria-hidden="true" />
+            <Sun size={16} weight="duotone" aria-hidden="true" />
             Biblioteca familiar sin ruido
           </span>
           <h2 id="adult-home-title">Tú eliges los videos, ellos disfrutan en calma</h2>

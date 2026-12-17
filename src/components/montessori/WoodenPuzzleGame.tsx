@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { ArrowCounterClockwise, Sparkle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, Sun } from "@phosphor-icons/react";
 import { usePointerDrag } from "../../hooks/usePointerDrag";
 import {
   createWoodenPuzzleState,
@@ -193,7 +193,7 @@ export function WoodenPuzzleGame() {
       {complete ? (
         <div className="activity-celebration" role="status" aria-live="polite">
           <div className="activity-celebration-icon" aria-hidden="true">
-            <Sparkle size={28} weight="duotone" />
+            <Sun size={28} weight="duotone" />
           </div>
           <div className="celebration-copy">
             <p className="activity-celebration-kicker">¡Cuadro completo!</p>

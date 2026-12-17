@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowCounterClockwise, Leaf, Sparkle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, Leaf, Sun } from "@phosphor-icons/react";
 import {
   createMemoryState,
   flipMemoryCard,
@@ -90,7 +90,7 @@ export function MemoryPairsGame() {
       {complete && (
         <div className="activity-celebration" role="status" aria-live="polite">
           <div className="activity-celebration-icon" aria-hidden="true">
-            <Sparkle size={28} weight="duotone" />
+            <Sun size={28} weight="duotone" />
           </div>
           <div className="celebration-copy">
             <p className="activity-celebration-kicker">¡Excelente memoria!</p>

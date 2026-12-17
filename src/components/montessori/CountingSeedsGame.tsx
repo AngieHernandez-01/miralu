@@ -4,7 +4,7 @@ import {
   MinusCircle,
   PlusCircle,
   SpeakerHigh,
-  Sparkle,
+  Sun,
 } from "@phosphor-icons/react";
 import { speakCalmSpanish, useSpeechAvailable } from "../../montessori/calm-speech";
 import {
@@ -175,7 +175,7 @@ export function CountingSeedsGame() {
         {isComplete && (
           <div className="activity-celebration" role="status" aria-live="polite">
             <div className="activity-celebration-icon" aria-hidden="true">
-              <Sparkle size={28} weight="duotone" />
+              <Sun size={28} weight="duotone" />
             </div>
             <div className="celebration-copy">
               <p className="activity-celebration-kicker">¡Exacto! Son {round.target}</p>

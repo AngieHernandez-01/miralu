@@ -310,7 +310,7 @@ function validateFamilyGame(input: SaveFamilyGameInput): SaveFamilyGameInput {
         .map((o) => ({
           id: o.id,
           label: o.label.trim(),
-          emoji: o.emoji.trim() || "✨",
+          emoji: o.emoji.trim() || "🌱",
         }))
         .filter((o) => o.label.length > 0);
       if (cleanOptions.length < 2) {
@@ -346,9 +346,9 @@ function validateFamilyGame(input: SaveFamilyGameInput): SaveFamilyGameInput {
       .map((p) => ({
         id: p.id,
         leftLabel: p.leftLabel.trim(),
-        leftEmoji: p.leftEmoji.trim() || "✨",
+        leftEmoji: p.leftEmoji.trim() || "🌱",
         rightLabel: p.rightLabel.trim(),
-        rightEmoji: p.rightEmoji.trim() || "✨",
+        rightEmoji: p.rightEmoji.trim() || "🌱",
       }))
       .filter((p) => p.leftLabel.length > 0 && p.rightLabel.length > 0);
     if (cleanPairs.length < 2) {
@@ -373,7 +373,7 @@ function validateFamilyGame(input: SaveFamilyGameInput): SaveFamilyGameInput {
     .map((item) => ({
       id: item.id,
       label: item.label.trim(),
-      emoji: item.emoji.trim() || "✨",
+      emoji: item.emoji.trim() || "🌱",
       basket: item.basket,
     }))
     .filter((item) => item.label.length > 0);

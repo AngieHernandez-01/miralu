@@ -13,6 +13,7 @@ Use for visual design, CSS tokens, layout, iconography, covers, and UI polish in
 - **Zero overstimulation:** Never add looping animations, bouncing badges, confetti, streaks, points, autoplay, or noisy overlays. Keep hover/press transitions subtle (`<= 180ms`) and honor `@media (prefers-reduced-motion: reduce)`.
 - **True separation between Adult and Child spaces:** Adult mode uses a clear, professional app shell (desktop sidebar / mobile bottom navigation: Inicio, Catálogo, Agregar video, Perfiles) with modal previews and guided workflows. Child mode is a completely separate full-viewport picture-book space with zero admin chrome, zero mode-switcher bars, and a discreet parental-exit gate.
 - **Zero external font or asset tracking:** Self-host fonts (`@fontsource/nunito`) and bundle icons (`@phosphor-icons/react`, preferring `duotone` weight for warmth) locally. Never load external CDNs or Google Fonts in child or adult views (`MIR-P-006`).
+- **No AI/Gemini-style 4-pointed sparkle icons:** Never use `Sparkle`, `Sparkles`, or `✨` anywhere in UI chrome, badges, headings, or celebrations. Prefer warm, natural Montessori icons (`Sun`, `Leaf`, `CheckCircle`, `Heart`) that match Miralú's organic identity.
 - **Accessibility first (`MIR-P-009`):** Maintain WCAG AA/AAA text contrast, visible keyboard focus rings, concise visible button labels backed by full `aria-label` names (matching visible label prefix), and decorative icons/covers marked `aria-hidden="true"`.
 
 ## References

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, PlayCircle, Sparkle } from "@phosphor-icons/react";
+import { ArrowLeft, PlayCircle, Sun } from "@phosphor-icons/react";
 import { VIDEO_CATEGORIES, type VideoCategory } from "../catalog-repository";
 import type { SampleItem } from "../library-controller";
 import { VideoCover } from "../VideoCover";
@@ -79,7 +79,7 @@ export function ChildLibrary({
           {playableItems.length === 0 ? (
             <div className="empty-state-card">
               <div className="empty-state-art" aria-hidden="true">
-                <Sparkle size={36} weight="duotone" />
+                <Sun size={36} weight="duotone" />
               </div>
               <p className="empty-state">No hay videos aprobados para este perfil.</p>
               <p className="empty-state-hint">
