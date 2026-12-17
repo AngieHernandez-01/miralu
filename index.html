@@ -3,16 +3,104 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#244f44" />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%23244F44'/%3E%3Ccircle cx='24' cy='20' r='8.5' fill='%23F4CC72'/%3E%3Cpath d='M9 31C10 22.5 17 19.5 24 25.5C20.5 31 15 33.5 9 31Z' fill='%239BC4AE'/%3E%3Cpath d='M39 31C38 22.5 31 19.5 24 25.5C27.5 31 33 33.5 39 31Z' fill='%23E59877'/%3E%3Cpath d='M11 36C15.5 33 20 32 24 32C28 32 32.5 33 37 36' stroke='%23FFFDF9' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"
+    <title>Miralú — Biblioteca familiar tranquila y rincón Montessori</title>
+    <meta
+      name="description"
+      content="Miralú es una biblioteca familiar tranquila para niños menores de 6 años: videos curados por padres y actividades interactivas estilo Montessori, sin anuncios ni algoritmos."
     />
-    <title>Miralú — Biblioteca familiar tranquila</title>
+    <meta name="robots" content="index, follow" />
+    <meta name="application-name" content="Miralú" />
+    <meta name="theme-color" content="#244f44" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Miralú" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <!-- Open Graph / WhatsApp / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="Miralú" />
+    <meta
+      property="og:title"
+      content="Miralú — Biblioteca familiar tranquila y rincón Montessori"
+    />
+    <meta
+      property="og:description"
+      content="Videos tranquilos curados por padres y actividades interactivas estilo Montessori para niños menores de 6 años, sin anuncios ni algoritmos."
+    />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Miralú — Videos curados por padres y actividades estilo Montessori para niños menores de 6 años"
+    />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Miralú — Biblioteca familiar tranquila y rincón Montessori"
+    />
+    <meta
+      name="twitter:description"
+      content="Videos tranquilos curados por padres y actividades interactivas estilo Montessori para niños menores de 6 años, sin anuncios ni algoritmos."
+    />
+    <meta name="twitter:image" content="/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Miralú — Videos curados por padres y actividades estilo Montessori para niños menores de 6 años"
+    />
+
+    <!-- Icons & PWA Manifest -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Structured Data (Schema.org) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Miralú",
+        "alternateName": "Miralú — Biblioteca familiar tranquila",
+        "description": "Biblioteca familiar tranquila con videos curados por padres y actividades interactivas estilo Montessori para niños menores de 6 años, sin anuncios ni algoritmos.",
+        "inLanguage": "es",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "isAccessibleForFree": true,
+        "audience": {
+          "@type": "PeopleAudience",
+          "audienceType": "Familias con niños menores de 6 años"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main
+        style="
+          max-width: 640px;
+          margin: 3rem auto;
+          padding: 2rem;
+          font-family: system-ui, sans-serif;
+          line-height: 1.6;
+          color: #233730;
+          background: #faf5eb;
+          border-radius: 16px;
+        "
+      >
+        <h1>Miralú — Biblioteca familiar tranquila</h1>
+        <p>
+          Miralú ofrece videos tranquilos curados por padres y actividades
+          interactivas estilo Montessori para niños menores de 6 años, sin
+          anuncios ni algoritmos.
+        </p>
+        <p>Activa JavaScript en tu navegador para abrir la aplicación.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
