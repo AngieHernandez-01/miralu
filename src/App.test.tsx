@@ -124,11 +124,11 @@ describe("local approval library UI", () => {
     expect(markup).not.toMatch(/<(?:video|source)\b/i);
   });
 
-  it("assigns distinct local clip URLs across the 5 original 60s Miralú videos", () => {
-    expect(SAMPLE_CATALOG).toHaveLength(5);
+  it("assigns distinct local clip URLs across the 6 original Miralú videos", () => {
+    expect(SAMPLE_CATALOG).toHaveLength(6);
     const urls = new Set(SAMPLE_CATALOG.map((item) => item.videoUrl));
-    expect(urls.size).toBe(5);
-    expect(SAMPLE_CATALOG[0].title).toBe("La semilla que despierta");
+    expect(urls.size).toBe(6);
+    expect(SAMPLE_CATALOG[0].title).toBe("Lulo, el caracol que escuchó la lluvia");
   });
 
   it("renders Videos and Perfiles sections in adult mode with create and rename controls", () => {

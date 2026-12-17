@@ -1,8 +1,10 @@
+import luloStoryVideo from "./assets/lulo-el-caracol.mp4?no-inline";
 import seedAwakensVideo from "./assets/la-semilla-que-despierta.mp4?no-inline";
 import caterpillarVideo from "./assets/la-oruga-y-la-mariposa.mp4?no-inline";
 import woodenShapesVideo from "./assets/tres-formas-de-madera.mp4?no-inline";
 import gardenColorsVideo from "./assets/los-colores-del-jardin.mp4?no-inline";
 import cloudBreathVideo from "./assets/respira-como-las-nubes.mp4?no-inline";
+import luloStoryCover from "./assets/covers/lulo-el-caracol.jpg";
 import seedAwakensCover from "./assets/covers/la-semilla-que-despierta.jpg";
 import caterpillarCover from "./assets/covers/la-oruga-y-la-mariposa.jpg";
 import woodenShapesCover from "./assets/covers/tres-formas-de-madera.jpg";
@@ -39,6 +41,26 @@ type Feedback = { kind: "status" | "error"; message: string };
 export const LOCAL_PROFILES: readonly LocalProfile[] = DEFAULT_LOCAL_PROFILES;
 
 export const SAMPLE_CATALOG: readonly SampleItem[] = [
+  {
+    id: "miralu-story-lulo",
+    title: "Lulo, el caracol que escuchó la lluvia",
+    activityPrompt: "Dibuja a Lulo el caracol debajo de su honguito escuchando las gotitas de lluvia.",
+    videoUrl: luloStoryVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "story",
+    coverImageUrl: luloStoryCover,
+    durationLabel: "2:45 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 1,
+    parentGuide: [
+      "¿Por qué le gustaba a Lulo caminar despacito en vez de correr?",
+      "¿Dónde se refugió Lulo cuando empezó la lluvia y qué apareció en el cielo después?",
+      "Pueden jugar a caminar muy despacito como caracoles y escuchar los sonidos suaves de la casa.",
+    ],
+  },
   {
     id: "miralu-seed-1",
     title: "La semilla que despierta",

@@ -246,6 +246,46 @@ export const GAME_EMOJI_CHOICES: readonly string[] = [
 
 export const SAMPLE_FAMILY_GAMES: readonly FamilyGame[] = [
   {
+    id: "sample-quiz-lulo",
+    kind: "quiz",
+    title: "¿Qué escuchó Lulo el caracol?",
+    description: "Preguntas tiernas para conversar después del cuento de Lulo.",
+    relatedVideoId: "miralu-story-lulo",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 0,
+    questions: [
+      {
+        id: "sl-1",
+        prompt: "¿Dónde se refugió Lulo cuando empezó a llover?",
+        options: [
+          { id: "sl-1a", label: "Debajo de un honguito", emoji: "🍄" },
+          { id: "sl-1b", label: "En un carrito", emoji: "🚗" },
+          { id: "sl-1c", label: "En una cama", emoji: "🛏️" },
+        ],
+        correctOptionId: "sl-1a",
+      },
+      {
+        id: "sl-2",
+        prompt: "¿Qué apareció en el cielo cuando paró la lluvia?",
+        options: [
+          { id: "sl-2a", label: "Un arcoíris suave", emoji: "🌈" },
+          { id: "sl-2b", label: "Un zapato", emoji: "👟" },
+        ],
+        correctOptionId: "sl-2a",
+      },
+      {
+        id: "sl-3",
+        prompt: "¿Quién descansó con Lulo junto a la flor al final?",
+        options: [
+          { id: "sl-3a", label: "La mariposa", emoji: "🦋" },
+          { id: "sl-3b", label: "Una vaca", emoji: "🐄" },
+        ],
+        correctOptionId: "sl-3a",
+      },
+    ],
+  },
+  {
     id: "sample-quiz-seed",
     kind: "quiz",
     title: "¿Qué pasó con la semilla?",

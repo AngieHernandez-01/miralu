@@ -17,16 +17,16 @@ describe("GamesRepository", () => {
     expect(repo.isBuiltinEnabled("profile-2", "pink-tower")).toBe(true);
   });
 
-  it("seeds 3 starter family games (quiz, pairs, baskets) and approves them for profiles", () => {
+  it("seeds starter family games (quiz, pairs, baskets) and approves them for profiles", () => {
     const repo = createMemoryGamesRepository(["profile-1", "profile-2"]);
     const all = repo.listFamilyGames();
     expect(all).toHaveLength(SAMPLE_FAMILY_GAMES.length);
-    expect(all.map((g) => g.kind)).toEqual(["quiz", "pairs", "baskets"]);
-    expect(repo.listApprovedFamilyGames("profile-1")).toHaveLength(3);
+    expect(new Set(all.map((g) => g.kind))).toEqual(new Set(["quiz", "pairs", "baskets"]));
+    expect(repo.listApprovedFamilyGames("profile-1")).toHaveLength(SAMPLE_FAMILY_GAMES.length);
 
     repo.setFamilyGameApproved("profile-1", all[0].id, false);
-    expect(repo.listApprovedFamilyGames("profile-1")).toHaveLength(2);
-    expect(repo.listApprovedFamilyGames("profile-2")).toHaveLength(3);
+    expect(repo.listApprovedFamilyGames("profile-1")).toHaveLength(SAMPLE_FAMILY_GAMES.length - 1);
+    expect(repo.listApprovedFamilyGames("profile-2")).toHaveLength(SAMPLE_FAMILY_GAMES.length);
   });
 
   it("creates, updates, and deletes a parent quiz game with strict validation", () => {
