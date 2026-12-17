@@ -2798,3 +2798,15 @@
     justify-content: center;
   }
 }
+
+@media (max-width: 720px) {
+  .color-swatches {
+    flex-wrap: nowrap;
+    gap: 0.32rem;
+  }
+
+  .color-swatch {
+    width: 30px;
+    height: 30px;
+  }
+}

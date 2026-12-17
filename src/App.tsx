@@ -29,6 +29,7 @@ import {
   type ThemeRepository,
 } from "./theme-repository";
 import { ProfileAvatar } from "./VideoCover";
+import { AddVideoFab } from "./components/AddVideoFab";
 import { AddVideoForm } from "./components/AddVideoForm";
 import { AdultCatalog } from "./components/AdultCatalog";
 import { AdultGamesCatalog } from "./components/AdultGamesCatalog";
@@ -440,6 +441,10 @@ export function App({
           )}
         </main>
       </div>
+
+      {(adultSection === "home" || adultSection === "videos") && (
+        <AddVideoFab onClick={() => setAdultSection("add")} />
+      )}
 
       <MobileBottomNav section={adultSection} onChangeSection={setAdultSection} />
 

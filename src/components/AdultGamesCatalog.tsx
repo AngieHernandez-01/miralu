@@ -33,6 +33,7 @@ import {
 } from "../games-repository";
 import type { LocalProfile } from "../profile-repository";
 import { FamilyGameCreator } from "./FamilyGameCreator";
+import { HorizontalShelf } from "./HorizontalShelf";
 import { ProfileSwitcherBar } from "./ProfileSwitcherBar";
 
 const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
@@ -156,7 +157,8 @@ export function AdultGamesCatalog({
           </div>
         </div>
 
-        <div className="create-templates-grid">
+        <HorizontalShelf ariaLabel="Plantillas para crear juegos">
+          <div className="create-templates-grid shelf-list">
           <button
             type="button"
             className="create-template-card"
@@ -203,7 +205,8 @@ export function AdultGamesCatalog({
             </p>
             <span className="create-template-cta">Crear canastas →</span>
           </button>
-        </div>
+          </div>
+        </HorizontalShelf>
       </div>
 
       {/* Inline creator when opened */}
@@ -234,7 +237,8 @@ export function AdultGamesCatalog({
           </div>
         </div>
 
-        <ul className="family-games-grid">
+        <HorizontalShelf ariaLabel="Juegos creados por la familia">
+          <ul className="family-games-grid shelf-list">
           {familyGames.map((game) => {
             const approved = game.profileIds.includes(selectedProfile.id);
             const linkedTitle = game.relatedVideoId
@@ -307,7 +311,8 @@ export function AdultGamesCatalog({
               </li>
             );
           })}
-        </ul>
+          </ul>
+        </HorizontalShelf>
       </div>
 
       {/* SECTION 3: BUILT-IN MONTESSORI ACTIVITIES WITH PREVIEW */}
@@ -323,7 +328,8 @@ export function AdultGamesCatalog({
           </div>
         </div>
 
-        <ul className="builtin-games-grid">
+        <HorizontalShelf ariaLabel="Actividades Montessori incluidas">
+          <ul className="builtin-games-grid shelf-list">
           {MONTESSORI_GAME_CATALOG.map((game) => {
             const enabled = enabledSet.has(game.id);
             const Icon = BUILTIN_ICONS[game.id];
@@ -377,7 +383,8 @@ export function AdultGamesCatalog({
               </li>
             );
           })}
-        </ul>
+          </ul>
+        </HorizontalShelf>
       </div>
     </section>
   );

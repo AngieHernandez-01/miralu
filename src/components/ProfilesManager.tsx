@@ -24,6 +24,7 @@ import {
 import type { ThemeMode, ThemePreferences } from "../theme-repository";
 import { ProfileAvatar } from "../VideoCover";
 import type { AdultSection } from "./AdultHome";
+import { HorizontalShelf } from "./HorizontalShelf";
 
 export interface ProfilesManagerProps {
   state: LibrarySnapshot;
@@ -85,7 +86,8 @@ export function ProfilesManager({
 
       <div className="profiles-workspace">
         {/* 1. Child Profile Cards */}
-        <ul className="profile-cards-grid">
+        <HorizontalShelf ariaLabel="Perfiles infantiles">
+          <ul className="profile-cards-grid shelf-list">
           {state.profiles.map((profile, index) => {
             const isSelected = profile.id === state.selectedProfile.id;
             const isEditing = editingProfileId === profile.id;
@@ -245,7 +247,8 @@ export function ProfilesManager({
               </li>
             );
           })}
-        </ul>
+          </ul>
+        </HorizontalShelf>
 
         {/* 2. Create New Profile */}
         <form

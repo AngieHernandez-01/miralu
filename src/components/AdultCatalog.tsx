@@ -16,6 +16,7 @@ import {
 import type { LibrarySnapshot } from "../library-controller";
 import { ProfileAvatar, VideoCover } from "../VideoCover";
 import type { AdultSection } from "./AdultHome";
+import { HorizontalShelf } from "./HorizontalShelf";
 import { VideoPlayer } from "./VideoPlayer";
 
 type CatalogFilter = "all" | "approved" | "unapproved";
@@ -191,7 +192,8 @@ export function AdultCatalog({
           </button>
         </div>
       ) : (
-        <ul className="catalog-grid">
+        <HorizontalShelf ariaLabel="Catálogo de videos">
+          <ul className="catalog-grid catalog-grid--shelf">
           {filteredCatalog.map((item) => {
             const approved = approvedIds.has(item.id);
             const previewOpen = activePreview?.id === item.id;
@@ -290,7 +292,8 @@ export function AdultCatalog({
               </li>
             );
           })}
-        </ul>
+          </ul>
+        </HorizontalShelf>
       )}
 
       {activePreview && (

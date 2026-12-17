@@ -1,3 +1,4 @@
+import { CheckCircle } from "@phosphor-icons/react";
 import type { LocalProfile } from "../profile-repository";
 import { ProfileAvatar } from "../VideoCover";
 
@@ -11,14 +12,14 @@ export interface ProfileSwitcherBarProps {
 }
 
 /**
- * Clear, reusable "Seleccionar perfil" card for Adult Mode screens
- * so parents immediately see which child profile they are configuring.
+ * Clean, reusable "Seleccionar perfil" bar for Adult Mode screens.
+ * Uses a compact active check icon instead of a wide badge so it never overflows on mobile.
  */
 export function ProfileSwitcherBar({
   profiles,
   selectedProfileId,
   title = "Seleccionar perfil",
-  subtitle = "Elige el niño o niña para el que quieres activar o ajustar esta sección.",
+  subtitle,
   summary,
   onSelectProfile,
 }: ProfileSwitcherBarProps) {
@@ -27,7 +28,7 @@ export function ProfileSwitcherBar({
       <div className="profile-switcher-head">
         <div>
           <span className="profile-switcher-kicker">{title}</span>
-          <p className="profile-switcher-sub">{subtitle}</p>
+          {subtitle && <p className="profile-switcher-sub">{subtitle}</p>}
         </div>
         {summary && <span className="profile-switcher-summary">{summary}</span>}
       </div>
@@ -50,7 +51,14 @@ export function ProfileSwitcherBar({
                 size="sm"
               />
               <span className="profile-switch-name">{profile.label}</span>
-              {active && <span className="profile-switch-tag">Activo</span>}
+              {active && (
+                <CheckCircle
+                  size={17}
+                  weight="fill"
+                  className="profile-switch-check"
+                  aria-hidden="true"
+                />
+              )}
             </button>
           );
         })}

@@ -26,6 +26,7 @@ import {
   type BuiltinGameId,
   type FamilyGame,
 } from "../games-repository";
+import { HorizontalShelf } from "./HorizontalShelf";
 import { CalmBreathingGame } from "./montessori/CalmBreathingGame";
 import { CalmStudioCanvas } from "./montessori/CalmStudioCanvas";
 import { ColorGradingGame } from "./montessori/ColorGradingGame";
@@ -163,7 +164,8 @@ export function MontessoriHub({
       {familyGames.length > 0 && (
         <div className="child-family-games-block">
           <h3 className="child-section-title">Juegos de tu familia</h3>
-          <ul className="montessori-cards-grid">
+          <HorizontalShelf ariaLabel="Juegos de tu familia">
+            <ul className="montessori-cards-grid shelf-list">
             {familyGames.map((game) => {
               const Icon =
                 game.kind === "quiz"
@@ -212,7 +214,8 @@ export function MontessoriHub({
                 </li>
               );
             })}
-          </ul>
+            </ul>
+          </HorizontalShelf>
         </div>
       )}
 
@@ -235,8 +238,9 @@ export function MontessoriHub({
             ))}
           </div>
 
-          <ul className="montessori-cards-grid">
-            {visibleBuiltins.map((card) => {
+          <HorizontalShelf ariaLabel="Actividades Montessori">
+            <ul className="montessori-cards-grid shelf-list">
+              {visibleBuiltins.map((card) => {
               const Icon = BUILTIN_ICONS[card.id];
               return (
                 <li key={card.id}>
@@ -258,7 +262,8 @@ export function MontessoriHub({
                 </li>
               );
             })}
-          </ul>
+            </ul>
+          </HorizontalShelf>
         </div>
       )}
     </section>

@@ -3,6 +3,7 @@ import { ArrowLeft, PlayCircle, Sun } from "@phosphor-icons/react";
 import { VIDEO_CATEGORIES, type VideoCategory } from "../catalog-repository";
 import type { SampleItem } from "../library-controller";
 import { VideoCover } from "../VideoCover";
+import { HorizontalShelf } from "./HorizontalShelf";
 import { VideoPlayer } from "./VideoPlayer";
 
 export interface ChildLibraryProps {
@@ -111,8 +112,10 @@ export function ChildLibrary({
                   ))}
                 </div>
               )}
-              <ul className="child-shelf child-card-list" hidden={Boolean(activeItem)}>
-                {visibleItems.map((item) => (
+              {!activeItem && (
+                <HorizontalShelf ariaLabel="Videos aprobados" showArrows={false}>
+                  <ul className="child-shelf child-card-list shelf-list">
+                    {visibleItems.map((item) => (
                   <li className="child-card-item" key={item.id}>
                     <button
                       type="button"
@@ -146,7 +149,9 @@ export function ChildLibrary({
                     </button>
                   </li>
                 ))}
-              </ul>
+                  </ul>
+                </HorizontalShelf>
+              )}
             </>
           )}
           {activeItem && (
