@@ -21,6 +21,13 @@ describe("MontessoriHub UI", () => {
     expect(markup).toContain("Rompecabezas de madera");
     expect(markup).toContain("Encaje de formas");
     expect(markup).toContain("Clasificar colores");
+    expect(markup).toContain("Ciclos de la naturaleza");
+    expect(markup).toContain("Degradado de tonos");
+    expect(markup).toContain("Campanas Montessori");
+    expect(markup).toContain("Respira con la nube");
+    expect(markup).toContain("Todas");
+    expect(markup).toContain("Sensorial");
+    expect(markup).toContain("Naturaleza y calma");
     expect(markup).not.toMatch(/<a\b/i);
     expect(markup).not.toMatch(/puntos|racha|tiempo/i);
   });
