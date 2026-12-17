@@ -2327,3 +2327,165 @@
     grid-template-columns: auto 1fr;
   }
 }
+
+
+/* ==========================================================================
+   Reusable CalmModal (Sticky Close Header) & ProfileSwitcherBar
+   ========================================================================== */
+
+.calm-modal {
+  width: min(680px, 94vw);
+  max-height: 90vh;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: 26px;
+  box-shadow: 0 24px 60px rgba(24, 42, 35, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.calm-modal--wide {
+  width: min(860px, 94vw);
+}
+
+.calm-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.5rem;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.calm-modal-heading {
+  min-width: 0;
+}
+
+.calm-modal-heading h3 {
+  margin: 0.12rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.calm-modal-close {
+  flex-shrink: 0;
+}
+
+.calm-modal-body {
+  padding: 1.35rem 1.5rem 1.75rem;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.calm-modal-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* Also keep existing video preview modal header sticky on scroll */
+.preview-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg-surface);
+}
+
+/* Reusable ProfileSwitcherBar */
+.profile-switcher-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.3rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.profile-switcher-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.profile-switcher-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--forest);
+}
+
+.profile-switcher-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.profile-switcher-summary {
+  padding: 0.32rem 0.8rem;
+  border-radius: 999px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.profile-switcher-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.profile-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 50px;
+  padding: 0.5rem 1rem 0.5rem 0.65rem;
+  border-radius: 16px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface-soft);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.96rem;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.profile-switch-btn:hover {
+  border-color: var(--forest);
+  background: var(--bg-surface);
+}
+
+.profile-switch-btn--active {
+  background: var(--bg-sage);
+  border-color: var(--forest);
+  color: var(--forest);
+  box-shadow: 0 0 0 2px rgba(36, 79, 68, 0.12);
+}
+
+.profile-switch-tag {
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: var(--forest);
+  color: #fffdf9;
+  font-size: 0.72rem;
+  font-weight: 800;
+}

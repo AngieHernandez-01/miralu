@@ -6,13 +6,14 @@ import {
   SpeakerHigh,
   Sparkle,
 } from "@phosphor-icons/react";
-import { speakCalmSpanish } from "../../montessori/calm-speech";
+import { speakCalmSpanish, useSpeechAvailable } from "../../montessori/calm-speech";
 import {
   COUNTING_LEVEL_TITLES,
   COUNTING_ROUNDS,
 } from "../../montessori/montessori-curriculum";
 
 export function CountingSeedsGame() {
+  const speechAvailable = useSpeechAvailable();
   const [levelIndex, setLevelIndex] = useState(0);
   const [roundIndex, setRoundIndex] = useState(0);
   const [placedCount, setPlacedCount] = useState(0);
@@ -48,15 +49,17 @@ export function CountingSeedsGame() {
           <p className="child-subtitle">{round.prompt}</p>
         </div>
         <div className="studio-top-actions">
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            aria-label="Escuchar instrucción"
-            onClick={() => speakCalmSpanish(round.prompt)}
-          >
-            <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
-            Escuchar
-          </button>
+          {speechAvailable && (
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              aria-label="Escuchar instrucción"
+              onClick={() => speakCalmSpanish(round.prompt)}
+            >
+              <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
+              Escuchar
+            </button>
+          )}
           <button
             type="button"
             className="btn-secondary btn-sm"

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowCounterClockwise, SpeakerHigh } from "@phosphor-icons/react";
-import { speakCalmSpanish } from "../../montessori/calm-speech";
+import { speakCalmSpanish, useSpeechAvailable } from "../../montessori/calm-speech";
 import { SANDPAPER_SETS } from "../../montessori/montessori-advanced";
 
 export function SandpaperTraceGame() {
+  const speechAvailable = useSpeechAvailable();
   const [setIndex, setSetIndex] = useState(0);
   const [glyphIndex, setGlyphIndex] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -73,18 +74,20 @@ export function SandpaperTraceGame() {
           </p>
         </div>
         <div className="studio-top-actions">
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            onClick={() =>
-              speakCalmSpanish(
-                setIndex === 0 ? `Traza la letra ${glyph}` : `Traza el número ${glyph}`,
-              )
-            }
-          >
-            <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
-            Escuchar
-          </button>
+          {speechAvailable && (
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() =>
+                speakCalmSpanish(
+                  setIndex === 0 ? `Traza la letra ${glyph}` : `Traza el número ${glyph}`,
+                )
+              }
+            >
+              <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
+              Escuchar
+            </button>
+          )}
           <button type="button" className="btn-secondary btn-sm" onClick={resetBoard}>
             <ArrowCounterClockwise size={18} weight="duotone" aria-hidden="true" />
             Borrar trazo

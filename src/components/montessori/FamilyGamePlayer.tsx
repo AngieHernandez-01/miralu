@@ -11,22 +11,10 @@ import type {
   FamilyPairsGame,
   FamilyQuizGame,
 } from "../../games-repository";
-
-function speakCalmSpanish(text: string) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "es-ES";
-    utterance.rate = 0.88;
-    utterance.pitch = 1.05;
-    window.speechSynthesis.speak(utterance);
-  } catch {
-    // Speech synthesis is optional
-  }
-}
+import { speakCalmSpanish, useSpeechAvailable } from "../../montessori/calm-speech";
 
 function QuizPlayer({ game }: { game: FamilyQuizGame }) {
+  const speechAvailable = useSpeechAvailable();
   const [index, setIndex] = useState(0);
   const [feedback, setFeedback] = useState<"idle" | "retry" | "correct">("idle");
   const [selectedWrongId, setSelectedWrongId] = useState<string | null>(null);
@@ -82,14 +70,16 @@ function QuizPlayer({ game }: { game: FamilyQuizGame }) {
         <span>
           Pregunta {index + 1} de {game.questions.length}
         </span>
-        <button
-          type="button"
-          className="btn-secondary btn-sm"
-          onClick={() => speakCalmSpanish(current.prompt)}
-        >
-          <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
-          Escuchar
-        </button>
+        {speechAvailable && (
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => speakCalmSpanish(current.prompt)}
+          >
+            <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
+            Escuchar
+          </button>
+        )}
       </div>
 
       <h3 className="family-quiz-prompt">{current.prompt}</h3>
@@ -257,6 +247,7 @@ function PairsPlayer({ game }: { game: FamilyPairsGame }) {
 }
 
 function BasketsPlayer({ game }: { game: FamilyBasketsGame }) {
+  const speechAvailable = useSpeechAvailable();
   const [index, setIndex] = useState(0);
   const [feedback, setFeedback] = useState<"idle" | "retry" | "correct">("idle");
   const [finished, setFinished] = useState(false);
@@ -308,14 +299,16 @@ function BasketsPlayer({ game }: { game: FamilyBasketsGame }) {
         <span>
           Ficha {index + 1} de {game.items.length}
         </span>
-        <button
-          type="button"
-          className="btn-secondary btn-sm"
-          onClick={() => speakCalmSpanish(current.label)}
-        >
-          <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
-          Escuchar
-        </button>
+        {speechAvailable && (
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => speakCalmSpanish(current.label)}
+          >
+            <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
+            Escuchar
+          </button>
+        )}
       </div>
 
       <div className={`family-basket-token${feedback === "correct" ? " family-basket-token--ok" : ""}`}>

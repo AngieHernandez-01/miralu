@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Clock, FilmStrip, MoonStars, Shapes, SignOut, X } from "@phosphor-icons/react";
+import { Clock, FilmStrip, MoonStars, Shapes, SignOut } from "@phosphor-icons/react";
 import type { ApprovalRepository } from "./approval-repository";
 import type { CatalogRepository } from "./catalog-repository";
 import {
@@ -34,6 +34,7 @@ import {
   MobileBottomNav,
   MobileTopbar,
 } from "./components/AdultNavigation";
+import { CalmModal } from "./components/CalmModal";
 import { ChildLibrary } from "./components/ChildLibrary";
 import { MiraluLogo } from "./components/MiraluLogo";
 import { BuiltinMontessoriActivity, MontessoriHub } from "./components/MontessoriHub";
@@ -422,45 +423,24 @@ export function App({
       <MobileBottomNav section={adultSection} onChangeSection={setAdultSection} />
 
       {previewGame && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setPreviewGame(null)}
+        <CalmModal
+          wide
+          kicker="Vista previa para adultos"
+          titleId="game-preview-modal-title"
+          title={
+            previewGame.kind === "family"
+              ? previewGame.game.title
+              : (MONTESSORI_GAME_CATALOG.find((g) => g.id === previewGame.gameId)
+                  ?.title ?? "Actividad Montessori")
+          }
+          onClose={() => setPreviewGame(null)}
         >
-          <div
-            className="preview-modal preview-modal--game"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="game-preview-modal-title"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="preview-modal-header">
-              <div>
-                <p className="page-kicker">Vista previa para adultos</p>
-                <h3 id="game-preview-modal-title">
-                  {previewGame.kind === "family"
-                    ? previewGame.game.title
-                    : (MONTESSORI_GAME_CATALOG.find((g) => g.id === previewGame.gameId)
-                        ?.title ?? "Actividad Montessori")}
-                </h3>
-              </div>
-              <button
-                type="button"
-                className="btn-secondary btn-sm"
-                onClick={() => setPreviewGame(null)}
-              >
-                <X size={16} weight="bold" aria-hidden="true" />
-                Cerrar
-              </button>
-            </div>
-            <div className="preview-modal-game-body">
-              {previewGame.kind === "family" ? (
-                <FamilyGamePlayer game={previewGame.game} />
-              ) : (
-                <BuiltinMontessoriActivity gameId={previewGame.gameId} />
-              )}
-            </div>
-          </div>
-        </div>
+          {previewGame.kind === "family" ? (
+            <FamilyGamePlayer game={previewGame.game} />
+          ) : (
+            <BuiltinMontessoriActivity gameId={previewGame.gameId} />
+          )}
+        </CalmModal>
       )}
     </div>
   );

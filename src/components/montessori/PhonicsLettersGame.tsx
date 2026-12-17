@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { SpeakerHigh, Sparkle } from "@phosphor-icons/react";
 import { usePointerDrag } from "../../hooks/usePointerDrag";
-import { speakCalmSpanish } from "../../montessori/calm-speech";
+import { speakCalmSpanish, useSpeechAvailable } from "../../montessori/calm-speech";
 import {
   checkPhonicsAnswer,
   PHONICS_LEVELS,
@@ -9,6 +9,7 @@ import {
 import { PhonicsArtSvg } from "./NatureSymbols";
 
 export function PhonicsLettersGame() {
+  const speechAvailable = useSpeechAvailable();
   const [levelIndex, setLevelIndex] = useState(0);
   const [roundIndex, setRoundIndex] = useState(0);
   const [solved, setSolved] = useState(false);
@@ -73,15 +74,17 @@ export function PhonicsLettersGame() {
             Escucha la palabra y arrastra la letra de madera con la que empieza.
           </p>
         </div>
-        <button
-          type="button"
-          className="btn-secondary btn-sm"
-          aria-label={`Escuchar palabra ${round.word}`}
-          onClick={() => speakCalmSpanish(round.word.toLowerCase())}
-        >
-          <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
-          Escuchar
-        </button>
+        {speechAvailable && (
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            aria-label={`Escuchar palabra ${round.word}`}
+            onClick={() => speakCalmSpanish(round.word.toLowerCase())}
+          >
+            <SpeakerHigh size={18} weight="duotone" aria-hidden="true" />
+            Escuchar
+          </button>
+        )}
       </div>
 
       <div className="level-pills" role="group" aria-label="Nivel de letras">

@@ -28,8 +28,8 @@ import {
   type SaveFamilyGameInput,
 } from "../games-repository";
 import type { LocalProfile } from "../profile-repository";
-import { ProfileAvatar } from "../VideoCover";
 import { FamilyGameCreator } from "./FamilyGameCreator";
+import { ProfileSwitcherBar } from "./ProfileSwitcherBar";
 
 const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "calm-canvas": PaintBrush,
@@ -126,32 +126,15 @@ export function AdultGamesCatalog({
         </p>
       </div>
 
-      {/* Profile selector bar */}
-      <div className="profile-selector-bar" role="group" aria-label="Elegir perfil infantil">
-        {profiles.map((profile, idx) => {
-          const active = profile.id === selectedProfile.id;
-          return (
-            <button
-              key={profile.id}
-              type="button"
-              className={`profile-pill${active ? " profile-pill--active" : ""}`}
-              aria-pressed={active}
-              onClick={() => onSelectProfile(profile.id)}
-            >
-              <ProfileAvatar
-                label={profile.label}
-                index={idx}
-                color={profile.color}
-                size="sm"
-              />
-              <span>{profile.label}</span>
-            </button>
-          );
-        })}
-        <span className="profile-selector-summary">
-          {approvedFamilyCount} familiares · {enabledBuiltinIds.length} Montessori activos
-        </span>
-      </div>
+      {/* Clear "Seleccionar perfil" section */}
+      <ProfileSwitcherBar
+        profiles={profiles}
+        selectedProfileId={selectedProfile.id}
+        title="Seleccionar perfil"
+        subtitle="Elige qué niño o niña verá los juegos que actives abajo."
+        summary={`${approvedFamilyCount} familiares · ${enabledBuiltinIds.length} Montessori activos`}
+        onSelectProfile={onSelectProfile}
+      />
 
       {/* SECTION 1: CREATE YOUR OWN GAME */}
       <div className="games-section-block">
