@@ -15,7 +15,7 @@ import type {
   PairingRepository,
 } from "../pairing-repository";
 import { PairingValidationError } from "../pairing-repository";
-import { ProfileAvatar } from "../VideoCover";
+import { ProfileSwitcherBar } from "./ProfileSwitcherBar";
 
 const TTL_OPTIONS = [5, 10, 15] as const;
 
@@ -144,40 +144,25 @@ export function DevicesManager({
     <section className="adult-section" aria-labelledby="devices-title">
       <div className="section-header">
         <div>
+          <p className="section-kicker">Equipos vinculados</p>
           <h2 id="devices-title">Dispositivos</h2>
           <p className="section-subtitle">
-            Vincula el teléfono o la tablet de cada niño con un código único y revoca el acceso cuando quieras.
+            Vincula el teléfono o la tablet de cada niño con un código temporal de un solo uso y revoca el acceso cuando quieras.
           </p>
         </div>
       </div>
 
-      <div className="profile-bar" role="region" aria-label="Elegir perfil infantil">
-        <div className="profile-tabs" role="group" aria-label="Perfiles">
-          {state.profiles.map((candidate, index) => {
-            const active = candidate.id === profile.id;
-            return (
-              <button
-                key={candidate.id}
-                type="button"
-                className={`profile-chip${active ? " profile-chip--active" : ""}`}
-                aria-pressed={active}
-                onClick={() => {
-                  onSelectProfile(candidate.id);
-                  setFeedback(null);
-                }}
-              >
-                <ProfileAvatar
-                  label={candidate.label}
-                  index={index}
-                  color={candidate.color}
-                  size="sm"
-                />
-                {candidate.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <ProfileSwitcherBar
+        profiles={state.profiles}
+        selectedProfileId={profile.id}
+        title="Seleccionar perfil"
+        subtitle="El código y los dispositivos vinculados pertenecerán a este perfil."
+        summary={`${devices.filter((d) => !d.revokedAt).length} activos`}
+        onSelectProfile={(profileId) => {
+          onSelectProfile(profileId);
+          setFeedback(null);
+        }}
+      />
 
       {feedback && (
         <p
@@ -195,7 +180,7 @@ export function DevicesManager({
             <h3>Generar código de emparejamiento</h3>
           </div>
           <p className="field-hint">
-            El código queda ligado a <strong>{profile.label}</strong>, sirve una sola vez y nunca se guarda en texto plano.
+            El código queda ligado a <strong>{profile.label}</strong> y sirve una sola vez. Elige cuántos minutos durará vigente antes de caducar:
           </p>
 
           <div className="ttl-selector" role="group" aria-label="Duración del código">
@@ -248,7 +233,7 @@ export function DevicesManager({
             <h3>Vincular dispositivo</h3>
           </div>
           <p className="field-hint">
-            Simulación local del canje del código (espejo de la función atómica `B4` en PostgreSQL).
+            Vista previa local: aquí puedes probar cómo se canjea un código en este dispositivo. Cuando conectemos el servidor en la nube, servirá para vincular tablets y teléfonos distintos.
           </p>
           <div className="form-field">
             <label htmlFor="pairing-code-input">Código de emparejamiento</label>

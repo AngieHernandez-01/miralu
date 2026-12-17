@@ -147,15 +147,17 @@ export function MobileTopbar({
   );
 }
 
+const MOBILE_NAV_ITEMS = NAV_ITEMS.filter((item) => item.id !== "add");
+
 export function MobileBottomNav({
   section,
   onChangeSection,
 }: Pick<AdultNavigationProps, "section" | "onChangeSection">) {
   return (
     <nav className="mobile-bottom-nav" aria-label="Navegación móvil">
-      {NAV_ITEMS.map((nav) => {
+      {MOBILE_NAV_ITEMS.map((nav) => {
         const Icon = nav.icon;
-        const active = section === nav.id;
+        const active = section === nav.id || (nav.id === "videos" && section === "add");
         return (
           <button
             key={nav.id}
@@ -164,7 +166,7 @@ export function MobileBottomNav({
             aria-current={active ? "page" : undefined}
             onClick={() => onChangeSection(nav.id)}
           >
-            <Icon size={22} weight="duotone" aria-hidden="true" />
+            <Icon size={21} weight="duotone" aria-hidden="true" />
             <span>{nav.shortLabel}</span>
           </button>
         );

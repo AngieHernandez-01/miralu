@@ -2638,3 +2638,163 @@
   line-height: 1.45;
 }
 
+
+
+/* ==========================================================================
+   Mobile-First Responsive Polish (<= 720px) & Shared Eyebrow Typography
+   ========================================================================== */
+
+.page-kicker {
+  margin: 0 0 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--terracotta);
+}
+
+.page-header h2 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.5rem, 3vw, 1.9rem);
+  color: var(--ink);
+}
+
+.page-lead {
+  margin: 0 0 1.25rem;
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+@media (max-width: 720px) {
+  .app-content {
+    padding: 1.15rem 1rem calc(5.8rem + env(safe-area-inset-bottom));
+  }
+
+  /* Clean single-row 5-tab native-feeling bottom navigation */
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.45rem 0.4rem calc(0.5rem + env(safe-area-inset-bottom));
+    background: rgba(255, 253, 249, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+  }
+
+  [data-theme="dark"] .mobile-bottom-nav {
+    background: rgba(25, 34, 30, 0.96);
+  }
+
+  .mobile-nav-btn {
+    min-width: 0;
+    min-height: 52px;
+    padding: 0.35rem 0.2rem;
+    border-radius: 14px;
+    gap: 0.2rem;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Compact 2-column action row on Catalog & Home headers */
+  .section-header-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    width: 100%;
+  }
+
+  .section-header-actions > button {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+
+  /* Horizontal single-line swipe filter bars on mobile */
+  .filter-bar,
+  .category-filter-bar,
+  .montessori-area-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.3rem;
+    scrollbar-width: none;
+  }
+
+  .filter-bar::-webkit-scrollbar,
+  .category-filter-bar::-webkit-scrollbar,
+  .montessori-area-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-bar > button,
+  .category-filter-bar > button,
+  .montessori-area-filters > button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Profile cards: prevent awkward text wrapping */
+  .profile-card {
+    padding: 1.1rem;
+  }
+
+  .profile-card-footer > button {
+    padding: 0.5rem 0.65rem;
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+
+  .profile-switcher-card {
+    padding: 1rem;
+  }
+
+  .profile-switcher-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .profile-switch-btn {
+    justify-content: flex-start;
+    padding: 0.45rem 0.75rem;
+    min-height: 46px;
+  }
+
+  /* Modals on mobile */
+  .calm-modal,
+  .calm-modal--wide,
+  .preview-modal {
+    width: 96vw;
+    max-height: 90dvh;
+    border-radius: 22px;
+  }
+
+  .calm-modal-header {
+    padding: 0.95rem 1.1rem;
+  }
+
+  .calm-modal-heading h3 {
+    font-size: 1.08rem;
+  }
+
+  .calm-modal-body {
+    padding: 1rem 1.05rem 1.4rem;
+  }
+
+  /* Devices & TTL selector */
+  .ttl-selector {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .ttl-pill {
+    justify-content: center;
+  }
+}
