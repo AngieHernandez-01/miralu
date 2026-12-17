@@ -1,21 +1,15 @@
 import { useState } from "react";
-import { CheckCircle, PaintBrush, PlusCircle } from "@phosphor-icons/react";
+import { CheckCircle, PaintBrush, Plus, PlusCircle } from "@phosphor-icons/react";
 import {
+  COVER_THEME_OPTIONS,
   DEFAULT_ACTIVITY_PROMPT,
   parseVideoUrl,
-  VIDEO_CATEGORIES,
   type AddVideoInput,
   type CoverTheme,
   type VideoCategory,
+  type VideoCategoryOption,
 } from "../catalog-repository";
 import { VideoCover } from "../VideoCover";
-
-const COVER_THEMES: readonly { id: CoverTheme; label: string }[] = [
-  { id: "nature", label: "Naturaleza" },
-  { id: "shapes", label: "Formas" },
-  { id: "sky", label: "Cielo" },
-  { id: "story", label: "Cuento" },
-];
 
 const QUICK_ACTIVITIES: readonly string[] = [
   DEFAULT_ACTIVITY_PROMPT,
@@ -25,20 +19,26 @@ const QUICK_ACTIVITIES: readonly string[] = [
 
 export interface AddVideoFormProps {
   activeProfileLabel: string;
+  categories: readonly VideoCategoryOption[];
   disabled: boolean;
   onAddVideo(input: AddVideoInput, approveNow: boolean): boolean;
+  onAddCategory(label: string): VideoCategoryOption | null;
 }
 
 export function AddVideoForm({
   activeProfileLabel,
+  categories,
   disabled,
   onAddVideo,
+  onAddCategory,
 }: AddVideoFormProps) {
   const [videoUrl, setVideoUrl] = useState("");
   const [title, setTitle] = useState("");
   const [activityPrompt, setActivityPrompt] = useState(DEFAULT_ACTIVITY_PROMPT);
-  const [coverTheme, setCoverTheme] = useState<CoverTheme>("nature");
+  const [coverTheme, setCoverTheme] = useState<CoverTheme>("linen");
   const [category, setCategory] = useState<VideoCategory>("familia");
+  const [creatingCategory, setCreatingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
   const [seriesTitle, setSeriesTitle] = useState("");
   const [episodeNumber, setEpisodeNumber] = useState("");
   const [approveNow, setApproveNow] = useState(true);
@@ -52,6 +52,15 @@ export function AddVideoForm({
     }
   }
 
+  const handleCreateCategory = () => {
+    const created = onAddCategory(newCategoryName);
+    if (created) {
+      setCategory(created.id);
+      setNewCategoryName("");
+      setCreatingCategory(false);
+    }
+  };
+
   return (
     <section className="adult-section" aria-labelledby="add-video-title">
       <div className="section-header">
@@ -59,7 +68,7 @@ export function AddVideoForm({
           <p className="section-kicker">Rápido y sencillo</p>
           <h2 id="add-video-title">Agregar video</h2>
           <p className="section-subtitle">
-            Pega un enlace de YouTube o un video directo (.mp4 / .webm) y listo.
+            Pega un enlace de YouTube o un video directo (.mp4 / .webm) y elige una portada tranquila de Miralú.
           </p>
         </div>
       </div>
@@ -154,17 +163,55 @@ export function AddVideoForm({
 
           <div className="field-row">
             <div className="field-group">
-              <label htmlFor="video-category-select">Categoría</label>
+              <div className="field-label-row">
+                <label htmlFor="video-category-select">Categoría</label>
+                <button
+                  type="button"
+                  className="inline-link-btn"
+                  onClick={() => setCreatingCategory((prev) => !prev)}
+                  disabled={disabled}
+                >
+                  <Plus size={14} weight="bold" aria-hidden="true" />
+                  {creatingCategory ? "Cerrar" : "Nueva categoría"}
+                </button>
+              </div>
               <select
                 id="video-category-select"
                 value={category}
-                onChange={(event) => setCategory(event.currentTarget.value as VideoCategory)}
+                onChange={(event) => setCategory(event.currentTarget.value)}
                 disabled={disabled}
               >
-                {VIDEO_CATEGORIES.map((cat) => (
-                  <option key={cat.id} value={cat.id}>{cat.label}</option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.label}
+                  </option>
                 ))}
               </select>
+              {creatingCategory && (
+                <div className="inline-category-creator">
+                  <input
+                    type="text"
+                    maxLength={32}
+                    placeholder="Ej. Matemáticas, Educación..."
+                    aria-label="Nombre de la nueva categoría"
+                    value={newCategoryName}
+                    onChange={(event) => setNewCategoryName(event.currentTarget.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        handleCreateCategory();
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={handleCreateCategory}
+                  >
+                    Crear
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="field-group">
@@ -198,19 +245,25 @@ export function AddVideoForm({
           )}
 
           <div className="field-group">
-            <span className="field-label">Portada</span>
-            <div className="theme-picker" role="group" aria-label="Estilo de portada">
-              {COVER_THEMES.map((themeOption) => (
-                <button
-                  key={themeOption.id}
-                  type="button"
-                  className={`theme-pill${coverTheme === themeOption.id ? " theme-pill--active" : ""}`}
-                  aria-pressed={coverTheme === themeOption.id}
-                  onClick={() => setCoverTheme(themeOption.id)}
-                >
-                  {themeOption.label}
-                </button>
-              ))}
+            <span className="field-label">Portada Montessori (tonos neutros y tranquilos)</span>
+            <div className="cover-theme-grid" role="group" aria-label="Estilo de portada">
+              {COVER_THEME_OPTIONS.map((themeOption) => {
+                const active = coverTheme === themeOption.id;
+                return (
+                  <button
+                    key={themeOption.id}
+                    type="button"
+                    className={`cover-theme-option${active ? " cover-theme-option--active" : ""}`}
+                    aria-pressed={active}
+                    onClick={() => setCoverTheme(themeOption.id)}
+                  >
+                    <span className="cover-theme-thumb">
+                      <VideoCover itemId={`thumb-${themeOption.id}`} theme={themeOption.id} />
+                    </span>
+                    <span className="cover-theme-name">{themeOption.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

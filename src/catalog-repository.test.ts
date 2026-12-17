@@ -6,11 +6,12 @@ import {
 } from "./catalog-repository";
 
 function memoryStorage(initial: string | null = null) {
-  let value = initial;
+  const map = new Map<string, string>();
+  if (initial !== null) map.set("miralu.catalog.v1", initial);
   return {
-    getItem: () => value,
-    setItem(_key: string, next: string) {
-      value = next;
+    getItem: (key: string) => map.get(key) ?? null,
+    setItem(key: string, next: string) {
+      map.set(key, next);
     },
   };
 }
@@ -92,5 +93,58 @@ describe("catalog URL repository", () => {
 
     const reloaded = createLocalCatalogRepository(storage);
     expect(reloaded.listCustomItems()[0]).toEqual(ep2);
+  });
+
+  it("deletes a custom parent-added video and persists the removal", () => {
+    const storage = memoryStorage();
+    const repo = createLocalCatalogRepository(storage);
+
+    const first = repo.addItem({
+      videoUrl: "https://youtu.be/abc123XYZ_-",
+      title: "Video de prueba 1",
+    });
+    const second = repo.addItem({
+      videoUrl: "https://example.org/test2.mp4",
+      title: "Video de prueba 2",
+      coverTheme: "linen",
+    });
+
+    expect(repo.deleteItem(first.id)).toBe(true);
+    expect(repo.listCustomItems()).toEqual([second]);
+    expect(second.coverTheme).toBe("linen");
+
+    const reloaded = createLocalCatalogRepository(storage);
+    expect(reloaded.listCustomItems()).toEqual([second]);
+  });
+
+  it("creates and deletes custom categories and reassigns videos from deleted categories to familia", () => {
+    const storage = memoryStorage();
+    const repo = createLocalCatalogRepository(storage);
+
+    const mathCat = repo.addCategory("Matemáticas");
+    expect(mathCat.isCustom).toBe(true);
+    expect(mathCat.label).toBe("Matemáticas");
+    expect(repo.listCategories().some((c) => c.id === mathCat.id)).toBe(true);
+
+    // Reject duplicate category names case-insensitively
+    expect(() => repo.addCategory("matemáticas")).toThrow(CatalogValidationError);
+
+    const video = repo.addItem({
+      videoUrl: "https://example.org/counting.mp4",
+      title: "Contemos con bloques",
+      category: mathCat.id,
+      coverTheme: "numbers",
+    });
+    expect(video.category).toBe(mathCat.id);
+
+    // Deleting built-in category is rejected
+    expect(() => repo.deleteCategory("naturaleza")).toThrow(CatalogValidationError);
+
+    // Deleting custom category removes it and safely reassigns videos to "familia"
+    expect(repo.deleteCategory(mathCat.id)).toBe(true);
+    expect(repo.listCategories().some((c) => c.id === mathCat.id)).toBe(false);
+
+    const reloaded = createLocalCatalogRepository(storage);
+    expect(reloaded.listCustomItems()[0]?.category).toBe("familia");
   });
 });

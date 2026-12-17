@@ -15,10 +15,12 @@ import type {
   AddVideoInput,
   CatalogItem,
   CatalogRepository,
+  VideoCategoryOption,
 } from "./catalog-repository";
 import {
   CatalogValidationError,
   createMemoryCatalogRepository,
+  VIDEO_CATEGORIES,
 } from "./catalog-repository";
 import type {
   AgeStage,
@@ -163,6 +165,7 @@ export interface LibrarySnapshot {
   selectedProfile: LocalProfile;
   profiles: readonly LocalProfile[];
   catalog: readonly SampleItem[];
+  categories: readonly VideoCategoryOption[];
   approvedItems: readonly SampleItem[];
   approvedCountByProfile: Readonly<Record<string, number>>;
   readError: string | null;
@@ -212,8 +215,17 @@ export class LocalLibraryController {
     }
   }
 
+  private getCategories(): readonly VideoCategoryOption[] {
+    try {
+      return this.catalogRepository.listCategories();
+    } catch {
+      return VIDEO_CATEGORIES;
+    }
+  }
+
   snapshot(): LibrarySnapshot {
     const catalog = this.getFullCatalog();
+    const categories = this.getCategories();
     let profiles: readonly LocalProfile[];
     try {
       profiles = this.profileRepository.listProfiles();
@@ -223,6 +235,7 @@ export class LocalLibraryController {
         selectedProfile: this.fallbackProfile,
         profiles: [this.fallbackProfile],
         catalog,
+        categories,
         approvedItems: [],
         approvedCountByProfile: {},
         readError: "No se pudieron leer los perfiles locales. No se muestran videos.",
@@ -256,6 +269,7 @@ export class LocalLibraryController {
         selectedProfile,
         profiles,
         catalog,
+        categories,
         approvedItems: catalog.filter((item) => selectedApprovedIds.has(item.id)),
         approvedCountByProfile,
         readError: null,
@@ -267,6 +281,7 @@ export class LocalLibraryController {
         selectedProfile,
         profiles,
         catalog,
+        categories,
         approvedItems: [],
         approvedCountByProfile: {},
         readError: "No se pudieron leer las aprobaciones locales. No se muestran videos.",
@@ -389,6 +404,82 @@ export class LocalLibraryController {
         message: error instanceof CatalogValidationError
           ? error.message
           : "No se pudo guardar el video en este dispositivo.",
+      };
+      return false;
+    }
+  }
+
+  deleteVideo(itemId: string): boolean {
+    const customItem = this.catalogRepository
+      .listCustomItems()
+      .find((entry) => entry.id === itemId);
+    if (!customItem) {
+      this.feedback = {
+        kind: "error",
+        message: "Solo se pueden eliminar los videos que agregaste desde tu familia.",
+      };
+      return false;
+    }
+    try {
+      const deleted = this.catalogRepository.deleteItem(itemId);
+      if (!deleted) return false;
+      const profiles = this.profileRepository.listProfiles();
+      for (const profile of profiles) {
+        try {
+          this.repository.remove(profile.id, itemId);
+        } catch {
+          // Ignore individual cleanup failure; snapshot also filters by catalogIds.
+        }
+      }
+      this.feedback = {
+        kind: "status",
+        message: `"${customItem.title}" eliminado del catálogo local.`,
+      };
+      return true;
+    } catch {
+      this.feedback = {
+        kind: "error",
+        message: "No se pudo eliminar el video en este dispositivo.",
+      };
+      return false;
+    }
+  }
+
+  addCategory(label: string): VideoCategoryOption | null {
+    try {
+      const created = this.catalogRepository.addCategory(label);
+      this.feedback = {
+        kind: "status",
+        message: `Categoría "${created.label}" creada.`,
+      };
+      return created;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof CatalogValidationError
+          ? error.message
+          : "No se pudo crear la categoría.",
+      };
+      return null;
+    }
+  }
+
+  deleteCategory(categoryId: string): boolean {
+    try {
+      const target = this.getCategories().find((c) => c.id === categoryId);
+      const deleted = this.catalogRepository.deleteCategory(categoryId);
+      if (!deleted) return false;
+      this.feedback = {
+        kind: "status",
+        message: `Categoría "${target?.label ?? ""}" eliminada. Sus videos pasaron a "De la familia".`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof CatalogValidationError
+          ? error.message
+          : "No se pudo eliminar la categoría.",
       };
       return false;
     }

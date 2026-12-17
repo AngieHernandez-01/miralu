@@ -112,4 +112,45 @@ describe("local library controller", () => {
     expect(state.catalog).toHaveLength(SAMPLE_CATALOG.length);
     expect(state.feedback?.kind).toBe("error");
   });
+
+  it("deletes a parent-added video and cleans up its approvals across profiles, while protecting built-in videos", () => {
+    const controller = createLocalLibraryController(memoryRepository());
+    const [firstProfile, secondProfile] = LOCAL_PROFILES;
+
+    controller.addVideo(
+      {
+        title: "Prueba familiar",
+        videoUrl: "https://youtu.be/abc123XYZ_-",
+      },
+      true,
+    );
+    const added = controller.snapshot().catalog.find((i) => i.title === "Prueba familiar")!;
+    controller.selectProfile(secondProfile.id);
+    controller.approve(added.id);
+    expect(controller.snapshot().approvedCountByProfile[firstProfile.id]).toBe(1);
+    expect(controller.snapshot().approvedCountByProfile[secondProfile.id]).toBe(1);
+
+    // Cannot delete built-in curated catalog videos
+    expect(controller.deleteVideo(SAMPLE_CATALOG[0].id)).toBe(false);
+    expect(controller.snapshot().feedback?.kind).toBe("error");
+
+    // Can delete parent-added video and approvals are cleaned across profiles
+    expect(controller.deleteVideo(added.id)).toBe(true);
+    const after = controller.snapshot();
+    expect(after.catalog.some((i) => i.id === added.id)).toBe(false);
+    expect(after.approvedCountByProfile[firstProfile.id]).toBe(0);
+    expect(after.approvedCountByProfile[secondProfile.id]).toBe(0);
+    expect(after.feedback?.kind).toBe("status");
+  });
+
+  it("creates and deletes custom categories via controller and exposes them in snapshot", () => {
+    const controller = createLocalLibraryController(memoryRepository());
+
+    const created = controller.addCategory("Educación");
+    expect(created).not.toBeNull();
+    expect(controller.snapshot().categories.some((c) => c.label === "Educación")).toBe(true);
+
+    expect(controller.deleteCategory(created!.id)).toBe(true);
+    expect(controller.snapshot().categories.some((c) => c.id === created!.id)).toBe(false);
+  });
 });

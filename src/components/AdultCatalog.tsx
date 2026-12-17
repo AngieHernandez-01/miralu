@@ -4,14 +4,16 @@ import {
   CheckCircle,
   Eye,
   PaintBrush,
+  Plus,
   PlusCircle,
+  Trash,
   X,
   XCircle,
 } from "@phosphor-icons/react";
 import {
   getCategoryLabel,
-  VIDEO_CATEGORIES,
   type VideoCategory,
+  type VideoCategoryOption,
 } from "../catalog-repository";
 import type { LibrarySnapshot } from "../library-controller";
 import { ProfileAvatar, VideoCover } from "../VideoCover";
@@ -26,6 +28,9 @@ export interface AdultCatalogProps {
   onSelectProfile(profileId: string): void;
   onApprove(itemId: string): void;
   onRemove(itemId: string): void;
+  onDeleteVideo(itemId: string): boolean;
+  onAddCategory(label: string): VideoCategoryOption | null;
+  onDeleteCategory(categoryId: string): boolean;
   onOpenChildMode(profileId: string): void;
   onNavigate(section: AdultSection): void;
 }
@@ -35,12 +40,18 @@ export function AdultCatalog({
   onSelectProfile,
   onApprove,
   onRemove,
+  onDeleteVideo,
+  onAddCategory,
+  onDeleteCategory,
   onOpenChildMode,
   onNavigate,
 }: AdultCatalogProps) {
   const [preview, setPreview] = useState<{ profileId: string; itemId: string } | null>(null);
   const [filter, setFilter] = useState<CatalogFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState<VideoCategory | "all">("all");
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [newCategoryLabel, setNewCategoryLabel] = useState("");
+  const [confirmDeleteVideoId, setConfirmDeleteVideoId] = useState<string | null>(null);
 
   const approvedIds = new Set(state.approvedItems.map((item) => item.id));
   const activePreview =
@@ -52,8 +63,9 @@ export function AdultCatalog({
     if (preview && preview.profileId !== state.selectedProfile.id) setPreview(null);
   }, [preview, state.selectedProfile.id]);
 
-  const availableCategories = VIDEO_CATEGORIES.filter((cat) =>
-    state.catalog.some((item) => item.category === cat.id),
+  // Show all custom categories (even if empty yet) + built-in categories that have videos
+  const visibleCategories = state.categories.filter(
+    (cat) => cat.isCustom || state.catalog.some((item) => item.category === cat.id),
   );
 
   const filteredCatalog = state.catalog.filter((item) => {
@@ -63,6 +75,14 @@ export function AdultCatalog({
     return true;
   });
 
+  const handleCreateCategory = () => {
+    const created = onAddCategory(newCategoryLabel);
+    if (created) {
+      setNewCategoryLabel("");
+      setAddingCategory(false);
+    }
+  };
+
   return (
     <section className="adult-section" aria-labelledby="adult-library-title">
       <div className="section-header">
@@ -70,7 +90,7 @@ export function AdultCatalog({
           <p className="section-kicker">Curaduría</p>
           <h2 id="adult-library-title">Catálogo familiar</h2>
           <p className="section-subtitle">
-            Elige qué videos puede ver cada niño y revisa su vista previa antes de aprobar.
+            Elige qué videos puede ver cada niño, organiza tus categorías y revisa la vista previa antes de aprobar.
           </p>
         </div>
         <div className="section-header-actions">
@@ -152,27 +172,82 @@ export function AdultCatalog({
           ))}
         </div>
 
-        {availableCategories.length > 0 && (
-          <div className="filter-bar" role="group" aria-label="Filtrar por categoría">
-            <button
-              type="button"
-              className={`category-pill${categoryFilter === "all" ? " category-pill--active" : ""}`}
-              aria-pressed={categoryFilter === "all"}
-              onClick={() => setCategoryFilter("all")}
-            >
-              Todas las categorías
-            </button>
-            {availableCategories.map((cat) => (
+        <div className="filter-bar" role="group" aria-label="Filtrar por categoría">
+          <button
+            type="button"
+            className={`category-pill${categoryFilter === "all" ? " category-pill--active" : ""}`}
+            aria-pressed={categoryFilter === "all"}
+            onClick={() => setCategoryFilter("all")}
+          >
+            Todas las categorías
+          </button>
+          {visibleCategories.map((cat) => (
+            <span key={cat.id} className="category-pill-wrap">
               <button
-                key={cat.id}
                 type="button"
-                className={`category-pill${categoryFilter === cat.id ? " category-pill--active" : ""}`}
+                className={`category-pill${categoryFilter === cat.id ? " category-pill--active" : ""}${cat.isCustom ? " category-pill--custom" : ""}`}
                 aria-pressed={categoryFilter === cat.id}
                 onClick={() => setCategoryFilter(cat.id)}
               >
                 {cat.label}
               </button>
-            ))}
+              {cat.isCustom && (
+                <button
+                  type="button"
+                  className="category-pill-delete"
+                  aria-label={`Eliminar categoría ${cat.label}`}
+                  title={`Eliminar categoría ${cat.label}`}
+                  onClick={() => {
+                    const deleted = onDeleteCategory(cat.id);
+                    if (deleted && categoryFilter === cat.id) {
+                      setCategoryFilter("all");
+                    }
+                  }}
+                >
+                  <X size={12} weight="bold" aria-hidden="true" />
+                </button>
+              )}
+            </span>
+          ))}
+          <button
+            type="button"
+            className="category-pill category-pill--add"
+            onClick={() => setAddingCategory((prev) => !prev)}
+          >
+            <Plus size={14} weight="bold" aria-hidden="true" />
+            Nueva categoría
+          </button>
+        </div>
+
+        {addingCategory && (
+          <div className="inline-category-creator inline-category-creator--bar">
+            <input
+              type="text"
+              maxLength={32}
+              placeholder="Nombre de categoría (ej. Matemáticas, Educación...)"
+              aria-label="Nombre de la nueva categoría"
+              value={newCategoryLabel}
+              onChange={(event) => setNewCategoryLabel(event.currentTarget.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  handleCreateCategory();
+                }
+              }}
+            />
+            <button type="button" className="btn-primary btn-sm" onClick={handleCreateCategory}>
+              Crear
+            </button>
+            <button
+              type="button"
+              className="btn-ghost btn-sm"
+              onClick={() => {
+                setAddingCategory(false);
+                setNewCategoryLabel("");
+              }}
+            >
+              Cancelar
+            </button>
           </div>
         )}
       </div>
@@ -197,6 +272,8 @@ export function AdultCatalog({
           {filteredCatalog.map((item) => {
             const approved = approvedIds.has(item.id);
             const previewOpen = activePreview?.id === item.id;
+            const isCustomVideo = item.origin === "adult-url";
+            const confirmingDelete = confirmDeleteVideoId === item.id;
             const approvalLabel = approved ? "Quitar aprobación" : "Aprobar";
             const approvalAriaLabel = approved
               ? `Quitar aprobación de ${item.title} para ${state.selectedProfile.label}`
@@ -242,7 +319,9 @@ export function AdultCatalog({
                         </span>
                       )}
                       {item.category && (
-                        <span className="category-tag">{getCategoryLabel(item.category)}</span>
+                        <span className="category-tag">
+                          {getCategoryLabel(item.category, state.categories)}
+                        </span>
                       )}
                     </div>
                   )}
@@ -287,7 +366,45 @@ export function AdultCatalog({
                         {previewAction}
                       </button>
                     )}
+                    {isCustomVideo && !confirmingDelete && (
+                      <button
+                        type="button"
+                        className="btn-danger-ghost"
+                        aria-label={`Eliminar video ${item.title}`}
+                        onClick={() => setConfirmDeleteVideoId(item.id)}
+                      >
+                        <Trash size={17} weight="duotone" aria-hidden="true" />
+                        Eliminar
+                      </button>
+                    )}
                   </div>
+                  {isCustomVideo && confirmingDelete && (
+                    <div className="delete-confirm-bar" role="alert">
+                      <span>¿Eliminar este video del catálogo?</span>
+                      <div className="delete-confirm-actions">
+                        <button
+                          type="button"
+                          className="btn-danger-solid btn-sm"
+                          onClick={() => {
+                            const deleted = onDeleteVideo(item.id);
+                            if (deleted) {
+                              setConfirmDeleteVideoId(null);
+                              if (preview?.itemId === item.id) setPreview(null);
+                            }
+                          }}
+                        >
+                          Sí, eliminar
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-ghost btn-sm"
+                          onClick={() => setConfirmDeleteVideoId(null)}
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </li>
             );

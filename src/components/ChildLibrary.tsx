@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, PlayCircle, Sun } from "@phosphor-icons/react";
-import { VIDEO_CATEGORIES, type VideoCategory } from "../catalog-repository";
+import {
+  VIDEO_CATEGORIES,
+  type VideoCategory,
+  type VideoCategoryOption,
+} from "../catalog-repository";
 import type { SampleItem } from "../library-controller";
 import { VideoCover } from "../VideoCover";
 import { HorizontalShelf } from "./HorizontalShelf";
@@ -10,6 +14,7 @@ export interface ChildLibraryProps {
   profileId: string;
   profileLabel: string;
   items: readonly SampleItem[];
+  categories?: readonly VideoCategoryOption[];
   readError?: string | null;
   onRequestExternalUrl?: (url: string) => void;
   onVideoCompleted?: () => void;
@@ -19,6 +24,7 @@ export function ChildLibrary({
   profileId,
   profileLabel,
   items,
+  categories = VIDEO_CATEGORIES,
   readError = null,
   onRequestExternalUrl,
   onVideoCompleted,
@@ -30,7 +36,7 @@ export function ChildLibrary({
   const opener = useRef<HTMLButtonElement | null>(null);
   const restoreFocus = useRef(false);
   const playableItems = items.filter((item) => item.videoUrl);
-  const availableCategories = VIDEO_CATEGORIES.filter((cat) =>
+  const availableCategories = categories.filter((cat) =>
     playableItems.some((item) => item.category === cat.id),
   );
   const showCategoryTabs = playableItems.length >= 3 && availableCategories.length >= 2;

@@ -217,6 +217,7 @@ export function App({
                   profileId={state.selectedProfile.id}
                   profileLabel={state.selectedProfile.label}
                   items={state.approvedItems}
+                  categories={state.categories}
                   readError={state.readError}
                   onRequestExternalUrl={(url) => setGateAction({ kind: "external-url", url })}
                   onVideoCompleted={() =>
@@ -340,6 +341,21 @@ export function App({
                 controller.remove(itemId);
                 refresh();
               }}
+              onDeleteVideo={(itemId) => {
+                const ok = controller.deleteVideo(itemId);
+                refresh();
+                return ok;
+              }}
+              onAddCategory={(label) => {
+                const created = controller.addCategory(label);
+                refresh();
+                return created;
+              }}
+              onDeleteCategory={(categoryId) => {
+                const ok = controller.deleteCategory(categoryId);
+                refresh();
+                return ok;
+              }}
               onOpenChildMode={launchChildMode}
               onNavigate={setAdultSection}
             />
@@ -380,12 +396,18 @@ export function App({
           {adultSection === "add" && (
             <AddVideoForm
               activeProfileLabel={state.selectedProfile.label}
+              categories={state.categories}
               disabled={state.readError !== null}
               onAddVideo={(input, approveNow) => {
                 const ok = controller.addVideo(input, approveNow);
                 refresh();
                 if (ok) setAdultSection("videos");
                 return ok;
+              }}
+              onAddCategory={(label) => {
+                const created = controller.addCategory(label);
+                refresh();
+                return created;
               }}
             />
           )}
