@@ -1,13 +1,22 @@
 import { useState } from "react";
 import {
+  Basket,
+  Brain,
+  Calculator,
+  Cards,
   CheckCircle,
+  HouseLine,
   LinkSimple,
   ListChecks,
+  PaintBrush,
+  Palette,
+  PencilLine,
   PencilSimple,
   Play,
-  PlusCircle,
-  Basket,
-  Sparkle,
+  PuzzlePiece,
+  Shapes,
+  Stack,
+  TextAa,
   Trash,
 } from "@phosphor-icons/react";
 import type { CatalogItem } from "../catalog-repository";
@@ -21,6 +30,20 @@ import {
 import type { LocalProfile } from "../profile-repository";
 import { ProfileAvatar } from "../VideoCover";
 import { FamilyGameCreator } from "./FamilyGameCreator";
+
+const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
+  "calm-canvas": PaintBrush,
+  "pink-tower": Stack,
+  "sandpaper-trace": PencilLine,
+  "practical-life": HouseLine,
+  "counting-seeds": Calculator,
+  "phonics-letters": TextAa,
+  "pattern-sequence": Brain,
+  "memory-pairs": Cards,
+  "wooden-puzzle": PuzzlePiece,
+  "shape-inset": Shapes,
+  "color-sorting": Palette,
+};
 
 const KIND_LABELS: Record<FamilyGameKind, string> = {
   quiz: "Preguntas",
@@ -50,6 +73,7 @@ export interface AdultGamesCatalogProps {
   onSaveFamilyGame(input: SaveFamilyGameInput): void;
   onDeleteFamilyGame(gameId: string): void;
   onPreviewFamilyGame(game: FamilyGame): void;
+  onPreviewBuiltinGame(gameId: BuiltinGameId): void;
 }
 
 export function AdultGamesCatalog({
@@ -64,6 +88,7 @@ export function AdultGamesCatalog({
   onSaveFamilyGame,
   onDeleteFamilyGame,
   onPreviewFamilyGame,
+  onPreviewBuiltinGame,
 }: AdultGamesCatalogProps) {
   const [creatorKind, setCreatorKind] = useState<FamilyGameKind | null>(null);
   const [editingGame, setEditingGame] = useState<FamilyGame | null>(null);
@@ -92,26 +117,16 @@ export function AdultGamesCatalog({
 
   return (
     <section className="adult-page" aria-labelledby="games-page-title">
-      <div className="page-header page-header--split">
-        <div>
-          <p className="page-kicker">Catálogo de juegos y taller familiar</p>
-          <h2 id="games-page-title">Juegos para {selectedProfile.label}</h2>
-          <p className="page-lead">
-            Elige qué juegos Montessori aparecen en el modo niño y crea tus propios juegos de
-            preguntas, parejas o canastas.
-          </p>
-        </div>
-        <button
-          type="button"
-          className="btn-primary"
-          onClick={() => openNewCreator("quiz")}
-        >
-          <PlusCircle size={19} weight="duotone" aria-hidden="true" />
-          Crear juego
-        </button>
+      <div className="page-header">
+        <p className="page-kicker">Juegos y actividades</p>
+        <h2 id="games-page-title">Juegos para {selectedProfile.label}</h2>
+        <p className="page-lead">
+          Aquí puedes crear tus propios juegos de preguntas, parejas o canastas, y probar o elegir
+          qué actividades Montessori verá {selectedProfile.label} en el modo niño.
+        </p>
       </div>
 
-      {/* Profile selector pills */}
+      {/* Profile selector bar */}
       <div className="profile-selector-bar" role="group" aria-label="Elegir perfil infantil">
         {profiles.map((profile, idx) => {
           const active = profile.id === selectedProfile.id;
@@ -134,8 +149,70 @@ export function AdultGamesCatalog({
           );
         })}
         <span className="profile-selector-summary">
-          {enabledBuiltinIds.length} Montessori · {approvedFamilyCount} familiares activos
+          {approvedFamilyCount} familiares · {enabledBuiltinIds.length} Montessori activos
         </span>
+      </div>
+
+      {/* SECTION 1: CREATE YOUR OWN GAME */}
+      <div className="games-section-block">
+        <div className="games-section-head">
+          <div>
+            <h3>Crea un juego para tu familia</h3>
+            <p className="games-section-desc">
+              Elige una plantilla, llena unas pocas tarjetas y Miralú arma el juego listo para
+              jugar en el modo niño.
+            </p>
+          </div>
+        </div>
+
+        <div className="create-templates-grid">
+          <button
+            type="button"
+            className="create-template-card"
+            onClick={() => openNewCreator("quiz")}
+          >
+            <span className="create-template-icon create-template-icon--honey" aria-hidden="true">
+              <ListChecks size={26} weight="duotone" />
+            </span>
+            <strong>Juego de preguntas</strong>
+            <p>
+              Escribe preguntas sobre un video o tema de casa, agrega respuestas con íconos y marca
+              la correcta.
+            </p>
+            <span className="create-template-cta">Crear preguntas →</span>
+          </button>
+
+          <button
+            type="button"
+            className="create-template-card"
+            onClick={() => openNewCreator("pairs")}
+          >
+            <span className="create-template-icon create-template-icon--sage" aria-hidden="true">
+              <LinkSimple size={26} weight="duotone" />
+            </span>
+            <strong>Unir parejas</strong>
+            <p>
+              Crea parejas que van juntas (ej. Abeja ↔ Flor, Vaca ↔ Muuu o palabras en inglés).
+            </p>
+            <span className="create-template-cta">Crear parejas →</span>
+          </button>
+
+          <button
+            type="button"
+            className="create-template-card"
+            onClick={() => openNewCreator("baskets")}
+          >
+            <span className="create-template-icon create-template-icon--sky" aria-hidden="true">
+              <Basket size={26} weight="duotone" />
+            </span>
+            <strong>Clasificar en 2 canastas</strong>
+            <p>
+              Nombra 2 grupos (ej. Día y Noche, o Frutas y Animales) para que tu hijo ordene cada
+              ficha.
+            </p>
+            <span className="create-template-cta">Crear canastas →</span>
+          </button>
+        </div>
       </div>
 
       {/* Inline creator when opened */}
@@ -154,40 +231,15 @@ export function AdultGamesCatalog({
         />
       )}
 
-      {/* SECTION 1: FAMILY GAMES WORKSHOP */}
+      {/* SECTION 2: FAMILY GAMES LIST */}
       <div className="games-section-block">
         <div className="games-section-head">
           <div>
-            <h3>Taller de juegos de la familia</h3>
-            <p className="field-hint">
-              Crea juegos a tu medida sobre los videos que ven o temas cotidianos de casa.
+            <h3>Juegos creados ({familyGames.length})</h3>
+            <p className="games-section-desc">
+              Pruébalos como si fueras tu hijo, edítalos cuando quieras o actívalos para{" "}
+              {selectedProfile.label}.
             </p>
-          </div>
-          <div className="quick-template-btns">
-            <button
-              type="button"
-              className="btn-secondary btn-sm"
-              onClick={() => openNewCreator("quiz")}
-            >
-              <ListChecks size={16} weight="duotone" aria-hidden="true" />
-              + Preguntas
-            </button>
-            <button
-              type="button"
-              className="btn-secondary btn-sm"
-              onClick={() => openNewCreator("pairs")}
-            >
-              <LinkSimple size={16} weight="duotone" aria-hidden="true" />
-              + Parejas
-            </button>
-            <button
-              type="button"
-              className="btn-secondary btn-sm"
-              onClick={() => openNewCreator("baskets")}
-            >
-              <Basket size={16} weight="duotone" aria-hidden="true" />
-              + 2 canastas
-            </button>
           </div>
         </div>
 
@@ -204,11 +256,30 @@ export function AdultGamesCatalog({
                 className={`family-game-card${approved ? " family-game-card--approved" : ""}`}
               >
                 <div className="family-game-card-top">
-                  <span className="game-kind-pill">
-                    <Sparkle size={14} weight="duotone" aria-hidden="true" />
-                    {KIND_LABELS[game.kind]}
-                  </span>
-                  <span className="game-count-tag">{countLabel(game)}</span>
+                  <div className="family-game-badges">
+                    <span className="game-kind-pill">{KIND_LABELS[game.kind]}</span>
+                    <span className="game-count-tag">{countLabel(game)}</span>
+                  </div>
+                  <div className="family-game-icon-actions">
+                    <button
+                      type="button"
+                      className="icon-action-btn"
+                      aria-label={`Editar ${game.title}`}
+                      title="Editar"
+                      onClick={() => openEditCreator(game)}
+                    >
+                      <PencilSimple size={17} weight="duotone" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-action-btn icon-action-btn--danger"
+                      aria-label={`Eliminar ${game.title}`}
+                      title="Eliminar"
+                      onClick={() => onDeleteFamilyGame(game.id)}
+                    >
+                      <Trash size={17} weight="duotone" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
 
                 <h4>{game.title}</h4>
@@ -216,10 +287,18 @@ export function AdultGamesCatalog({
                   <p className="family-game-desc">{game.description}</p>
                 )}
                 {linkedTitle && (
-                  <p className="family-game-linked">Video: {linkedTitle}</p>
+                  <p className="family-game-linked">Relacionado con: {linkedTitle}</p>
                 )}
 
-                <div className="family-game-actions">
+                <div className="family-game-footer">
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => onPreviewFamilyGame(game)}
+                  >
+                    <Play size={15} weight="fill" aria-hidden="true" />
+                    Probar
+                  </button>
                   <button
                     type="button"
                     className={approved ? "btn-approved btn-sm" : "btn-primary btn-sm"}
@@ -231,35 +310,8 @@ export function AdultGamesCatalog({
                       weight={approved ? "fill" : "duotone"}
                       aria-hidden="true"
                     />
-                    {approved ? `Activo para ${selectedProfile.label}` : `Activar para ${selectedProfile.label}`}
+                    {approved ? "Activo" : "Activar"}
                   </button>
-
-                  <div className="family-game-secondary-actions">
-                    <button
-                      type="button"
-                      className="btn-ghost btn-sm"
-                      onClick={() => onPreviewFamilyGame(game)}
-                    >
-                      <Play size={15} weight="duotone" aria-hidden="true" />
-                      Probar
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-ghost btn-sm"
-                      onClick={() => openEditCreator(game)}
-                    >
-                      <PencilSimple size={15} weight="duotone" aria-hidden="true" />
-                      Editar
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-ghost btn-sm"
-                      aria-label={`Eliminar ${game.title}`}
-                      onClick={() => onDeleteFamilyGame(game.id)}
-                    >
-                      <Trash size={15} weight="duotone" aria-hidden="true" />
-                    </button>
-                  </div>
                 </div>
               </li>
             );
@@ -267,14 +319,15 @@ export function AdultGamesCatalog({
         </ul>
       </div>
 
-      {/* SECTION 2: BUILT-IN MONTESSORI GAMES CATALOG */}
+      {/* SECTION 3: BUILT-IN MONTESSORI ACTIVITIES WITH PREVIEW */}
       <div className="games-section-block">
         <div className="games-section-head">
           <div>
-            <h3>Catálogo Montessori de Miralú ({MONTESSORI_GAME_CATALOG.length})</h3>
-            <p className="field-hint">
-              Activa o pausa cualquier actividad para {selectedProfile.label}. Solo verá las que
-              dejes encendidas.
+            <h3>Actividades Montessori incluidas ({MONTESSORI_GAME_CATALOG.length})</h3>
+            <p className="games-section-desc">
+              Son juegos educativos tranquilos que ya vienen listos en Miralú (sin anuncios ni
+              puntajes). Toca «Probar» en cualquiera para ver de qué se trata, y usa el interruptor
+              para mostrarlo u ocultarlo a {selectedProfile.label}.
             </p>
           </div>
         </div>
@@ -282,26 +335,54 @@ export function AdultGamesCatalog({
         <ul className="builtin-games-grid">
           {MONTESSORI_GAME_CATALOG.map((game) => {
             const enabled = enabledSet.has(game.id);
+            const Icon = BUILTIN_ICONS[game.id];
             return (
               <li
                 key={game.id}
-                className={`builtin-game-row${enabled ? "" : " builtin-game-row--paused"}`}
+                className={`builtin-game-card${enabled ? "" : " builtin-game-card--paused"}`}
               >
-                <div className="builtin-game-info">
-                  <span className="builtin-game-area">{game.area}</span>
-                  <strong>{game.title}</strong>
-                  <p>{game.subtitle}</p>
+                <div className="builtin-game-card-top">
+                  <span
+                    className={`builtin-game-icon builtin-game-icon--${game.tone}`}
+                    aria-hidden="true"
+                  >
+                    <Icon size={26} weight="duotone" />
+                  </span>
+                  <div className="builtin-game-meta">
+                    <span className="builtin-game-area">{game.area}</span>
+                    <h4>{game.title}</h4>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={enabled}
-                  aria-label={`${enabled ? "Desactivar" : "Activar"} ${game.title} para ${selectedProfile.label}`}
-                  className={`calm-switch${enabled ? " calm-switch--on" : ""}`}
-                  onClick={() => onToggleBuiltinGame(game.id, !enabled)}
-                >
-                  <span className="calm-switch-thumb" />
-                </button>
+
+                <p className="builtin-game-desc">{game.subtitle}</p>
+                <span className="builtin-game-badge">{game.badge}</span>
+
+                <div className="builtin-game-footer">
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => onPreviewBuiltinGame(game.id)}
+                  >
+                    <Play size={15} weight="fill" aria-hidden="true" />
+                    Probar juego
+                  </button>
+
+                  <div className="builtin-game-switch-wrap">
+                    <span className="builtin-game-status">
+                      {enabled ? "Visible" : "Oculto"}
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={enabled}
+                      aria-label={`${enabled ? "Ocultar" : "Mostrar"} ${game.title} para ${selectedProfile.label}`}
+                      className={`calm-switch${enabled ? " calm-switch--on" : ""}`}
+                      onClick={() => onToggleBuiltinGame(game.id, !enabled)}
+                    >
+                      <span className="calm-switch-thumb" />
+                    </button>
+                  </div>
+                </div>
               </li>
             );
           })}

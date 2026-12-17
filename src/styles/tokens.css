@@ -109,6 +109,8 @@ button:disabled {
 
 .btn-primary,
 .btn-secondary,
+.btn-approved,
+.btn-ghost,
 .btn-warm,
 .preview-toggle {
   display: inline-flex;
@@ -168,6 +170,28 @@ button:disabled {
 .preview-toggle:hover:not(:disabled) {
   background: var(--bg-surface-soft);
   border-color: rgba(34, 48, 41, 0.28);
+}
+
+.btn-approved {
+  background: var(--bg-sage);
+  color: var(--forest);
+  border: 1.5px solid rgba(36, 79, 68, 0.24);
+}
+
+.btn-approved:hover:not(:disabled) {
+  background: #dcebe2;
+  border-color: var(--forest);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1.5px solid transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg-surface-soft);
+  color: var(--ink);
 }
 
 .text-link-btn {

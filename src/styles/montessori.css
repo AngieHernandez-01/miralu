@@ -1351,14 +1351,14 @@
   margin: 0 0 0.9rem;
   font-size: 1.25rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--ink);
 }
 
 .family-player-stage {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  max-width: 720px;
+  max-width: 700px;
   margin: 0 auto;
 }
 
@@ -1370,15 +1370,15 @@
   gap: 0.65rem;
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--ink-soft);
 }
 
 .family-quiz-prompt {
   margin: 0;
-  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
   line-height: 1.35;
   text-align: center;
-  color: var(--text-main);
+  color: var(--ink);
 }
 
 .family-quiz-options {
@@ -1397,14 +1397,13 @@
   min-height: 78px;
   padding: 1rem 1.2rem;
   border-radius: 22px;
-  border: 2px solid var(--border-soft);
+  border: 2px solid var(--border);
   background: var(--bg-surface);
-  color: var(--text-main);
+  color: var(--ink);
   font-family: inherit;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 800;
-  cursor: pointer;
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-sm);
   transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
 }
 
@@ -1412,24 +1411,24 @@
 .family-pair-card:hover:not(:disabled),
 .family-basket-btn:hover {
   transform: translateY(-2px);
-  border-color: var(--accent-pine);
+  border-color: var(--forest);
 }
 
 .family-quiz-option--correct,
 .family-pair-card--matched {
-  border-color: var(--accent-pine);
-  background: rgba(155, 196, 174, 0.28);
-  color: var(--accent-pine);
+  border-color: var(--forest);
+  background: var(--bg-sage);
+  color: var(--forest);
 }
 
 .family-quiz-option--retry {
   border-color: #d99b66;
-  background: rgba(244, 204, 114, 0.22);
+  background: rgba(244, 204, 114, 0.25);
 }
 
 .family-pair-card--selected {
-  border-color: var(--accent-pine);
-  box-shadow: 0 0 0 3px rgba(36, 79, 68, 0.16);
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px rgba(36, 79, 68, 0.18);
 }
 
 .family-option-emoji {
@@ -1457,19 +1456,19 @@
   margin: 0.25rem auto;
   padding: 1.5rem 2.2rem;
   border-radius: 28px;
-  border: 2px solid var(--border-soft);
+  border: 2px solid var(--border);
   background: var(--bg-surface);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-md);
   min-width: 220px;
 }
 
 .family-basket-token--ok {
-  border-color: var(--accent-pine);
-  background: rgba(155, 196, 174, 0.25);
+  border-color: var(--forest);
+  background: var(--bg-sage);
 }
 
 .family-token-emoji {
@@ -1479,7 +1478,7 @@
 
 .family-token-label {
   font-size: 1.35rem;
-  color: var(--text-main);
+  color: var(--ink);
 }
 
 .family-baskets-row {
@@ -1491,7 +1490,7 @@
 .family-basket-btn {
   flex-direction: column;
   min-height: 112px;
-  font-size: 1.2rem;
+  font-size: 1.18rem;
 }
 
 .family-gentle-hint {
@@ -1503,7 +1502,7 @@
 }
 
 .family-gentle-hint--ok {
-  color: var(--accent-pine);
+  color: var(--forest);
 }
 
 .family-game-celebration {
@@ -1519,8 +1518,8 @@
   width: 76px;
   height: 76px;
   border-radius: 50%;
-  background: rgba(244, 204, 114, 0.3);
-  color: var(--accent-pine);
+  background: rgba(244, 204, 114, 0.35);
+  color: var(--forest);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1529,11 +1528,12 @@
 .family-game-celebration h3 {
   margin: 0;
   font-size: 1.65rem;
+  color: var(--ink);
 }
 
 .family-game-celebration p {
   margin: 0;
-  color: var(--text-muted);
+  color: var(--ink-soft);
   max-width: 420px;
 }
 

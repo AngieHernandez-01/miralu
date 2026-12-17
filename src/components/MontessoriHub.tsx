@@ -48,6 +48,24 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "color-sorting": Palette,
 };
 
+export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId }) {
+  return (
+    <>
+      {gameId === "calm-canvas" && <CalmStudioCanvas />}
+      {gameId === "pink-tower" && <PinkTowerGame />}
+      {gameId === "sandpaper-trace" && <SandpaperTraceGame />}
+      {gameId === "practical-life" && <PracticalLifeGame />}
+      {gameId === "counting-seeds" && <CountingSeedsGame />}
+      {gameId === "phonics-letters" && <PhonicsLettersGame />}
+      {gameId === "pattern-sequence" && <PatternSequenceGame />}
+      {gameId === "memory-pairs" && <MemoryPairsGame />}
+      {gameId === "wooden-puzzle" && <WoodenPuzzleGame />}
+      {gameId === "shape-inset" && <ShapeInsetGame />}
+      {gameId === "color-sorting" && <ColorSortingGame />}
+    </>
+  );
+}
+
 export interface MontessoriHubProps {
   profileLabel: string;
   enabledBuiltinIds?: readonly BuiltinGameId[];
@@ -95,17 +113,7 @@ export function MontessoriHub({
           <ArrowLeft size={22} weight="bold" aria-hidden="true" />
           Volver a actividades
         </button>
-        {activeBuiltinId === "calm-canvas" && <CalmStudioCanvas />}
-        {activeBuiltinId === "pink-tower" && <PinkTowerGame />}
-        {activeBuiltinId === "sandpaper-trace" && <SandpaperTraceGame />}
-        {activeBuiltinId === "practical-life" && <PracticalLifeGame />}
-        {activeBuiltinId === "counting-seeds" && <CountingSeedsGame />}
-        {activeBuiltinId === "phonics-letters" && <PhonicsLettersGame />}
-        {activeBuiltinId === "pattern-sequence" && <PatternSequenceGame />}
-        {activeBuiltinId === "memory-pairs" && <MemoryPairsGame />}
-        {activeBuiltinId === "wooden-puzzle" && <WoodenPuzzleGame />}
-        {activeBuiltinId === "shape-inset" && <ShapeInsetGame />}
-        {activeBuiltinId === "color-sorting" && <ColorSortingGame />}
+        <BuiltinMontessoriActivity gameId={activeBuiltinId} />
       </section>
     );
   }

@@ -4,6 +4,8 @@ import type { ApprovalRepository } from "./approval-repository";
 import type { CatalogRepository } from "./catalog-repository";
 import {
   createMemoryGamesRepository,
+  MONTESSORI_GAME_CATALOG,
+  type BuiltinGameId,
   type FamilyGame,
   type GamesRepository,
 } from "./games-repository";
@@ -34,7 +36,7 @@ import {
 } from "./components/AdultNavigation";
 import { ChildLibrary } from "./components/ChildLibrary";
 import { MiraluLogo } from "./components/MiraluLogo";
-import { MontessoriHub } from "./components/MontessoriHub";
+import { BuiltinMontessoriActivity, MontessoriHub } from "./components/MontessoriHub";
 import { FamilyGamePlayer } from "./components/montessori/FamilyGamePlayer";
 import { ParentalMathModal } from "./components/ParentalMathModal";
 import { ProfilesManager } from "./components/ProfilesManager";
@@ -77,7 +79,9 @@ export function App({
       gamesRepository ??
       createMemoryGamesRepository(controller.snapshot().profiles.map((p) => p.id)),
   );
-  const [previewFamilyGame, setPreviewFamilyGame] = useState<FamilyGame | null>(null);
+  const [previewGame, setPreviewGame] = useState<
+    { kind: "family"; game: FamilyGame } | { kind: "builtin"; gameId: BuiltinGameId } | null
+  >(null);
   const [theme, setTheme] = useState(() => themeRepo.getPreferences());
   const [adultSection, setAdultSection] = useState<AdultSection>(initialAdultSection);
   const [childTab, setChildTab] = useState<"videos" | "activities">("videos");
@@ -356,7 +360,8 @@ export function App({
                 gamesRepo.deleteFamilyGame(gameId);
                 refresh();
               }}
-              onPreviewFamilyGame={(game) => setPreviewFamilyGame(game)}
+              onPreviewFamilyGame={(game) => setPreviewGame({ kind: "family", game })}
+              onPreviewBuiltinGame={(gameId) => setPreviewGame({ kind: "builtin", gameId })}
             />
           )}
 
@@ -416,29 +421,44 @@ export function App({
 
       <MobileBottomNav section={adultSection} onChangeSection={setAdultSection} />
 
-      {previewFamilyGame && (
+      {previewGame && (
         <div
           className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Vista previa del juego: ${previewFamilyGame.title}`}
+          onClick={() => setPreviewGame(null)}
         >
-          <div className="modal-card modal-card--wide">
-            <div className="modal-header">
+          <div
+            className="preview-modal preview-modal--game"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="game-preview-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="preview-modal-header">
               <div>
-                <p className="page-kicker">Vista previa adulta</p>
-                <h3>{previewFamilyGame.title}</h3>
+                <p className="page-kicker">Vista previa para adultos</p>
+                <h3 id="game-preview-modal-title">
+                  {previewGame.kind === "family"
+                    ? previewGame.game.title
+                    : (MONTESSORI_GAME_CATALOG.find((g) => g.id === previewGame.gameId)
+                        ?.title ?? "Actividad Montessori")}
+                </h3>
               </div>
               <button
                 type="button"
-                className="btn-ghost btn-sm"
-                onClick={() => setPreviewFamilyGame(null)}
+                className="btn-secondary btn-sm"
+                onClick={() => setPreviewGame(null)}
               >
-                <X size={18} weight="bold" aria-hidden="true" />
+                <X size={16} weight="bold" aria-hidden="true" />
                 Cerrar
               </button>
             </div>
-            <FamilyGamePlayer game={previewFamilyGame} />
+            <div className="preview-modal-game-body">
+              {previewGame.kind === "family" ? (
+                <FamilyGamePlayer game={previewGame.game} />
+              ) : (
+                <BuiltinMontessoriActivity gameId={previewGame.gameId} />
+              )}
+            </div>
           </div>
         </div>
       )}
