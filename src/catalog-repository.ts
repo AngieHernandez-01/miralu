@@ -106,6 +106,17 @@ export interface AddVideoInput {
   parentGuide?: readonly string[];
 }
 
+export interface UpdateVideoInput {
+  title?: string;
+  activityPrompt?: string;
+  creator?: string;
+  coverTheme?: CoverTheme;
+  durationLabel?: string;
+  category?: VideoCategory;
+  seriesTitle?: string;
+  episodeNumber?: number;
+}
+
 export interface ParsedVideoUrl {
   sourceKind: VideoSourceKind;
   videoUrl: string;
@@ -116,9 +127,11 @@ export interface ParsedVideoUrl {
 export interface CatalogRepository {
   listCustomItems(): readonly CatalogItem[];
   addItem(input: AddVideoInput): CatalogItem;
+  updateItem(itemId: string, input: UpdateVideoInput): CatalogItem;
   deleteItem(itemId: string): boolean;
   listCategories(): readonly VideoCategoryOption[];
   addCategory(label: string): VideoCategoryOption;
+  renameCategory(categoryId: string, newLabel: string): VideoCategoryOption;
   deleteCategory(categoryId: string): boolean;
 }
 
@@ -442,6 +455,107 @@ function createValidatedCategory(
   return { id, label, isCustom: true };
 }
 
+function applyVideoUpdate(
+  existing: CatalogItem,
+  input: UpdateVideoInput,
+  allCategories: readonly VideoCategoryOption[],
+): CatalogItem {
+  const title =
+    input.title !== undefined
+      ? normalizeOptionalText(input.title, existing.title, "El título", 80)
+      : existing.title;
+  const activityPrompt =
+    input.activityPrompt !== undefined
+      ? normalizeOptionalText(
+          input.activityPrompt,
+          DEFAULT_ACTIVITY_PROMPT,
+          "La actividad sin pantalla",
+          160,
+        )
+      : existing.activityPrompt;
+  const creator =
+    input.creator !== undefined
+      ? normalizeOptionalText(
+          input.creator,
+          existing.creator ?? "Agregado por la familia",
+          "La fuente",
+          80,
+        )
+      : existing.creator;
+  const coverTheme: CoverTheme =
+    input.coverTheme !== undefined && isValidTheme(input.coverTheme)
+      ? input.coverTheme
+      : existing.coverTheme ?? "linen";
+  const category: VideoCategory =
+    input.category !== undefined && isValidCategory(input.category, allCategories)
+      ? input.category
+      : existing.category ?? "familia";
+
+  const next: CatalogItem = {
+    ...existing,
+    title,
+    activityPrompt,
+    creator,
+    coverTheme,
+    category,
+  };
+
+  if (input.durationLabel !== undefined) {
+    const trimmedDuration = input.durationLabel.trim();
+    if (trimmedDuration.length > 0) {
+      next.durationLabel = normalizeOptionalText(trimmedDuration, "", "La duración", 32);
+    } else {
+      delete next.durationLabel;
+    }
+  }
+
+  if (input.seriesTitle !== undefined) {
+    const trimmedSeries = input.seriesTitle.trim();
+    if (trimmedSeries.length > 0) {
+      next.seriesTitle = normalizeOptionalText(trimmedSeries, "", "El nombre de la serie", 60);
+    } else {
+      delete next.seriesTitle;
+      delete next.episodeNumber;
+    }
+  }
+
+  if (input.episodeNumber !== undefined || next.seriesTitle) {
+    if (!next.seriesTitle) {
+      delete next.episodeNumber;
+    } else if (input.episodeNumber !== undefined) {
+      const ep = normalizeEpisodeNumber(input.episodeNumber);
+      if (ep !== undefined) next.episodeNumber = ep;
+      else delete next.episodeNumber;
+    }
+  }
+
+  return next;
+}
+
+function renameValidatedCategory(
+  categoryId: string,
+  rawLabel: string,
+  allCategories: readonly VideoCategoryOption[],
+): VideoCategoryOption {
+  if (BUILTIN_CATEGORY_IDS.has(categoryId)) {
+    throw new CatalogValidationError("Las categorías base de Miralú no se pueden renombrar.");
+  }
+  const existing = allCategories.find((c) => c.id === categoryId);
+  if (!existing) {
+    throw new CatalogValidationError("No se encontró la categoría seleccionada.");
+  }
+  const label = normalizeCategoryLabel(rawLabel);
+  const normalizedTarget = label.toLocaleLowerCase("es");
+  if (
+    allCategories.some(
+      (c) => c.id !== categoryId && c.label.toLocaleLowerCase("es") === normalizedTarget,
+    )
+  ) {
+    throw new CatalogValidationError(`Ya existe una categoría llamada "${label}".`);
+  }
+  return { ...existing, label, isCustom: true };
+}
+
 export function createLocalCatalogRepository(storage: CatalogStorage): CatalogRepository {
   const readCustomCategories = () => decodeCustomCategories(storage.getItem(CATEGORIES_STORAGE_KEY));
   const readAllCategories = () => [...VIDEO_CATEGORIES, ...readCustomCategories()];
@@ -467,6 +581,17 @@ export function createLocalCatalogRepository(storage: CatalogStorage): CatalogRe
       writeItems([...current, item]);
       return item;
     },
+    updateItem(itemId, input) {
+      const allCategories = readAllCategories();
+      const current = decodeItems(storage.getItem(STORAGE_KEY), allCategories);
+      const index = current.findIndex((entry) => entry.id === itemId);
+      if (index === -1) {
+        throw new CatalogValidationError("No se encontró el video seleccionado.");
+      }
+      const updated = applyVideoUpdate(current[index], input, allCategories);
+      writeItems(current.map((entry, idx) => (idx === index ? updated : entry)));
+      return updated;
+    },
     deleteItem(itemId) {
       const current = readItems();
       const next = current.filter((entry) => entry.id !== itemId);
@@ -482,6 +607,16 @@ export function createLocalCatalogRepository(storage: CatalogStorage): CatalogRe
       const created = createValidatedCategory(label, [...VIDEO_CATEGORIES, ...custom]);
       writeCustomCategories([...custom, created]);
       return created;
+    },
+    renameCategory(categoryId, newLabel) {
+      const custom = readCustomCategories();
+      const updated = renameValidatedCategory(
+        categoryId,
+        newLabel,
+        [...VIDEO_CATEGORIES, ...custom],
+      );
+      writeCustomCategories(custom.map((c) => (c.id === categoryId ? updated : c)));
+      return updated;
     },
     deleteCategory(categoryId) {
       if (BUILTIN_CATEGORY_IDS.has(categoryId)) {
@@ -524,6 +659,15 @@ export function createMemoryCatalogRepository(
       items = [...items, item];
       return item;
     },
+    updateItem(itemId, input) {
+      const index = items.findIndex((entry) => entry.id === itemId);
+      if (index === -1) {
+        throw new CatalogValidationError("No se encontró el video seleccionado.");
+      }
+      const updated = applyVideoUpdate(items[index], input, allCategories());
+      items = items.map((entry, idx) => (idx === index ? updated : entry));
+      return updated;
+    },
     deleteItem(itemId) {
       const next = items.filter((entry) => entry.id !== itemId);
       if (next.length === items.length) return false;
@@ -535,6 +679,11 @@ export function createMemoryCatalogRepository(
       const created = createValidatedCategory(label, allCategories());
       customCategories = [...customCategories, created];
       return created;
+    },
+    renameCategory(categoryId, newLabel) {
+      const updated = renameValidatedCategory(categoryId, newLabel, allCategories());
+      customCategories = customCategories.map((c) => (c.id === categoryId ? updated : c));
+      return updated;
     },
     deleteCategory(categoryId) {
       if (BUILTIN_CATEGORY_IDS.has(categoryId)) {

@@ -33,6 +33,7 @@ export interface ProfileRepository {
   listProfiles(): readonly LocalProfile[];
   createProfile(displayName: string, color?: ProfileColor): LocalProfile;
   renameProfile(profileId: string, displayName: string): LocalProfile;
+  deleteProfile(profileId: string): boolean;
   setProfileColor(profileId: string, color: ProfileColor): LocalProfile;
   updateProfileSettings(
     profileId: string,
@@ -172,11 +173,20 @@ export function createLocalProfileRepository(
         throw new ProfileValidationError("No se encontró el perfil seleccionado.");
       }
       const existing = profiles[index];
-      const updated: LocalProfile = { id: profileId, label: displayName };
-      if (existing.color) updated.color = existing.color;
+      const updated: LocalProfile = { ...existing, id: profileId, label: displayName };
       const next = profiles.map((profile, idx) => (idx === index ? updated : profile));
       write(next);
       return updated;
+    },
+    deleteProfile(profileId) {
+      const profiles = read();
+      if (profiles.length <= 1) {
+        throw new ProfileValidationError("Debe quedar al menos un perfil infantil en Miralú.");
+      }
+      const next = profiles.filter((profile) => profile.id !== profileId);
+      if (next.length === profiles.length) return false;
+      write(next);
+      return true;
     },
     setProfileColor(profileId, color) {
       if (!isValidProfileColor(color)) {

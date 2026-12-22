@@ -2,15 +2,15 @@ import { useState } from "react";
 import {
   Baby,
   Clock,
-  DeviceTablet,
   FilmStrip,
   Moon,
   PencilSimple,
   PlusCircle,
   ShieldCheck,
   Sun,
+  Trash,
 } from "@phosphor-icons/react";
-import type { LibrarySnapshot } from "../library-controller";
+import type { LibrarySnapshot, LocalProfile } from "../library-controller";
 import {
   PROFILE_COLOR_OPTIONS,
   type AgeStage,
@@ -24,6 +24,7 @@ import {
 import type { ThemeMode, ThemePreferences } from "../theme-repository";
 import { ProfileAvatar } from "../VideoCover";
 import type { AdultSection } from "./AdultHome";
+import { CalmModal } from "./CalmModal";
 import { HorizontalShelf } from "./HorizontalShelf";
 
 export interface ProfilesManagerProps {
@@ -38,6 +39,7 @@ export interface ProfilesManagerProps {
   onSelectProfile(profileId: string): void;
   onCreateProfile(displayName: string, color?: ProfileColor): boolean;
   onRenameProfile(profileId: string, displayName: string): boolean;
+  onDeleteProfile(profileId: string): boolean;
   onChangeProfileColor(profileId: string, color: ProfileColor): boolean;
   onUpdateProfileSettings(
     profileId: string,
@@ -59,6 +61,7 @@ export function ProfilesManager({
   onSelectProfile,
   onCreateProfile,
   onRenameProfile,
+  onDeleteProfile,
   onChangeProfileColor,
   onUpdateProfileSettings,
   onOpenChildMode,
@@ -68,6 +71,7 @@ export function ProfilesManager({
   const [newProfileColor, setNewProfileColor] = useState<ProfileColor>("sage");
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
+  const [profileToDelete, setProfileToDelete] = useState<LocalProfile | null>(null);
 
   const customHours = Math.floor(customMinutes / 60);
   const customMins = customMinutes % 60;
@@ -156,19 +160,33 @@ export function ProfilesManager({
                     </div>
                   )}
                   {!isEditing && (
-                    <button
-                      type="button"
-                      className="profile-edit-btn"
-                      disabled={state.readError !== null}
-                      aria-label={`Renombrar ${profile.label}`}
-                      onClick={() => {
-                        setEditingProfileId(profile.id);
-                        setEditingName(profile.label);
-                      }}
-                    >
-                      <PencilSimple size={17} weight="duotone" aria-hidden="true" />
-                      <span>Renombrar</span>
-                    </button>
+                    <div className="profile-header-actions">
+                      <button
+                        type="button"
+                        className="profile-edit-btn"
+                        disabled={state.readError !== null}
+                        aria-label={`Renombrar ${profile.label}`}
+                        onClick={() => {
+                          setEditingProfileId(profile.id);
+                          setEditingName(profile.label);
+                        }}
+                      >
+                        <PencilSimple size={17} weight="duotone" aria-hidden="true" />
+                        <span>Renombrar</span>
+                      </button>
+                      {state.profiles.length > 1 && (
+                        <button
+                          type="button"
+                          className="icon-action-btn icon-action-btn--danger"
+                          disabled={state.readError !== null}
+                          aria-label={`Eliminar perfil ${profile.label}`}
+                          title={`Eliminar perfil ${profile.label}`}
+                          onClick={() => setProfileToDelete(profile)}
+                        >
+                          <Trash size={16} weight="duotone" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
 
@@ -456,20 +474,43 @@ export function ProfilesManager({
             </div>
           </div>
         </div>
-
-        {/* 5. Pairing Roadmap */}
-        <div className="surface-card pairing-roadmap-card">
-          <div className="pairing-roadmap-icon" aria-hidden="true">
-            <DeviceTablet size={28} weight="duotone" />
-          </div>
-          <div>
-            <h3>Vincular tablet o celular del niño (próximamente)</h3>
-            <p>
-              Cuando conectemos las cuentas en Supabase, aquí podrás generar un código único para vincular cada dispositivo a un solo perfil y revocarlo en un clic.
-            </p>
-          </div>
-        </div>
       </div>
+
+      {profileToDelete && (
+        <CalmModal
+          kicker="Eliminar perfil infantil"
+          title={profileToDelete.label}
+          titleId="delete-profile-modal-title"
+          onClose={() => setProfileToDelete(null)}
+        >
+          <div className="delete-modal-body">
+            <p className="section-subtitle">
+              Se eliminará este perfil y su lista de videos aprobados en este dispositivo. Los videos del catálogo familiar seguirán intactos.
+            </p>
+            <div className="delete-modal-actions">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setProfileToDelete(null)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="btn-danger-solid"
+                onClick={() => {
+                  if (onDeleteProfile(profileToDelete.id)) {
+                    setProfileToDelete(null);
+                  }
+                }}
+              >
+                <Trash size={17} weight="duotone" aria-hidden="true" />
+                Sí, eliminar perfil
+              </button>
+            </div>
+          </div>
+        </CalmModal>
+      )}
     </section>
   );
 }

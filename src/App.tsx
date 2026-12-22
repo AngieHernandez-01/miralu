@@ -19,8 +19,10 @@ import {
 import {
   createRoutineSession,
   isRoutineEnded,
+  loadRoutinePreferences,
   recordVideoCompleted,
   routineRemainingLabel,
+  saveRoutinePreferences,
   type RoutinePresetId,
   type RoutineSession,
 } from "./session-routine";
@@ -94,14 +96,34 @@ export function App({
   const [previewGame, setPreviewGame] = useState<
     { kind: "family"; game: FamilyGame } | { kind: "builtin"; gameId: BuiltinGameId } | null
   >(null);
+  const [childRelatedGame, setChildRelatedGame] = useState<FamilyGame | null>(null);
   const [theme, setTheme] = useState(() => themeRepo.getPreferences());
   const [adultSection, setAdultSection] = useState<AdultSection>(initialAdultSection);
   const [childTab, setChildTab] = useState<"videos" | "activities">("videos");
-  const [routinePreset, setRoutinePreset] = useState<RoutinePresetId>("unlimited");
-  const [customMinutes, setCustomMinutes] = useState<number>(15);
-  const [routineSession, setRoutineSession] = useState<RoutineSession>(() =>
-    createRoutineSession("unlimited"),
+  const [initialRoutine] = useState(() =>
+    loadRoutinePreferences(typeof window !== "undefined" ? window.localStorage : null),
   );
+  const [routinePreset, setRoutinePreset] = useState<RoutinePresetId>(initialRoutine.presetId);
+  const [customMinutes, setCustomMinutes] = useState<number>(initialRoutine.customMinutes);
+  const [routineSession, setRoutineSession] = useState<RoutineSession>(() =>
+    createRoutineSession(initialRoutine.presetId, Date.now(), initialRoutine.customMinutes),
+  );
+
+  const updateRoutinePreset = (presetId: RoutinePresetId) => {
+    setRoutinePreset(presetId);
+    saveRoutinePreferences(typeof window !== "undefined" ? window.localStorage : null, {
+      presetId,
+      customMinutes,
+    });
+  };
+
+  const updateCustomMinutes = (minutes: number) => {
+    setCustomMinutes(minutes);
+    saveRoutinePreferences(typeof window !== "undefined" ? window.localStorage : null, {
+      presetId: routinePreset,
+      customMinutes: minutes,
+    });
+  };
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [gateAction, setGateAction] = useState<
     | { kind: "exit-child" }
@@ -218,11 +240,17 @@ export function App({
                   profileLabel={state.selectedProfile.label}
                   items={state.approvedItems}
                   categories={state.categories}
+                  approvedFamilyGames={
+                    montessoriAllowed
+                      ? gamesRepo.listApprovedFamilyGames(state.selectedProfile.id)
+                      : []
+                  }
                   readError={state.readError}
                   onRequestExternalUrl={(url) => setGateAction({ kind: "external-url", url })}
                   onVideoCompleted={() =>
                     setRoutineSession((current) => recordVideoCompleted(current))
                   }
+                  onOpenRelatedGame={(game) => setChildRelatedGame(game)}
                 />
               ) : (
                 <MontessoriHub
@@ -234,6 +262,18 @@ export function App({
               )}
             </main>
           </>
+        )}
+
+        {childRelatedGame && (
+          <CalmModal
+            wide
+            kicker="Juego sobre este video"
+            title={childRelatedGame.title}
+            titleId="child-related-game-title"
+            onClose={() => setChildRelatedGame(null)}
+          >
+            <FamilyGamePlayer game={childRelatedGame} />
+          </CalmModal>
         )}
 
         {gateAction && (
@@ -341,6 +381,11 @@ export function App({
                 controller.remove(itemId);
                 refresh();
               }}
+              onUpdateVideo={(itemId, input) => {
+                const ok = controller.updateVideo(itemId, input);
+                refresh();
+                return ok;
+              }}
               onDeleteVideo={(itemId) => {
                 const ok = controller.deleteVideo(itemId);
                 refresh();
@@ -350,6 +395,11 @@ export function App({
                 const created = controller.addCategory(label);
                 refresh();
                 return created;
+              }}
+              onRenameCategory={(categoryId, newLabel) => {
+                const ok = controller.renameCategory(categoryId, newLabel);
+                refresh();
+                return ok;
               }}
               onDeleteCategory={(categoryId) => {
                 const ok = controller.deleteCategory(categoryId);
@@ -418,8 +468,8 @@ export function App({
               theme={theme}
               routinePreset={routinePreset}
               customMinutes={customMinutes}
-              onChangeRoutinePreset={setRoutinePreset}
-              onChangeCustomMinutes={setCustomMinutes}
+              onChangeRoutinePreset={updateRoutinePreset}
+              onChangeCustomMinutes={updateCustomMinutes}
               onChangeAdultTheme={(mode) => setTheme(themeRepo.setAdultTheme(mode))}
               onChangeChildTheme={(mode) => setTheme(themeRepo.setChildTheme(mode))}
               onSelectProfile={(profileId) => {
@@ -433,6 +483,11 @@ export function App({
               }}
               onRenameProfile={(profileId, displayName) => {
                 const ok = controller.renameProfile(profileId, displayName);
+                refresh();
+                return ok;
+              }}
+              onDeleteProfile={(profileId) => {
+                const ok = controller.deleteProfile(profileId);
                 refresh();
                 return ok;
               }}

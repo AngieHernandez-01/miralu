@@ -5,6 +5,7 @@ import {
   type VideoCategory,
   type VideoCategoryOption,
 } from "../catalog-repository";
+import type { FamilyGame } from "../games-repository";
 import type { SampleItem } from "../library-controller";
 import { VideoCover } from "../VideoCover";
 import { HorizontalShelf } from "./HorizontalShelf";
@@ -15,9 +16,11 @@ export interface ChildLibraryProps {
   profileLabel: string;
   items: readonly SampleItem[];
   categories?: readonly VideoCategoryOption[];
+  approvedFamilyGames?: readonly FamilyGame[];
   readError?: string | null;
   onRequestExternalUrl?: (url: string) => void;
   onVideoCompleted?: () => void;
+  onOpenRelatedGame?: (game: FamilyGame) => void;
 }
 
 export function ChildLibrary({
@@ -25,9 +28,11 @@ export function ChildLibrary({
   profileLabel,
   items,
   categories = VIDEO_CATEGORIES,
+  approvedFamilyGames = [],
   readError = null,
   onRequestExternalUrl,
   onVideoCompleted,
+  onOpenRelatedGame,
 }: ChildLibraryProps) {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<VideoCategory | "all">("all");
@@ -182,6 +187,15 @@ export function ChildLibrary({
                 context="child"
                 onRequestExternalUrl={onRequestExternalUrl}
                 onPlaybackComplete={onVideoCompleted}
+                relatedGame={(() => {
+                  if (!onOpenRelatedGame) return undefined;
+                  const match = approvedFamilyGames.find(
+                    (g) => g.relatedVideoId === activeItem.id,
+                  );
+                  return match
+                    ? { title: match.title, onPlay: () => onOpenRelatedGame(match) }
+                    : undefined;
+                })()}
               />
             </div>
           )}

@@ -149,4 +149,41 @@ describe("catalog URL repository", () => {
     const reloaded = createLocalCatalogRepository(storage);
     expect(reloaded.listCustomItems()[0]?.category).toBe("familia");
   });
+
+  it("updates an existing custom video and renames custom categories cleanly", () => {
+    const storage = memoryStorage();
+    const repo = createLocalCatalogRepository(storage);
+
+    const cat = repo.addCategory("Matematicas");
+    const renamedCat = repo.renameCategory(cat.id, "Matemáticas");
+    expect(renamedCat.label).toBe("Matemáticas");
+    expect(() => repo.renameCategory("naturaleza", "Otro")).toThrow(CatalogValidationError);
+
+    const added = repo.addItem({
+      videoUrl: "https://youtu.be/abc123XYZ_-",
+      title: "Contando",
+      category: cat.id,
+      coverTheme: "linen",
+    });
+
+    const updated = repo.updateItem(added.id, {
+      title: "Contando con bloques",
+      durationLabel: "4:15",
+      coverTheme: "numbers",
+      seriesTitle: "Números",
+      episodeNumber: 1,
+      activityPrompt: "Cuenta cinco bloques de madera.",
+    });
+
+    expect(updated.id).toBe(added.id);
+    expect(updated.title).toBe("Contando con bloques");
+    expect(updated.durationLabel).toBe("4:15");
+    expect(updated.coverTheme).toBe("numbers");
+    expect(updated.seriesTitle).toBe("Números");
+    expect(updated.episodeNumber).toBe(1);
+
+    const reloaded = createLocalCatalogRepository(storage);
+    expect(reloaded.listCustomItems()[0]).toEqual(updated);
+    expect(reloaded.listCategories().find((c) => c.id === cat.id)?.label).toBe("Matemáticas");
+  });
 });

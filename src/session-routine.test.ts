@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   createRoutineSession,
   isRoutineEnded,
+  loadRoutinePreferences,
   recordVideoCompleted,
   ROUTINE_PRESETS,
   routineRemainingLabel,
+  saveRoutinePreferences,
 } from "./session-routine";
 
 describe("calm screen-time routine", () => {
@@ -47,5 +49,24 @@ describe("calm screen-time routine", () => {
 
     expect(createRoutineSession("custom-minutes", 0, 0).maxMinutes).toBe(1);
     expect(createRoutineSession("custom-minutes", 0, 999).maxMinutes).toBe(240);
+  });
+
+  it("persists and reloads routine preferences safely from storage", () => {
+    let raw: string | null = null;
+    const storage = {
+      getItem: () => raw,
+      setItem: (_k: string, v: string) => {
+        raw = v;
+      },
+    };
+    expect(loadRoutinePreferences(storage)).toEqual({
+      presetId: "unlimited",
+      customMinutes: 15,
+    });
+    saveRoutinePreferences(storage, { presetId: "custom-minutes", customMinutes: 90 });
+    expect(loadRoutinePreferences(storage)).toEqual({
+      presetId: "custom-minutes",
+      customMinutes: 90,
+    });
   });
 });

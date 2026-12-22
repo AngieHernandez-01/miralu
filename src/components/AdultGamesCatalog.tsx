@@ -32,6 +32,7 @@ import {
   type SaveFamilyGameInput,
 } from "../games-repository";
 import type { LocalProfile } from "../profile-repository";
+import { CalmModal } from "./CalmModal";
 import { FamilyGameCreator } from "./FamilyGameCreator";
 import { HorizontalShelf } from "./HorizontalShelf";
 import { ProfileSwitcherBar } from "./ProfileSwitcherBar";
@@ -101,6 +102,7 @@ export function AdultGamesCatalog({
 }: AdultGamesCatalogProps) {
   const [creatorKind, setCreatorKind] = useState<FamilyGameKind | null>(null);
   const [editingGame, setEditingGame] = useState<FamilyGame | null>(null);
+  const [gameToDelete, setGameToDelete] = useState<FamilyGame | null>(null);
 
   const enabledSet = new Set(enabledBuiltinIds);
   const approvedFamilyCount = familyGames.filter((g) =>
@@ -270,7 +272,7 @@ export function AdultGamesCatalog({
                       className="icon-action-btn icon-action-btn--danger"
                       aria-label={`Eliminar ${game.title}`}
                       title="Eliminar"
-                      onClick={() => onDeleteFamilyGame(game.id)}
+                      onClick={() => setGameToDelete(game)}
                     >
                       <Trash size={17} weight="duotone" aria-hidden="true" />
                     </button>
@@ -386,6 +388,41 @@ export function AdultGamesCatalog({
           </ul>
         </HorizontalShelf>
       </div>
+
+      {gameToDelete && (
+        <CalmModal
+          kicker="Eliminar juego familiar"
+          title={gameToDelete.title}
+          titleId="delete-game-modal-title"
+          onClose={() => setGameToDelete(null)}
+        >
+          <div className="delete-modal-body">
+            <p className="section-subtitle">
+              Este juego se quitará del taller familiar y dejará de aparecer en el modo niño.
+            </p>
+            <div className="delete-modal-actions">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setGameToDelete(null)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="btn-danger-solid"
+                onClick={() => {
+                  onDeleteFamilyGame(gameToDelete.id);
+                  setGameToDelete(null);
+                }}
+              >
+                <Trash size={17} weight="duotone" aria-hidden="true" />
+                Sí, eliminar juego
+              </button>
+            </div>
+          </div>
+        </CalmModal>
+      )}
     </section>
   );
 }

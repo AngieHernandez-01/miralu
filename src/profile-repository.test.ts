@@ -93,4 +93,31 @@ describe("local profile repository", () => {
     const reloaded = createLocalProfileRepository(storage);
     expect(reloaded.listProfiles().find((p) => p.id === created.id)?.color).toBe("honey");
   });
+
+  it("preserves montessoriEnabled and ageStage when renaming a profile", () => {
+    const storage = memoryStorage();
+    const repo = createLocalProfileRepository(storage);
+    const id = LOCAL_PROFILES[0].id;
+
+    repo.setProfileColor(id, "sky");
+    repo.updateProfileSettings(id, { montessoriEnabled: false, ageStage: "4-5" });
+    const renamed = repo.renameProfile(id, "Luna María");
+
+    expect(renamed.label).toBe("Luna María");
+    expect(renamed.color).toBe("sky");
+    expect(renamed.montessoriEnabled).toBe(false);
+    expect(renamed.ageStage).toBe("4-5");
+  });
+
+  it("deletes a profile while refusing to delete the last remaining profile", () => {
+    const storage = memoryStorage();
+    const repo = createLocalProfileRepository(storage);
+
+    expect(repo.deleteProfile(LOCAL_PROFILES[1].id)).toBe(true);
+    expect(repo.listProfiles().map((p) => p.id)).toEqual([LOCAL_PROFILES[0].id]);
+
+    // Cannot delete the last profile
+    expect(() => repo.deleteProfile(LOCAL_PROFILES[0].id)).toThrow();
+    expect(repo.listProfiles()).toHaveLength(1);
+  });
 });

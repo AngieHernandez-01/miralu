@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from "react";
-import { ArrowSquareOut, CheckCircle, PaintBrush } from "@phosphor-icons/react";
+import { ArrowSquareOut, CheckCircle, PaintBrush, PuzzlePiece } from "@phosphor-icons/react";
 import type { SampleItem } from "../library-controller";
 import { activityIsVisible, transitionPlayback } from "../playback-state";
 
@@ -8,6 +8,7 @@ export interface VideoPlayerProps {
   context: "adult" | "child";
   onRequestExternalUrl?: (url: string) => void;
   onPlaybackComplete?: () => void;
+  relatedGame?: { title: string; onPlay(): void };
 }
 
 export function VideoPlayer({
@@ -15,6 +16,7 @@ export function VideoPlayer({
   context,
   onRequestExternalUrl,
   onPlaybackComplete,
+  relatedGame,
 }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playbackStatus, dispatch] = useReducer(transitionPlayback, "ready");
@@ -75,6 +77,16 @@ export function VideoPlayer({
               <p className="activity-celebration-text">
                 <strong>Actividad sin pantalla:</strong> {item.activityPrompt}
               </p>
+              {relatedGame && (
+                <button
+                  type="button"
+                  className="btn-warm related-game-cta"
+                  onClick={relatedGame.onPlay}
+                >
+                  <PuzzlePiece size={20} weight="duotone" aria-hidden="true" />
+                  Jugar: {relatedGame.title}
+                </button>
+              )}
             </div>
           </div>
         )}

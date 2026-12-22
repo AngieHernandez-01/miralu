@@ -80,6 +80,65 @@ export function isRoutineEnded(session: RoutineSession, nowMs: number = Date.now
   return false;
 }
 
+export interface RoutinePreferences {
+  presetId: RoutinePresetId;
+  customMinutes: number;
+}
+
+export type RoutineStorage = Pick<Storage, "getItem" | "setItem">;
+
+const ROUTINE_STORAGE_KEY = "miralu.routine.v1";
+const VALID_ROUTINE_PRESETS = new Set<string>([
+  "unlimited",
+  "videos-1",
+  "videos-2",
+  "minutes-10",
+  "minutes-15",
+  "minutes-20",
+  "custom-minutes",
+]);
+
+export function loadRoutinePreferences(storage?: RoutineStorage | null): RoutinePreferences {
+  const fallback: RoutinePreferences = { presetId: "unlimited", customMinutes: 15 };
+  if (!storage) return fallback;
+  try {
+    const raw = storage.getItem(ROUTINE_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return fallback;
+    const record = parsed as Record<string, unknown>;
+    const presetId =
+      typeof record.presetId === "string" && VALID_ROUTINE_PRESETS.has(record.presetId)
+        ? (record.presetId as RoutinePresetId)
+        : "unlimited";
+    const customMinutes =
+      typeof record.customMinutes === "number"
+        ? clampCustomMinutes(record.customMinutes)
+        : 15;
+    return { presetId, customMinutes };
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveRoutinePreferences(
+  storage: RoutineStorage | null | undefined,
+  prefs: RoutinePreferences,
+): void {
+  if (!storage) return;
+  try {
+    storage.setItem(
+      ROUTINE_STORAGE_KEY,
+      JSON.stringify({
+        presetId: VALID_ROUTINE_PRESETS.has(prefs.presetId) ? prefs.presetId : "unlimited",
+        customMinutes: clampCustomMinutes(prefs.customMinutes),
+      }),
+    );
+  } catch {
+    // Ignore storage write errors in restricted browsing contexts
+  }
+}
+
 export function routineRemainingLabel(
   session: RoutineSession,
   nowMs: number = Date.now(),

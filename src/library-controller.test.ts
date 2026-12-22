@@ -153,4 +153,32 @@ describe("local library controller", () => {
     expect(controller.deleteCategory(created!.id)).toBe(true);
     expect(controller.snapshot().categories.some((c) => c.id === created!.id)).toBe(false);
   });
+
+  it("updates custom videos, renames custom categories, and deletes non-last profiles", () => {
+    const controller = createLocalLibraryController(memoryRepository());
+    const cat = controller.addCategory("Musica");
+    expect(cat).not.toBeNull();
+    expect(controller.renameCategory(cat!.id, "Música")).toBe(true);
+    expect(controller.snapshot().categories.find((c) => c.id === cat!.id)?.label).toBe("Música");
+
+    controller.addVideo(
+      {
+        title: "Canción",
+        videoUrl: "https://youtu.be/abc123XYZ_-",
+        category: cat!.id,
+      },
+      true,
+    );
+    const added = controller.snapshot().catalog.find((i) => i.title === "Canción")!;
+    expect(controller.updateVideo(added.id, { title: "Canción de cuna", durationLabel: "2:10" })).toBe(true);
+    expect(controller.snapshot().catalog.find((i) => i.id === added.id)?.title).toBe("Canción de cuna");
+    expect(controller.snapshot().approvedItems.some((i) => i.id === added.id)).toBe(true);
+
+    // Delete second profile cleanly
+    expect(controller.deleteProfile(LOCAL_PROFILES[1].id)).toBe(true);
+    expect(controller.snapshot().profiles).toHaveLength(1);
+    // Deleting the last profile fails gracefully
+    expect(controller.deleteProfile(LOCAL_PROFILES[0].id)).toBe(false);
+    expect(controller.snapshot().feedback?.kind).toBe("error");
+  });
 });

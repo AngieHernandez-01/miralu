@@ -3,7 +3,9 @@ import {
   Baby,
   CheckCircle,
   Folders,
+  MagnifyingGlass,
   PaintBrush,
+  PencilSimple,
   Plus,
   PlusCircle,
   Trash,
@@ -11,12 +13,15 @@ import {
   XCircle,
 } from "@phosphor-icons/react";
 import {
+  COVER_THEME_OPTIONS,
   type CatalogItem,
+  type CoverTheme,
+  type UpdateVideoInput,
   type VideoCategory,
   type VideoCategoryOption,
 } from "../catalog-repository";
 import type { LibrarySnapshot } from "../library-controller";
-import { ProfileAvatar } from "../VideoCover";
+import { ProfileAvatar, VideoCover } from "../VideoCover";
 import type { AdultSection } from "./AdultHome";
 import { CalmModal } from "./CalmModal";
 import { CatalogVideoCard } from "./CatalogVideoCard";
@@ -30,8 +35,10 @@ export interface AdultCatalogProps {
   onSelectProfile(profileId: string): void;
   onApprove(itemId: string): void;
   onRemove(itemId: string): void;
+  onUpdateVideo(itemId: string, input: UpdateVideoInput): boolean;
   onDeleteVideo(itemId: string): boolean;
   onAddCategory(label: string): VideoCategoryOption | null;
+  onRenameCategory(categoryId: string, newLabel: string): boolean;
   onDeleteCategory(categoryId: string): boolean;
   onOpenChildMode(profileId: string): void;
   onNavigate(section: AdultSection): void;
@@ -42,8 +49,10 @@ export function AdultCatalog({
   onSelectProfile,
   onApprove,
   onRemove,
+  onUpdateVideo,
   onDeleteVideo,
   onAddCategory,
+  onRenameCategory,
   onDeleteCategory,
   onOpenChildMode,
   onNavigate,
@@ -51,9 +60,20 @@ export function AdultCatalog({
   const [preview, setPreview] = useState<{ profileId: string; itemId: string } | null>(null);
   const [filter, setFilter] = useState<CatalogFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState<VideoCategory | "all">("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [categoriesModalOpen, setCategoriesModalOpen] = useState(false);
   const [newCategoryLabel, setNewCategoryLabel] = useState("");
+  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
+  const [editingCategoryLabel, setEditingCategoryLabel] = useState("");
   const [videoToDelete, setVideoToDelete] = useState<CatalogItem | null>(null);
+  const [editingVideo, setEditingVideo] = useState<CatalogItem | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDuration, setEditDuration] = useState("");
+  const [editActivity, setEditActivity] = useState("");
+  const [editCategory, setEditCategory] = useState<VideoCategory>("familia");
+  const [editSeries, setEditSeries] = useState("");
+  const [editEpisode, setEditEpisode] = useState("");
+  const [editCover, setEditCover] = useState<CoverTheme>("linen");
 
   const approvedIds = new Set(state.approvedItems.map((item) => item.id));
   const activePreview =
@@ -65,15 +85,19 @@ export function AdultCatalog({
     if (preview && preview.profileId !== state.selectedProfile.id) setPreview(null);
   }, [preview, state.selectedProfile.id]);
 
-  // Filter bar shows ONLY clean filter pills for categories that exist
   const availableCategories = state.categories.filter(
     (cat) => cat.isCustom || state.catalog.some((item) => item.category === cat.id),
   );
 
+  const normalizedQuery = searchQuery.trim().toLocaleLowerCase("es");
   const filteredCatalog = state.catalog.filter((item) => {
     if (filter === "approved" && !approvedIds.has(item.id)) return false;
     if (filter === "unapproved" && approvedIds.has(item.id)) return false;
     if (categoryFilter !== "all" && item.category !== categoryFilter) return false;
+    if (normalizedQuery) {
+      const haystack = `${item.title} ${item.seriesTitle ?? ""} ${item.creator ?? ""}`.toLocaleLowerCase("es");
+      if (!haystack.includes(normalizedQuery)) return false;
+    }
     return true;
   });
 
@@ -82,6 +106,17 @@ export function AdultCatalog({
     if (created) {
       setNewCategoryLabel("");
     }
+  };
+
+  const openEditVideoModal = (item: CatalogItem) => {
+    setEditingVideo(item);
+    setEditTitle(item.title);
+    setEditDuration(item.durationLabel ?? "");
+    setEditActivity(item.activityPrompt);
+    setEditCategory(item.category ?? "familia");
+    setEditSeries(item.seriesTitle ?? "");
+    setEditEpisode(item.episodeNumber !== undefined ? String(item.episodeNumber) : "");
+    setEditCover(item.coverTheme ?? "linen");
   };
 
   return (
@@ -158,27 +193,53 @@ export function AdultCatalog({
       </div>
 
       <div className="catalog-filters-stack">
-        <div className="filter-bar" role="group" aria-label="Filtrar por aprobación">
-          {(
-            [
-              { id: "all", label: `Todos (${state.catalog.length})` },
-              { id: "approved", label: `Aprobados (${state.approvedItems.length})` },
-              {
-                id: "unapproved",
-                label: `Sin aprobar (${Math.max(0, state.catalog.length - state.approvedItems.length)})`,
-              },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={`filter-pill${filter === tab.id ? " filter-pill--active" : ""}`}
-              aria-pressed={filter === tab.id}
-              onClick={() => setFilter(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div className="catalog-search-row">
+          <div className="filter-bar" role="group" aria-label="Filtrar por aprobación">
+            {(
+              [
+                { id: "all", label: `Todos (${state.catalog.length})` },
+                { id: "approved", label: `Aprobados (${state.approvedItems.length})` },
+                {
+                  id: "unapproved",
+                  label: `Sin aprobar (${Math.max(0, state.catalog.length - state.approvedItems.length)})`,
+                },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`filter-pill${filter === tab.id ? " filter-pill--active" : ""}`}
+                aria-pressed={filter === tab.id}
+                onClick={() => setFilter(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="adult-search-box">
+            <MagnifyingGlass size={17} weight="duotone" aria-hidden="true" className="adult-search-icon" />
+            <label htmlFor="adult-catalog-search" className="sr-only">
+              Buscar en el catálogo familiar
+            </label>
+            <input
+              id="adult-catalog-search"
+              type="search"
+              placeholder="Buscar video, serie o canal..."
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.currentTarget.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="adult-search-clear"
+                aria-label="Limpiar búsqueda"
+                onClick={() => setSearchQuery("")}
+              >
+                <X size={14} weight="bold" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
 
         {availableCategories.length > 0 && (
@@ -215,6 +276,7 @@ export function AdultCatalog({
             onClick={() => {
               setFilter("all");
               setCategoryFilter("all");
+              setSearchQuery("");
             }}
           >
             Ver todo el catálogo
@@ -247,6 +309,7 @@ export function AdultCatalog({
                           )
                       : undefined
                   }
+                  onEdit={isCustomVideo ? () => openEditVideoModal(item) : undefined}
                   onDelete={isCustomVideo ? () => setVideoToDelete(item) : undefined}
                 />
               );
@@ -263,11 +326,13 @@ export function AdultCatalog({
           onClose={() => {
             setCategoriesModalOpen(false);
             setNewCategoryLabel("");
+            setEditingCategoryId(null);
+            setEditingCategoryLabel("");
           }}
         >
           <div className="categories-modal-body">
             <p className="section-subtitle">
-              Crea categorías propias para organizar tus videos (por ejemplo, Matemáticas, Educación o Música).
+              Crea, renombra o elimina categorías propias para organizar tus videos (por ejemplo, Matemáticas, Educación o Música).
             </p>
             <form
               className="categories-create-row"
@@ -293,36 +358,231 @@ export function AdultCatalog({
             <ul className="categories-manager-list">
               {state.categories.map((cat) => {
                 const count = state.catalog.filter((item) => item.category === cat.id).length;
+                const isRenaming = editingCategoryId === cat.id;
                 return (
                   <li key={cat.id} className="categories-manager-row">
-                    <div>
-                      <strong>{cat.label}</strong>
-                      <span className="categories-manager-meta">
-                        {count} {count === 1 ? "video" : "videos"}
-                        {!cat.isCustom ? " · Base de Miralú" : " · Personalizada"}
-                      </span>
-                    </div>
-                    {cat.isCustom && (
-                      <button
-                        type="button"
-                        className="btn-danger-ghost btn-sm"
-                        aria-label={`Eliminar categoría ${cat.label}`}
-                        onClick={() => {
-                          const deleted = onDeleteCategory(cat.id);
-                          if (deleted && categoryFilter === cat.id) {
-                            setCategoryFilter("all");
+                    {isRenaming ? (
+                      <form
+                        className="categories-rename-form"
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          if (onRenameCategory(cat.id, editingCategoryLabel)) {
+                            setEditingCategoryId(null);
+                            setEditingCategoryLabel("");
                           }
                         }}
                       >
-                        <Trash size={15} weight="duotone" aria-hidden="true" />
-                        Eliminar
-                      </button>
+                        <input
+                          type="text"
+                          maxLength={32}
+                          aria-label={`Nuevo nombre para ${cat.label}`}
+                          value={editingCategoryLabel}
+                          onChange={(event) => setEditingCategoryLabel(event.currentTarget.value)}
+                        />
+                        <button type="submit" className="btn-primary btn-sm">
+                          Guardar
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-ghost btn-sm"
+                          onClick={() => {
+                            setEditingCategoryId(null);
+                            setEditingCategoryLabel("");
+                          }}
+                        >
+                          Cancelar
+                        </button>
+                      </form>
+                    ) : (
+                      <>
+                        <div>
+                          <strong>{cat.label}</strong>
+                          <span className="categories-manager-meta">
+                            {count} {count === 1 ? "video" : "videos"}
+                            {!cat.isCustom ? " · Base de Miralú" : " · Personalizada"}
+                          </span>
+                        </div>
+                        {cat.isCustom && (
+                          <div className="categories-manager-actions">
+                            <button
+                              type="button"
+                              className="btn-secondary btn-sm"
+                              aria-label={`Renombrar categoría ${cat.label}`}
+                              onClick={() => {
+                                setEditingCategoryId(cat.id);
+                                setEditingCategoryLabel(cat.label);
+                              }}
+                            >
+                              <PencilSimple size={15} weight="duotone" aria-hidden="true" />
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-danger-ghost btn-sm"
+                              aria-label={`Eliminar categoría ${cat.label}`}
+                              onClick={() => {
+                                const deleted = onDeleteCategory(cat.id);
+                                if (deleted && categoryFilter === cat.id) {
+                                  setCategoryFilter("all");
+                                }
+                              }}
+                            >
+                              <Trash size={15} weight="duotone" aria-hidden="true" />
+                              Eliminar
+                            </button>
+                          </div>
+                        )}
+                      </>
                     )}
                   </li>
                 );
               })}
             </ul>
           </div>
+        </CalmModal>
+      )}
+
+      {editingVideo && (
+        <CalmModal
+          wide
+          kicker="Editar video familiar"
+          title={editingVideo.title}
+          titleId="edit-video-modal-title"
+          onClose={() => setEditingVideo(null)}
+        >
+          <form
+            className="edit-video-modal-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const parsedEp = Number.parseInt(editEpisode, 10);
+              const ok = onUpdateVideo(editingVideo.id, {
+                title: editTitle,
+                durationLabel: editDuration,
+                activityPrompt: editActivity,
+                category: editCategory,
+                seriesTitle: editSeries,
+                episodeNumber:
+                  editSeries.trim() && Number.isFinite(parsedEp) && parsedEp > 0
+                    ? parsedEp
+                    : undefined,
+                coverTheme: editCover,
+              });
+              if (ok) setEditingVideo(null);
+            }}
+          >
+            <div className="field-row">
+              <div className="field-group">
+                <label htmlFor="edit-video-title">Nombre del video</label>
+                <input
+                  id="edit-video-title"
+                  type="text"
+                  maxLength={80}
+                  value={editTitle}
+                  onChange={(event) => setEditTitle(event.currentTarget.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="edit-video-duration">Duración</label>
+                <input
+                  id="edit-video-duration"
+                  type="text"
+                  maxLength={32}
+                  placeholder="Ej. 3:45"
+                  value={editDuration}
+                  onChange={(event) => setEditDuration(event.currentTarget.value)}
+                />
+              </div>
+            </div>
+
+            <div className="field-row">
+              <div className="field-group">
+                <label htmlFor="edit-video-category">Categoría</label>
+                <select
+                  id="edit-video-category"
+                  value={editCategory}
+                  onChange={(event) => setEditCategory(event.currentTarget.value)}
+                >
+                  {state.categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field-group">
+                <label htmlFor="edit-video-series">Serie (opcional)</label>
+                <input
+                  id="edit-video-series"
+                  type="text"
+                  maxLength={60}
+                  placeholder="Ej. Pequeño Jardín"
+                  value={editSeries}
+                  onChange={(event) => setEditSeries(event.currentTarget.value)}
+                />
+              </div>
+            </div>
+
+            {editSeries.trim().length > 0 && (
+              <div className="field-group">
+                <label htmlFor="edit-video-episode">Número de capítulo (opcional)</label>
+                <input
+                  id="edit-video-episode"
+                  type="number"
+                  min={1}
+                  max={99}
+                  value={editEpisode}
+                  onChange={(event) => setEditEpisode(event.currentTarget.value)}
+                />
+              </div>
+            )}
+
+            <div className="field-group">
+              <label htmlFor="edit-video-activity">Actividad al terminar</label>
+              <input
+                id="edit-video-activity"
+                type="text"
+                maxLength={160}
+                value={editActivity}
+                onChange={(event) => setEditActivity(event.currentTarget.value)}
+              />
+            </div>
+
+            <div className="field-group">
+              <span className="field-label">Portada Montessori</span>
+              <div className="cover-theme-grid" role="group" aria-label="Elegir portada">
+                {COVER_THEME_OPTIONS.map((themeOption) => {
+                  const active = editCover === themeOption.id;
+                  return (
+                    <button
+                      key={themeOption.id}
+                      type="button"
+                      className={`cover-theme-option${active ? " cover-theme-option--active" : ""}`}
+                      aria-pressed={active}
+                      onClick={() => setEditCover(themeOption.id)}
+                    >
+                      <span className="cover-theme-thumb">
+                        <VideoCover itemId={`edit-thumb-${themeOption.id}`} theme={themeOption.id} />
+                      </span>
+                      <span className="cover-theme-name">{themeOption.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="delete-modal-actions">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setEditingVideo(null)}
+              >
+                Cancelar
+              </button>
+              <button type="submit" className="btn-primary">
+                Guardar cambios
+              </button>
+            </div>
+          </form>
         </CalmModal>
       )}
 

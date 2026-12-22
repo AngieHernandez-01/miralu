@@ -1,4 +1,4 @@
-import { CheckCircle, Eye, Trash, XCircle } from "@phosphor-icons/react";
+import { CheckCircle, Eye, PencilSimple, Trash, XCircle } from "@phosphor-icons/react";
 import {
   getCategoryLabel,
   type CatalogItem,
@@ -15,6 +15,7 @@ export interface CatalogVideoCardProps {
   readError: string | null;
   onToggleApproval(): void;
   onTogglePreview?(): void;
+  onEdit?(): void;
   onDelete?(): void;
 }
 
@@ -35,6 +36,7 @@ export function CatalogVideoCard({
   readError,
   onToggleApproval,
   onTogglePreview,
+  onEdit,
   onDelete,
 }: CatalogVideoCardProps) {
   const approvalLabel = approved ? "Quitar aprobación" : "Aprobar";
@@ -76,16 +78,31 @@ export function CatalogVideoCard({
           </span>
           <span className="origin-badge">{originLabel}</span>
         </div>
-        {onDelete && (
-          <button
-            type="button"
-            className="catalog-card-trash"
-            aria-label={`Eliminar video ${item.title}`}
-            title={`Eliminar "${item.title}"`}
-            onClick={onDelete}
-          >
-            <Trash size={16} weight="duotone" aria-hidden="true" />
-          </button>
+        {(onEdit || onDelete) && (
+          <div className="catalog-card-media-actions">
+            {onEdit && (
+              <button
+                type="button"
+                className="catalog-card-icon-btn"
+                aria-label={`Editar video ${item.title}`}
+                title={`Editar "${item.title}"`}
+                onClick={onEdit}
+              >
+                <PencilSimple size={16} weight="duotone" aria-hidden="true" />
+              </button>
+            )}
+            {onDelete && (
+              <button
+                type="button"
+                className="catalog-card-icon-btn catalog-card-icon-btn--danger"
+                aria-label={`Eliminar video ${item.title}`}
+                title={`Eliminar "${item.title}"`}
+                onClick={onDelete}
+              >
+                <Trash size={16} weight="duotone" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         )}
       </div>
 

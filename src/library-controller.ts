@@ -15,6 +15,7 @@ import type {
   AddVideoInput,
   CatalogItem,
   CatalogRepository,
+  UpdateVideoInput,
   VideoCategoryOption,
 } from "./catalog-repository";
 import {
@@ -385,6 +386,40 @@ export class LocalLibraryController {
     }
   }
 
+  deleteProfile(profileId: string): boolean {
+    try {
+      const target = this.profileRepository.listProfiles().find((p) => p.id === profileId);
+      const deleted = this.profileRepository.deleteProfile(profileId);
+      if (!deleted) return false;
+      // Clean up approvals for the removed profile
+      try {
+        const ids = this.repository.listApprovedMediaIds(profileId);
+        for (const mediaId of ids) {
+          this.repository.remove(profileId, mediaId);
+        }
+      } catch {
+        // Ignore cleanup failure
+      }
+      const remaining = this.profileRepository.listProfiles();
+      if (this.selectedProfileId === profileId && remaining.length > 0) {
+        this.selectedProfileId = remaining[0].id;
+      }
+      this.feedback = {
+        kind: "status",
+        message: `Perfil "${target?.label ?? ""}" eliminado de este dispositivo.`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof ProfileValidationError
+          ? error.message
+          : "No se pudo eliminar el perfil.",
+      };
+      return false;
+    }
+  }
+
   addVideo(input: AddVideoInput, approveForSelectedProfile = false): boolean {
     try {
       const created = this.catalogRepository.addItem(input);
@@ -404,6 +439,35 @@ export class LocalLibraryController {
         message: error instanceof CatalogValidationError
           ? error.message
           : "No se pudo guardar el video en este dispositivo.",
+      };
+      return false;
+    }
+  }
+
+  updateVideo(itemId: string, input: UpdateVideoInput): boolean {
+    const customItem = this.catalogRepository
+      .listCustomItems()
+      .find((entry) => entry.id === itemId);
+    if (!customItem) {
+      this.feedback = {
+        kind: "error",
+        message: "Solo se pueden editar los videos que agregaste desde tu familia.",
+      };
+      return false;
+    }
+    try {
+      const updated = this.catalogRepository.updateItem(itemId, input);
+      this.feedback = {
+        kind: "status",
+        message: `"${updated.title}" actualizado en el catálogo local.`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof CatalogValidationError
+          ? error.message
+          : "No se pudo actualizar el video en este dispositivo.",
       };
       return false;
     }
@@ -461,6 +525,25 @@ export class LocalLibraryController {
           : "No se pudo crear la categoría.",
       };
       return null;
+    }
+  }
+
+  renameCategory(categoryId: string, newLabel: string): boolean {
+    try {
+      const updated = this.catalogRepository.renameCategory(categoryId, newLabel);
+      this.feedback = {
+        kind: "status",
+        message: `Categoría renombrada a "${updated.label}".`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof CatalogValidationError
+          ? error.message
+          : "No se pudo renombrar la categoría.",
+      };
+      return false;
     }
   }
 

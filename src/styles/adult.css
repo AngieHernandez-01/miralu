@@ -612,30 +612,136 @@
   background: #983628;
 }
 
-.catalog-card-trash {
+.catalog-card-media-actions {
   position: absolute;
   right: 0.7rem;
   bottom: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.catalog-card-icon-btn {
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  border: 1px solid rgba(180, 68, 52, 0.25);
+  border: 1px solid var(--border);
   background: rgba(255, 253, 249, 0.94);
-  color: #a93b2a;
+  color: var(--forest);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   backdrop-filter: blur(8px);
   box-shadow: var(--shadow-sm);
-  transition: background-color 140ms ease, transform 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
 }
 
-.catalog-card-trash:hover {
-  background: #b44434;
+.catalog-card-icon-btn:hover {
+  background: var(--forest);
   color: #fffdf9;
   border-color: transparent;
   transform: scale(1.06);
+}
+
+.catalog-card-icon-btn--danger {
+  border-color: rgba(180, 68, 52, 0.25);
+  color: #a93b2a;
+}
+
+.catalog-card-icon-btn--danger:hover {
+  background: #b44434;
+  color: #fffdf9;
+}
+
+.catalog-search-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.adult-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 220px;
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+.adult-search-icon {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.adult-search-box input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.45rem 2.2rem 0.45rem 2.45rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface);
+  font-size: 0.88rem;
+}
+
+.adult-search-clear {
+  position: absolute;
+  right: 0.55rem;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.adult-search-clear:hover {
+  background: var(--bg-soft);
+  color: var(--ink);
+}
+
+.categories-manager-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.categories-rename-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.categories-rename-form input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.edit-video-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.profile-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.related-game-cta {
+  margin-top: 0.75rem;
 }
 
 .categories-modal-body {
