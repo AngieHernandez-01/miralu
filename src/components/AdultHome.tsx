@@ -1,4 +1,13 @@
-import { Baby, FilmStrip, LinkSimple, Sun } from "@phosphor-icons/react";
+import {
+  Baby,
+  BookOpenText,
+  ChatCircleDots,
+  FilmStrip,
+  LinkSimple,
+  PuzzlePiece,
+  Sun,
+} from "@phosphor-icons/react";
+import { formatDiaryDayLabel, type DiaryEntry } from "../diary-repository";
 import type { LibrarySnapshot } from "../library-controller";
 import seedAwakensCover from "../assets/covers/la-semilla-que-despierta.jpg";
 import { ProfileAvatar, VideoCover } from "../VideoCover";
@@ -7,6 +16,8 @@ export type AdultSection = "home" | "videos" | "games" | "add" | "profiles" | "d
 
 export interface AdultHomeProps {
   state: LibrarySnapshot;
+  recentDiaryEntries?: readonly DiaryEntry[];
+  onClearDiary?(profileId: string): void;
   onSelectProfile(profileId: string): void;
   onOpenChildMode(profileId: string): void;
   onNavigate(section: AdultSection): void;
@@ -14,10 +25,16 @@ export interface AdultHomeProps {
 
 export function AdultHome({
   state,
+  recentDiaryEntries = [],
+  onClearDiary,
   onSelectProfile,
   onOpenChildMode,
   onNavigate,
 }: AdultHomeProps) {
+  const latestConversationTip = recentDiaryEntries.find(
+    (entry) => entry.conversationTip,
+  )?.conversationTip;
+
   return (
     <section className="adult-section" aria-labelledby="adult-home-title">
       <div className="home-hero-card">
@@ -105,6 +122,71 @@ export function AdultHome({
             );
           })}
         </ul>
+      </div>
+
+      {/* Calm Family Diary (no scores, no streaks — just gentle conversation prompts) */}
+      <div className="home-block">
+        <div className="surface-card calm-diary-card">
+          <div className="calm-diary-head">
+            <div className="calm-diary-title-row">
+              <span className="settings-icon-badge" aria-hidden="true">
+                <BookOpenText size={22} weight="duotone" />
+              </span>
+              <div>
+                <h3>Diario tranquilo de {state.selectedProfile.label}</h3>
+                <p className="field-hint">
+                  Momentos recientes en el modo niño para conversar en familia (sin puntajes ni rachas).
+                </p>
+              </div>
+            </div>
+            {recentDiaryEntries.length > 0 && onClearDiary && (
+              <button
+                type="button"
+                className="inline-link-btn"
+                onClick={() => onClearDiary(state.selectedProfile.id)}
+              >
+                Limpiar diario
+              </button>
+            )}
+          </div>
+
+          {recentDiaryEntries.length === 0 ? (
+            <p className="calm-diary-empty">
+              Cuando {state.selectedProfile.label} vea un video o juegue una actividad en el modo niño, aparecerá aquí un resumen suave para que puedan conversar juntos después.
+            </p>
+          ) : (
+            <>
+              <ul className="calm-diary-list">
+                {recentDiaryEntries.slice(0, 6).map((entry) => (
+                  <li key={entry.id} className="calm-diary-item">
+                    <span className="calm-diary-icon" aria-hidden="true">
+                      {entry.kind === "video" ? (
+                        <FilmStrip size={16} weight="duotone" />
+                      ) : (
+                        <PuzzlePiece size={16} weight="duotone" />
+                      )}
+                    </span>
+                    <span className="calm-diary-text">
+                      <strong>{entry.kind === "video" ? "Vio" : "Jugó"}</strong> {entry.title}
+                    </span>
+                    <span className="calm-diary-day">
+                      {formatDiaryDayLabel(entry.timestampMs)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              {latestConversationTip && (
+                <div className="calm-diary-tip">
+                  <ChatCircleDots size={20} weight="duotone" aria-hidden="true" />
+                  <p>
+                    <strong>Idea para conversar hoy:</strong> {latestConversationTip}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       <div className="how-it-works-strip" aria-label="Cómo funciona Miralú">

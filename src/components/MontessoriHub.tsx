@@ -98,12 +98,14 @@ export interface MontessoriHubProps {
   profileLabel: string;
   enabledBuiltinIds?: readonly BuiltinGameId[];
   familyGames?: readonly FamilyGame[];
+  onGameOpened?: (game: { id: string; title: string }) => void;
 }
 
 export function MontessoriHub({
   profileLabel,
   enabledBuiltinIds,
   familyGames = [],
+  onGameOpened,
 }: MontessoriHubProps) {
   const [activeBuiltinId, setActiveBuiltinId] = useState<BuiltinGameId | null>(null);
   const [activeFamilyGameId, setActiveFamilyGameId] = useState<string | null>(null);
@@ -197,7 +199,10 @@ export function MontessoriHub({
                   <button
                     type="button"
                     className={`montessori-card montessori-card--${tone}`}
-                    onClick={() => setActiveFamilyGameId(game.id)}
+                    onClick={() => {
+                      setActiveFamilyGameId(game.id);
+                      onGameOpened?.({ id: game.id, title: game.title });
+                    }}
                   >
                     <div className="montessori-card-top">
                       <span className="montessori-card-icon" aria-hidden="true">
@@ -247,7 +252,10 @@ export function MontessoriHub({
                   <button
                     type="button"
                     className={`montessori-card montessori-card--${card.tone}`}
-                    onClick={() => setActiveBuiltinId(card.id)}
+                    onClick={() => {
+                      setActiveBuiltinId(card.id);
+                      onGameOpened?.({ id: card.id, title: card.title });
+                    }}
                   >
                     <div className="montessori-card-top">
                       <span className="montessori-card-icon" aria-hidden="true">

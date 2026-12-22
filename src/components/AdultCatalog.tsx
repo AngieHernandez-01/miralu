@@ -35,6 +35,7 @@ export interface AdultCatalogProps {
   onSelectProfile(profileId: string): void;
   onApprove(itemId: string): void;
   onRemove(itemId: string): void;
+  onSetSeriesApproval(seriesTitle: string, approved: boolean): boolean;
   onUpdateVideo(itemId: string, input: UpdateVideoInput): boolean;
   onDeleteVideo(itemId: string): boolean;
   onAddCategory(label: string): VideoCategoryOption | null;
@@ -49,6 +50,7 @@ export function AdultCatalog({
   onSelectProfile,
   onApprove,
   onRemove,
+  onSetSeriesApproval,
   onUpdateVideo,
   onDeleteVideo,
   onAddCategory,
@@ -88,6 +90,28 @@ export function AdultCatalog({
   const availableCategories = state.categories.filter(
     (cat) => cat.isCustom || state.catalog.some((item) => item.category === cat.id),
   );
+
+  // Build 1-click series summary for series with 2+ episodes
+  const seriesGroups = (() => {
+    const map = new Map<string, CatalogItem[]>();
+    for (const item of state.catalog) {
+      if (!item.seriesTitle) continue;
+      const list = map.get(item.seriesTitle) ?? [];
+      list.push(item);
+      map.set(item.seriesTitle, list);
+    }
+    return [...map.entries()]
+      .filter(([, items]) => items.length >= 2)
+      .map(([seriesTitle, items]) => {
+        const approvedCount = items.filter((item) => approvedIds.has(item.id)).length;
+        return {
+          seriesTitle,
+          totalCount: items.length,
+          approvedCount,
+          allApproved: approvedCount === items.length,
+        };
+      });
+  })();
 
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase("es");
   const filteredCatalog = state.catalog.filter((item) => {
@@ -261,6 +285,31 @@ export function AdultCatalog({
                 onClick={() => setCategoryFilter(cat.id)}
               >
                 {cat.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {seriesGroups.length > 0 && (
+          <div className="series-quick-bar" aria-label="Aprobar series completas">
+            <span className="series-quick-label">Series:</span>
+            {seriesGroups.map((group) => (
+              <button
+                key={group.seriesTitle}
+                type="button"
+                className={`series-quick-pill${group.allApproved ? " series-quick-pill--approved" : ""}`}
+                disabled={state.readError !== null}
+                aria-pressed={group.allApproved}
+                onClick={() => onSetSeriesApproval(group.seriesTitle, !group.allApproved)}
+              >
+                <CheckCircle
+                  size={15}
+                  weight={group.allApproved ? "fill" : "duotone"}
+                  aria-hidden="true"
+                />
+                <span>
+                  {group.seriesTitle} ({group.approvedCount}/{group.totalCount})
+                </span>
               </button>
             ))}
           </div>

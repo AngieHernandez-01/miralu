@@ -4,6 +4,7 @@ import { App } from "./App";
 import { createLocalApprovalRepository } from "./approval-repository";
 import type { ApprovalStorage } from "./approval-repository";
 import { createLocalCatalogRepository } from "./catalog-repository";
+import { createLocalDiaryRepository } from "./diary-repository";
 import { createLocalStorageGamesRepository } from "./games-repository";
 import { createLocalPairingRepository } from "./pairing-repository";
 import { createLocalProfileRepository } from "./profile-repository";
@@ -33,6 +34,7 @@ const gamesRepository = createLocalStorageGamesRepository(
   profileRepository.listProfiles().map((p) => p.id),
 );
 const pairingRepository = createLocalPairingRepository(browserStorage);
+const diaryRepository = createLocalDiaryRepository(browserStorage);
 
 createRoot(rootElement).render(
   <StrictMode>
@@ -43,6 +45,7 @@ createRoot(rootElement).render(
       themeRepository={themeRepository}
       gamesRepository={gamesRepository}
       pairingRepository={pairingRepository}
+      diaryRepository={diaryRepository}
       initialAdultSection="home"
     />
   </StrictMode>,

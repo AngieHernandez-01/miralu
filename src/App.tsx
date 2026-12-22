@@ -3,6 +3,10 @@ import { Clock, FilmStrip, MoonStars, Shapes, SignOut } from "@phosphor-icons/re
 import type { ApprovalRepository } from "./approval-repository";
 import type { CatalogRepository } from "./catalog-repository";
 import {
+  createMemoryDiaryRepository,
+  type DiaryRepository,
+} from "./diary-repository";
+import {
   createMemoryGamesRepository,
   MONTESSORI_GAME_CATALOG,
   type BuiltinGameId,
@@ -60,6 +64,7 @@ interface AppProps {
   themeRepository?: ThemeRepository;
   gamesRepository?: GamesRepository;
   pairingRepository?: PairingRepository;
+  diaryRepository?: DiaryRepository;
   initialMode?: LibraryMode;
   initialAdultSection?: AdultSection;
 }
@@ -71,6 +76,7 @@ export function App({
   themeRepository,
   gamesRepository,
   pairingRepository,
+  diaryRepository,
   initialMode = "adult",
   initialAdultSection = "videos",
 }: AppProps) {
@@ -92,6 +98,9 @@ export function App({
   );
   const [pairingRepo] = useState(
     () => pairingRepository ?? createMemoryPairingRepository(),
+  );
+  const [diaryRepo] = useState(
+    () => diaryRepository ?? createMemoryDiaryRepository(),
   );
   const [previewGame, setPreviewGame] = useState<
     { kind: "family"; game: FamilyGame } | { kind: "builtin"; gameId: BuiltinGameId } | null
@@ -247,10 +256,21 @@ export function App({
                   }
                   readError={state.readError}
                   onRequestExternalUrl={(url) => setGateAction({ kind: "external-url", url })}
-                  onVideoCompleted={() =>
-                    setRoutineSession((current) => recordVideoCompleted(current))
-                  }
-                  onOpenRelatedGame={(game) => setChildRelatedGame(game)}
+                  onVideoCompleted={(watchedItem) => {
+                    setRoutineSession((current) => recordVideoCompleted(current));
+                    diaryRepo.recordVideoWatched(state.selectedProfile.id, {
+                      id: watchedItem.id,
+                      title: watchedItem.title,
+                      conversationTip: watchedItem.parentGuide?.[0] ?? watchedItem.activityPrompt,
+                    });
+                  }}
+                  onOpenRelatedGame={(game) => {
+                    setChildRelatedGame(game);
+                    diaryRepo.recordGamePlayed(state.selectedProfile.id, {
+                      id: game.id,
+                      title: game.title,
+                    });
+                  }}
                 />
               ) : (
                 <MontessoriHub
@@ -258,6 +278,9 @@ export function App({
                   profileLabel={state.selectedProfile.label}
                   enabledBuiltinIds={gamesRepo.listEnabledBuiltinIds(state.selectedProfile.id)}
                   familyGames={gamesRepo.listApprovedFamilyGames(state.selectedProfile.id)}
+                  onGameOpened={(game) => {
+                    diaryRepo.recordGamePlayed(state.selectedProfile.id, game);
+                  }}
                 />
               )}
             </main>
@@ -357,6 +380,11 @@ export function App({
           {adultSection === "home" && (
             <AdultHome
               state={state}
+              recentDiaryEntries={diaryRepo.listRecentEntries(state.selectedProfile.id)}
+              onClearDiary={(profileId) => {
+                diaryRepo.clearProfileEntries(profileId);
+                refresh();
+              }}
               onSelectProfile={(profileId) => {
                 controller.selectProfile(profileId);
                 refresh();
@@ -380,6 +408,11 @@ export function App({
               onRemove={(itemId) => {
                 controller.remove(itemId);
                 refresh();
+              }}
+              onSetSeriesApproval={(seriesTitle, approved) => {
+                const ok = controller.setSeriesApproval(seriesTitle, approved);
+                refresh();
+                return ok;
               }}
               onUpdateVideo={(itemId, input) => {
                 const ok = controller.updateVideo(itemId, input);
@@ -488,6 +521,7 @@ export function App({
               }}
               onDeleteProfile={(profileId) => {
                 const ok = controller.deleteProfile(profileId);
+                if (ok) diaryRepo.clearProfileEntries(profileId);
                 refresh();
                 return ok;
               }}

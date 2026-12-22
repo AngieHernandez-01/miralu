@@ -581,6 +581,36 @@ export class LocalLibraryController {
     this.changeApproval(itemId, "remove");
   }
 
+  setSeriesApproval(seriesTitle: string, approved: boolean): boolean {
+    const matching = this.getFullCatalog().filter(
+      (item) => item.seriesTitle === seriesTitle,
+    );
+    if (matching.length === 0) return false;
+
+    try {
+      for (const item of matching) {
+        if (approved) {
+          this.repository.approve(this.selectedProfileId, item.id);
+        } else {
+          this.repository.remove(this.selectedProfileId, item.id);
+        }
+      }
+      this.feedback = {
+        kind: "status",
+        message: approved
+          ? `Serie "${seriesTitle}" (${matching.length} capítulos) aprobada para el perfil activo.`
+          : `Se quitó la aprobación de la serie "${seriesTitle}".`,
+      };
+      return true;
+    } catch {
+      this.feedback = {
+        kind: "error",
+        message: "No se pudo actualizar la aprobación de la serie.",
+      };
+      return false;
+    }
+  }
+
   private changeApproval(itemId: string, operation: "approve" | "remove"): void {
     const item = this.getFullCatalog().find((candidate) => candidate.id === itemId);
     if (!item) return;

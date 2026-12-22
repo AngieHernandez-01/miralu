@@ -181,4 +181,22 @@ describe("local library controller", () => {
     expect(controller.deleteProfile(LOCAL_PROFILES[0].id)).toBe(false);
     expect(controller.snapshot().feedback?.kind).toBe("error");
   });
+
+  it("approves and unapproves an entire series in one click for the active profile", () => {
+    const controller = createLocalLibraryController(memoryRepository());
+    const gardenItems = SAMPLE_CATALOG.filter((i) => i.seriesTitle === "Pequeño Jardín");
+    expect(gardenItems.length).toBeGreaterThanOrEqual(2);
+
+    expect(controller.setSeriesApproval("Pequeño Jardín", true)).toBe(true);
+    const afterApprove = controller.snapshot();
+    for (const item of gardenItems) {
+      expect(afterApprove.approvedItems.some((a) => a.id === item.id)).toBe(true);
+    }
+
+    expect(controller.setSeriesApproval("Pequeño Jardín", false)).toBe(true);
+    const afterRemove = controller.snapshot();
+    for (const item of gardenItems) {
+      expect(afterRemove.approvedItems.some((a) => a.id === item.id)).toBe(false);
+    }
+  });
 });

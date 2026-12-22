@@ -744,6 +744,124 @@
   margin-top: 0.75rem;
 }
 
+.series-quick-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.series-quick-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.series-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 34px;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.series-quick-pill--approved {
+  background: var(--bg-sage);
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
+.calm-diary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.calm-diary-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.calm-diary-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.calm-diary-title-row h3 {
+  margin: 0;
+}
+
+.calm-diary-empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.calm-diary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.calm-diary-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  font-size: 0.9rem;
+}
+
+.calm-diary-icon {
+  color: var(--forest);
+  display: inline-flex;
+  align-items: center;
+}
+
+.calm-diary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.calm-diary-day {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.calm-diary-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sage);
+  color: var(--forest);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.calm-diary-tip p {
+  margin: 0;
+}
+
 .categories-modal-body {
   display: flex;
   flex-direction: column;

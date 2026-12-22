@@ -19,7 +19,7 @@ export interface ChildLibraryProps {
   approvedFamilyGames?: readonly FamilyGame[];
   readError?: string | null;
   onRequestExternalUrl?: (url: string) => void;
-  onVideoCompleted?: () => void;
+  onVideoCompleted?: (item: SampleItem) => void;
   onOpenRelatedGame?: (game: FamilyGame) => void;
 }
 
@@ -186,7 +186,7 @@ export function ChildLibrary({
                 item={activeItem}
                 context="child"
                 onRequestExternalUrl={onRequestExternalUrl}
-                onPlaybackComplete={onVideoCompleted}
+                onPlaybackComplete={() => onVideoCompleted?.(activeItem)}
                 relatedGame={(() => {
                   if (!onOpenRelatedGame) return undefined;
                   const match = approvedFamilyGames.find(
