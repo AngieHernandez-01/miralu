@@ -862,6 +862,258 @@
   margin: 0;
 }
 
+/* =========================================================
+   Montessori Visual Routine Transition Board
+   ========================================================= */
+.visual-routine-config {
+  margin-top: 1.15rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.visual-routine-board {
+  width: 100%;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.visual-routine-board--compact {
+  padding: 0.85rem 1rem;
+}
+
+.visual-routine-board-kicker {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--forest);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.visual-routine-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.visual-routine-step-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 1 1 130px;
+}
+
+.visual-routine-step-card {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.4rem;
+  padding: 0.75rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+}
+
+.visual-routine-step-num {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.visual-routine-step-icon {
+  color: var(--forest);
+  display: inline-flex;
+}
+
+.visual-routine-step-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.visual-routine-arrow {
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   Montessori Three-Period Lesson
+   ========================================================= */
+.three-period-game {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  align-items: center;
+}
+
+.three-period-steps {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.three-period-step {
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border);
+}
+
+.three-period-step--active {
+  background: var(--bg-sage);
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
+.three-period-prompt-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.three-period-prompt-text {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.three-period-gentle-hint {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--forest);
+  min-height: 1.4rem;
+}
+
+.three-period-grid {
+  width: 100%;
+  max-width: 680px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.three-period-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 168px;
+  padding: 1.2rem 0.75rem;
+  border-radius: var(--radius-lg);
+  border: 2.5px solid var(--border);
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.three-period-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.three-period-card--heard {
+  box-shadow: 0 0 0 3px rgba(36, 79, 68, 0.16);
+}
+
+.three-period-card--large {
+  min-width: 240px;
+  min-height: 220px;
+  padding: 1.6rem 2rem;
+  cursor: default;
+}
+
+.three-period-emoji {
+  font-size: 3.4rem;
+  line-height: 1;
+}
+
+.three-period-emoji--large {
+  font-size: 4.8rem;
+}
+
+.three-period-label {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.three-period-label--large {
+  font-size: 1.45rem;
+}
+
+.three-period-check {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  color: var(--forest);
+}
+
+.three-period-recall,
+.three-period-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.three-period-done {
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-sage);
+  color: var(--forest);
+}
+
+.three-period-done h3,
+.three-period-done p {
+  margin: 0;
+}
+
+.three-period-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .three-period-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .categories-modal-body {
   display: flex;
   flex-direction: column;

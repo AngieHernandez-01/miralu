@@ -3,6 +3,7 @@ const DISABLED_BUILTIN_STORAGE_KEY = "miralu.games.disabled-builtin.v1";
 
 export type BuiltinGameId =
   | "calm-canvas"
+  | "three-period-lesson"
   | "nature-cycles"
   | "color-grading"
   | "montessori-bells"
@@ -39,6 +40,15 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     subtitle: "Colorea croquis con 1 toque o pinta con crayón, acuarela y sellos",
     badge: "5 croquis + hoja libre",
     tone: "honey",
+  },
+  {
+    id: "three-period-lesson",
+    areaGroup: "literacy",
+    area: "Lenguaje · Montessori",
+    title: "Tarjetas en 3 pasos",
+    subtitle: "Aprende vocabulario real al estilo Montessori: nombrar, reconocer y recordar",
+    badge: "4 colecciones · 3 pasos",
+    tone: "plum",
   },
   {
     id: "nature-cycles",

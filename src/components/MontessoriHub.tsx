@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Basket,
   BellSimple,
+  BookOpenText,
   Brain,
   Calculator,
   Cards,
@@ -42,6 +43,7 @@ import { PinkTowerGame } from "./montessori/PinkTowerGame";
 import { PracticalLifeGame } from "./montessori/PracticalLifeGame";
 import { SandpaperTraceGame } from "./montessori/SandpaperTraceGame";
 import { ShapeInsetGame } from "./montessori/ShapeInsetGame";
+import { ThreePeriodLessonGame } from "./montessori/ThreePeriodLessonGame";
 import { WoodenPuzzleGame } from "./montessori/WoodenPuzzleGame";
 
 type AreaFilterId = "all" | BuiltinAreaGroup;
@@ -56,6 +58,7 @@ const AREA_FILTERS: readonly { id: AreaFilterId; label: string }[] = [
 
 const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "calm-canvas": PaintBrush,
+  "three-period-lesson": BookOpenText,
   "nature-cycles": Plant,
   "color-grading": Swatches,
   "montessori-bells": BellSimple,
@@ -76,6 +79,7 @@ export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId })
   return (
     <>
       {gameId === "calm-canvas" && <CalmStudioCanvas />}
+      {gameId === "three-period-lesson" && <ThreePeriodLessonGame />}
       {gameId === "nature-cycles" && <NatureCyclesGame />}
       {gameId === "color-grading" && <ColorGradingGame />}
       {gameId === "montessori-bells" && <MontessoriBellsGame />}

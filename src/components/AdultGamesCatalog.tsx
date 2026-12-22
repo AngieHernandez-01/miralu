@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   Basket,
   BellSimple,
+  BookOpenText,
   Brain,
   Calculator,
   Cards,
@@ -39,6 +40,7 @@ import { ProfileSwitcherBar } from "./ProfileSwitcherBar";
 
 const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "calm-canvas": PaintBrush,
+  "three-period-lesson": BookOpenText,
   "nature-cycles": Plant,
   "color-grading": Swatches,
   "montessori-bells": BellSimple,

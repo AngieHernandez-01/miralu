@@ -17,23 +17,29 @@ import {
   type ProfileColor,
 } from "../profile-repository";
 import {
+  getVisualRoutinePlan,
   hoursAndMinutesToTotal,
   ROUTINE_PRESETS,
+  VISUAL_ROUTINE_PLANS,
   type RoutinePresetId,
+  type VisualRoutinePlanId,
 } from "../session-routine";
 import type { ThemeMode, ThemePreferences } from "../theme-repository";
 import { ProfileAvatar } from "../VideoCover";
 import type { AdultSection } from "./AdultHome";
 import { CalmModal } from "./CalmModal";
 import { HorizontalShelf } from "./HorizontalShelf";
+import { VisualRoutineBoard } from "./VisualRoutineBoard";
 
 export interface ProfilesManagerProps {
   state: LibrarySnapshot;
   theme: ThemePreferences;
   routinePreset: RoutinePresetId;
   customMinutes: number;
+  visualPlanId: VisualRoutinePlanId;
   onChangeRoutinePreset(preset: RoutinePresetId): void;
   onChangeCustomMinutes(minutes: number): void;
+  onChangeVisualPlanId(planId: VisualRoutinePlanId): void;
   onChangeAdultTheme(mode: ThemeMode): void;
   onChangeChildTheme(mode: ThemeMode): void;
   onSelectProfile(profileId: string): void;
@@ -54,8 +60,10 @@ export function ProfilesManager({
   theme,
   routinePreset,
   customMinutes,
+  visualPlanId,
   onChangeRoutinePreset,
   onChangeCustomMinutes,
+  onChangeVisualPlanId,
   onChangeAdultTheme,
   onChangeChildTheme,
   onSelectProfile,
@@ -404,6 +412,31 @@ export function ProfilesManager({
               </p>
             </div>
           )}
+
+          <div className="visual-routine-config">
+            <div>
+              <span className="profile-setting-label">
+                Tablero visual al terminar (transición Montessori sin llantos)
+              </span>
+              <p className="field-hint">
+                Cuando termine la sesión, el modo niño mostrará visualmente qué actividad real sigue en casa.
+              </p>
+            </div>
+            <div className="level-pills" role="group" aria-label="Elegir plan visual de transición">
+              {VISUAL_ROUTINE_PLANS.map((plan) => (
+                <button
+                  key={plan.id}
+                  type="button"
+                  className={`level-pill${visualPlanId === plan.id ? " level-pill--active" : ""}`}
+                  aria-pressed={visualPlanId === plan.id}
+                  onClick={() => onChangeVisualPlanId(plan.id)}
+                >
+                  {plan.label}
+                </button>
+              ))}
+            </div>
+            <VisualRoutineBoard plan={getVisualRoutinePlan(visualPlanId)} compact />
+          </div>
         </div>
 
         {/* 4. Appearance & Night Mode (Symmetrical & Aligned) */}

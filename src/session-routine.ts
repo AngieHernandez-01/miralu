@@ -80,9 +80,96 @@ export function isRoutineEnded(session: RoutineSession, nowMs: number = Date.now
   return false;
 }
 
+export type VisualRoutinePlanId =
+  | "afternoon-play"
+  | "bedtime-calm"
+  | "meal-time"
+  | "outdoor-walk"
+  | "none";
+
+export type VisualRoutineStepIcon =
+  | "tablet-off"
+  | "hands"
+  | "blocks"
+  | "book"
+  | "food"
+  | "walk"
+  | "moon"
+  | "brush";
+
+export interface VisualRoutineStep {
+  id: string;
+  label: string;
+  icon: VisualRoutineStepIcon;
+}
+
+export interface VisualRoutinePlan {
+  id: VisualRoutinePlanId;
+  label: string;
+  subtitle: string;
+  steps: readonly VisualRoutineStep[];
+}
+
+export const VISUAL_ROUTINE_PLANS: readonly VisualRoutinePlan[] = [
+  {
+    id: "afternoon-play",
+    label: "Tarde de juego",
+    subtitle: "Transición suave hacia el juego físico en casa",
+    steps: [
+      { id: "ap-1", label: "Guardar la pantalla", icon: "tablet-off" },
+      { id: "ap-2", label: "Tomar agüita o merienda", icon: "food" },
+      { id: "ap-3", label: "Jugar con bloques o dibujar", icon: "blocks" },
+    ],
+  },
+  {
+    id: "bedtime-calm",
+    label: "Antes de dormir",
+    subtitle: "Cierre tranquilo para preparar la noche",
+    steps: [
+      { id: "bc-1", label: "Despedir la pantalla", icon: "tablet-off" },
+      { id: "bc-2", label: "Lavar dientes y manos", icon: "brush" },
+      { id: "bc-3", label: "Leer un cuento en papel", icon: "book" },
+      { id: "bc-4", label: "A descansar en la cama", icon: "moon" },
+    ],
+  },
+  {
+    id: "meal-time",
+    label: "Hora de comer",
+    subtitle: "De la pantalla a la mesa familiar sin prisas",
+    steps: [
+      { id: "mt-1", label: "Guardar la pantalla", icon: "tablet-off" },
+      { id: "mt-2", label: "Lavarse las manos", icon: "hands" },
+      { id: "mt-3", label: "Ayudar a poner la mesa", icon: "food" },
+    ],
+  },
+  {
+    id: "outdoor-walk",
+    label: "Salir a explorar",
+    subtitle: "Llevar la curiosidad al parque o jardín",
+    steps: [
+      { id: "ow-1", label: "Guardar la pantalla", icon: "tablet-off" },
+      { id: "ow-2", label: "Ponerse los zapatos", icon: "walk" },
+      { id: "ow-3", label: "Observar hojas y nubes afuera", icon: "blocks" },
+    ],
+  },
+  {
+    id: "none",
+    label: "Solo despedida simple",
+    subtitle: "Mostrar solo el mensaje tranquilo de cierre",
+    steps: [],
+  },
+];
+
+const VALID_VISUAL_PLAN_IDS = new Set<string>(VISUAL_ROUTINE_PLANS.map((p) => p.id));
+
+export function getVisualRoutinePlan(planId: VisualRoutinePlanId): VisualRoutinePlan {
+  return VISUAL_ROUTINE_PLANS.find((p) => p.id === planId) ?? VISUAL_ROUTINE_PLANS[0];
+}
+
 export interface RoutinePreferences {
   presetId: RoutinePresetId;
   customMinutes: number;
+  visualPlanId: VisualRoutinePlanId;
 }
 
 export type RoutineStorage = Pick<Storage, "getItem" | "setItem">;
@@ -99,7 +186,11 @@ const VALID_ROUTINE_PRESETS = new Set<string>([
 ]);
 
 export function loadRoutinePreferences(storage?: RoutineStorage | null): RoutinePreferences {
-  const fallback: RoutinePreferences = { presetId: "unlimited", customMinutes: 15 };
+  const fallback: RoutinePreferences = {
+    presetId: "unlimited",
+    customMinutes: 15,
+    visualPlanId: "afternoon-play",
+  };
   if (!storage) return fallback;
   try {
     const raw = storage.getItem(ROUTINE_STORAGE_KEY);
@@ -115,7 +206,11 @@ export function loadRoutinePreferences(storage?: RoutineStorage | null): Routine
       typeof record.customMinutes === "number"
         ? clampCustomMinutes(record.customMinutes)
         : 15;
-    return { presetId, customMinutes };
+    const visualPlanId =
+      typeof record.visualPlanId === "string" && VALID_VISUAL_PLAN_IDS.has(record.visualPlanId)
+        ? (record.visualPlanId as VisualRoutinePlanId)
+        : "afternoon-play";
+    return { presetId, customMinutes, visualPlanId };
   } catch {
     return fallback;
   }
@@ -132,6 +227,9 @@ export function saveRoutinePreferences(
       JSON.stringify({
         presetId: VALID_ROUTINE_PRESETS.has(prefs.presetId) ? prefs.presetId : "unlimited",
         customMinutes: clampCustomMinutes(prefs.customMinutes),
+        visualPlanId: VALID_VISUAL_PLAN_IDS.has(prefs.visualPlanId)
+          ? prefs.visualPlanId
+          : "afternoon-play",
       }),
     );
   } catch {

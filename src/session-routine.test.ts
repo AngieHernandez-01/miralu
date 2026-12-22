@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   createRoutineSession,
+  getVisualRoutinePlan,
   isRoutineEnded,
   loadRoutinePreferences,
   recordVideoCompleted,
   ROUTINE_PRESETS,
   routineRemainingLabel,
   saveRoutinePreferences,
+  VISUAL_ROUTINE_PLANS,
 } from "./session-routine";
 
 describe("calm screen-time routine", () => {
@@ -62,11 +64,25 @@ describe("calm screen-time routine", () => {
     expect(loadRoutinePreferences(storage)).toEqual({
       presetId: "unlimited",
       customMinutes: 15,
+      visualPlanId: "afternoon-play",
     });
-    saveRoutinePreferences(storage, { presetId: "custom-minutes", customMinutes: 90 });
+    saveRoutinePreferences(storage, {
+      presetId: "custom-minutes",
+      customMinutes: 90,
+      visualPlanId: "bedtime-calm",
+    });
     expect(loadRoutinePreferences(storage)).toEqual({
       presetId: "custom-minutes",
       customMinutes: 90,
+      visualPlanId: "bedtime-calm",
     });
+  });
+
+  it("provides Montessori visual transition plans with ordered concrete steps", () => {
+    expect(VISUAL_ROUTINE_PLANS.length).toBeGreaterThanOrEqual(4);
+    const bedtime = getVisualRoutinePlan("bedtime-calm");
+    expect(bedtime.id).toBe("bedtime-calm");
+    expect(bedtime.steps.length).toBeGreaterThanOrEqual(3);
+    expect(getVisualRoutinePlan("none").steps).toHaveLength(0);
   });
 });

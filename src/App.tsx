@@ -22,6 +22,7 @@ import {
 } from "./pairing-repository";
 import {
   createRoutineSession,
+  getVisualRoutinePlan,
   isRoutineEnded,
   loadRoutinePreferences,
   recordVideoCompleted,
@@ -29,6 +30,7 @@ import {
   saveRoutinePreferences,
   type RoutinePresetId,
   type RoutineSession,
+  type VisualRoutinePlanId,
 } from "./session-routine";
 import {
   createMemoryThemeRepository,
@@ -53,6 +55,7 @@ import { BuiltinMontessoriActivity, MontessoriHub } from "./components/Montessor
 import { FamilyGamePlayer } from "./components/montessori/FamilyGamePlayer";
 import { ParentalMathModal } from "./components/ParentalMathModal";
 import { ProfilesManager } from "./components/ProfilesManager";
+import { VisualRoutineBoard } from "./components/VisualRoutineBoard";
 
 export { ChildLibrary };
 export type { AdultSection };
@@ -114,6 +117,7 @@ export function App({
   );
   const [routinePreset, setRoutinePreset] = useState<RoutinePresetId>(initialRoutine.presetId);
   const [customMinutes, setCustomMinutes] = useState<number>(initialRoutine.customMinutes);
+  const [visualPlanId, setVisualPlanId] = useState<VisualRoutinePlanId>(initialRoutine.visualPlanId);
   const [routineSession, setRoutineSession] = useState<RoutineSession>(() =>
     createRoutineSession(initialRoutine.presetId, Date.now(), initialRoutine.customMinutes),
   );
@@ -123,6 +127,7 @@ export function App({
     saveRoutinePreferences(typeof window !== "undefined" ? window.localStorage : null, {
       presetId,
       customMinutes,
+      visualPlanId,
     });
   };
 
@@ -131,6 +136,16 @@ export function App({
     saveRoutinePreferences(typeof window !== "undefined" ? window.localStorage : null, {
       presetId: routinePreset,
       customMinutes: minutes,
+      visualPlanId,
+    });
+  };
+
+  const updateVisualPlanId = (nextPlanId: VisualRoutinePlanId) => {
+    setVisualPlanId(nextPlanId);
+    saveRoutinePreferences(typeof window !== "undefined" ? window.localStorage : null, {
+      presetId: routinePreset,
+      customMinutes,
+      visualPlanId: nextPlanId,
     });
   };
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -205,8 +220,9 @@ export function App({
               </div>
               <h2 id="bedtime-title">¡Hasta mañana, {state.selectedProfile.label}!</h2>
               <p className="bedtime-copy">
-                La biblioteca se fue a descansar por hoy. Ahora es un lindo momento para dibujar, jugar o conversar en familia.
+                La biblioteca se fue a descansar por hoy. Ahora es un lindo momento para pasar a tu siguiente actividad en casa.
               </p>
+              <VisualRoutineBoard plan={getVisualRoutinePlan(visualPlanId)} />
               <button
                 type="button"
                 className="btn-secondary btn-lg"
@@ -501,8 +517,10 @@ export function App({
               theme={theme}
               routinePreset={routinePreset}
               customMinutes={customMinutes}
+              visualPlanId={visualPlanId}
               onChangeRoutinePreset={updateRoutinePreset}
               onChangeCustomMinutes={updateCustomMinutes}
+              onChangeVisualPlanId={updateVisualPlanId}
               onChangeAdultTheme={(mode) => setTheme(themeRepo.setAdultTheme(mode))}
               onChangeChildTheme={(mode) => setTheme(themeRepo.setChildTheme(mode))}
               onSelectProfile={(profileId) => {
