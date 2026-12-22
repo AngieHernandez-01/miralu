@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 1. Block direct commits to main
+branch="$(git symbolic-ref --short HEAD 2>/dev/null || true)"
+if [ "$branch" = "main" ]; then
+  echo "ERROR: Direct commits to 'main' are blocked. Work on 'test' and open a PR." >&2
+  exit 1
+fi
+
+# 2. Block secrets / env / private key files from being staged
+staged_files="$(git diff --cached --name-only --diff-filter=ACM)"
+if [ -n "$staged_files" ]; then
+  while IFS= read -r file; do
+    case "$file" in
+      .env|.env.*|*/.env|*/.env.*)
+        if [ "$file" != ".env.example" ] && [[ "$file" != */.env.example ]]; then
+          echo "ERROR: Refusing to commit environment secret file: $file" >&2
+          exit 1
+        fi
+        ;;
+      *.pem|*.key|*.p12|*.keystore|credentials.json|*/credentials.json)
+        echo "ERROR: Refusing to commit private key/credential file: $file" >&2
+        exit 1
+        ;;
+    esac
+  done <<< "$staged_files"
+fi
+
+# 3. Check for conflict markers and trailing whitespace in staged changes
+git diff --cached --check
