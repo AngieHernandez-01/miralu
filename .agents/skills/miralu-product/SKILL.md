@@ -15,10 +15,10 @@ Use for product decisions, child-facing flows, catalog curation, profile approva
 
 - Treat [the product specification](../../../docs/spec.md) as the current scope source; distinguish accepted requirements from assumptions and open decisions.
 - Keep adults in control of catalog selection, preview, approval, and removal per child profile. Do not imply that an unreviewed video is approved.
-- Child mode shows only the linked profile's approved licensed files. Do not add search, recommendations, external links, autoplay, ads, tracking, analytics, games, or other deferred features without explicit scope approval.
+- Child mode shows only the linked profile's approved videos and enabled calm Montessori/family activities. Do not add search, recommendations, unguarded external links, autoplay, ads, tracking, analytics, points, streaks, or other overstimulating mechanics.
 - Describe the safety guarantee as limited to Miralú's in-app experience, never as whole-device filtering or control.
-- Each approved video MUST have a brief associated offline activity prompt. The adult can preview it with the video; at playback end, present it without autoplaying another video. A minimal example: “Draw the caterpillar and butterfly before and after.” Do not invent a complex activity editor.
-- Default documentation and technical artifacts to English unless explicitly requested otherwise. Spanish-first localization is only proposed and is not enabled without confirmation; no child-facing UI copy exists yet. If confirmed later, use calm, simple, accessible Spanish. Treat age 4–5 as a working assumption, not a settled requirement.
+- Each approved video MUST have a brief associated offline activity prompt. The adult can preview it with the video; at playback end, present it without autoplaying another video.
+- Default technical documentation to English unless explicitly requested otherwise. Keep Spanish child- and parent-facing UI copy calm, simple, and accessible. Treat age stages (`2–3`, `4–5`) as configurable per profile.
 - Prefer calm, predictable flows, large accessible controls, restrained colors, captions when needed, and reduced motion.
 
 ## Decision Gates
