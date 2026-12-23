@@ -27,7 +27,10 @@ describe("LandingPage", () => {
     expect(html).toContain("Iniciar sesión");
     expect(html).toContain("Registrarse");
     expect(html).toContain("Probar demo sin cuenta");
-    expect(html).toContain("Montessori");
+    expect(html).toContain("Actividades Montessori + taller propio");
+    expect(html).not.toContain("16 actividades");
+    expect(html).not.toContain("6 cuentos");
+    expect(html).toContain('href="https://angiehernandez.dev/"');
     expect(html).toContain("Espacio Adulto");
     expect(html).toContain("Modo Niño");
     expect(html).not.toContain("✨");

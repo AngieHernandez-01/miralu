@@ -32,12 +32,12 @@ const VALUE_PILLARS = [
     tone: "sage" as const,
     title: "Curaduría 100% familiar",
     description:
-      "Aprueba videos por cada perfil, organiza categorías propias, agrega enlaces de YouTube o archivos locales y disfruta 6 cuentos originales narrados.",
+      "Aprueba videos por cada perfil, organiza categorías propias, agrega enlaces de YouTube o archivos locales y disfruta cuentos originales narrados.",
   },
   {
     icon: Shapes,
     tone: "honey" as const,
-    title: "16 actividades Montessori + taller propio",
+    title: "Actividades Montessori + taller propio",
     description:
       "Incluye Lección en 3 pasos, Torre Rosa, Trazos de lija, Campanas, Ciclos de la naturaleza y un creador para diseñar juegos hechos en casa.",
   },
@@ -310,7 +310,17 @@ export function LandingPage({
             <MiraluLogo size={28} />
             <span>Miralú · Biblioteca Montessori curada por la familia</span>
           </div>
-          <p className="landing-footer-credit">© 2026 Angie Hernández</p>
+          <p className="landing-footer-credit">
+            © 2026{" "}
+            <a
+              href="https://angiehernandez.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="landing-footer-link"
+            >
+              Angie Hernández
+            </a>
+          </p>
         </div>
       </footer>
     </div>
