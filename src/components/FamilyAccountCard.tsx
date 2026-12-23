@@ -24,6 +24,8 @@ export interface FamilyAccountCardProps {
   onSyncNow(): void;
   onSignedOut(): void;
   compact?: boolean;
+  initialEmailMode?: "signin" | "signup";
+  expandEmailByDefault?: boolean;
 }
 
 export function FamilyAccountCard({
@@ -33,10 +35,12 @@ export function FamilyAccountCard({
   onSyncNow,
   onSignedOut,
   compact = false,
+  initialEmailMode = "signin",
+  expandEmailByDefault = false,
 }: FamilyAccountCardProps) {
   const configured = isSupabaseConfigured();
-  const [showEmailForm, setShowEmailForm] = useState(false);
-  const [emailMode, setEmailMode] = useState<"signin" | "signup">("signin");
+  const [showEmailForm, setShowEmailForm] = useState(expandEmailByDefault);
+  const [emailMode, setEmailMode] = useState<"signin" | "signup">(initialEmailMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);

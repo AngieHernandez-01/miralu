@@ -45,6 +45,7 @@ import {
 import { getSupabaseClient } from "./supabase-client";
 import { ProfileAvatar } from "./VideoCover";
 import type { AuthUserSummary, CloudSyncStatus } from "./components/FamilyAccountCard";
+import { FamilyAccountCard } from "./components/FamilyAccountCard";
 import { AddVideoFab } from "./components/AddVideoFab";
 import { AddVideoForm } from "./components/AddVideoForm";
 import { AdultCatalog } from "./components/AdultCatalog";
@@ -57,6 +58,7 @@ import {
 import { CalmModal } from "./components/CalmModal";
 import { ChildLibrary } from "./components/ChildLibrary";
 import { DevicesManager } from "./components/DevicesManager";
+import { LandingPage, type LandingAuthMode } from "./components/LandingPage";
 import { MiraluLogo } from "./components/MiraluLogo";
 import { BuiltinMontessoriActivity, MontessoriHub } from "./components/MontessoriHub";
 import { ParentalMathModal } from "./components/ParentalMathModal";
@@ -85,6 +87,7 @@ interface AppProps {
   diaryRepository?: DiaryRepository;
   initialMode?: LibraryMode;
   initialAdultSection?: AdultSection;
+  initialView?: "landing" | "app";
 }
 
 export function App({
@@ -97,6 +100,7 @@ export function App({
   diaryRepository,
   initialMode = "adult",
   initialAdultSection = "videos",
+  initialView = "app",
 }: AppProps) {
   const [controller] = useState(() =>
     createLocalLibraryController(
@@ -170,6 +174,8 @@ export function App({
     | null
   >(null);
   const [revision, setRevision] = useState(0);
+  const [view, setView] = useState<"landing" | "app">(initialView);
+  const [landingAuthModal, setLandingAuthModal] = useState<LandingAuthMode | null>(null);
   const [authUser, setAuthUser] = useState<AuthUserSummary | null>(null);
   const [syncStatus, setSyncStatus] = useState<CloudSyncStatus>("idle");
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -231,6 +237,8 @@ export function App({
       if (data.session?.user) {
         const summary = toSummary(data.session.user);
         setAuthUser(summary);
+        setView("app");
+        setLandingAuthModal(null);
         void syncWithCloud(summary.id, "hydrate");
       }
     });
@@ -239,6 +247,8 @@ export function App({
       if (session?.user) {
         const summary = toSummary(session.user);
         setAuthUser(summary);
+        setView("app");
+        setLandingAuthModal(null);
         if (!hasHydratedCloud.current) {
           void syncWithCloud(summary.id, "hydrate");
         }
@@ -274,6 +284,62 @@ export function App({
     0,
     state.profiles.findIndex((p) => p.id === state.selectedProfile.id),
   );
+
+  if (view === "landing" && state.mode !== "child") {
+    return (
+      <>
+        <LandingPage
+          theme={theme.adultTheme}
+          onOpenAuth={(mode) => setLandingAuthModal(mode)}
+          onTryDemo={() => setView("app")}
+        />
+
+        {landingAuthModal && (
+          <CalmModal
+            kicker="Cuenta familiar"
+            title={
+              landingAuthModal === "signup"
+                ? "Crea tu cuenta en Miralú"
+                : "Inicia sesión en Miralú"
+            }
+            titleId="landing-auth-modal-title"
+            onClose={() => setLandingAuthModal(null)}
+          >
+            <div className="landing-auth-modal-stack">
+              <FamilyAccountCard
+                key={landingAuthModal}
+                user={authUser}
+                syncStatus={syncStatus}
+                syncError={syncError}
+                initialEmailMode={landingAuthModal}
+                onSyncNow={() => {
+                  if (authUser) void syncWithCloud(authUser.id, "push");
+                }}
+                onSignedOut={() => {
+                  setAuthUser(null);
+                  setSyncStatus("idle");
+                  setSyncError(null);
+                }}
+              />
+              <div className="landing-auth-modal-note">
+                <span>¿Solo quieres conocer la aplicación primero?</span>
+                <button
+                  type="button"
+                  className="text-link-btn"
+                  onClick={() => {
+                    setLandingAuthModal(null);
+                    setView("app");
+                  }}
+                >
+                  Entrar al demo sin cuenta
+                </button>
+              </div>
+            </div>
+          </CalmModal>
+        )}
+      </>
+    );
+  }
 
   if (state.mode === "child") {
     const routineEnded = isRoutineEnded(routineSession, nowMs);

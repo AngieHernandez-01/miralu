@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { LandingPage } from "./LandingPage";
+import { App } from "../App";
+import { createLocalApprovalRepository } from "../approval-repository";
+
+function createTestApprovalRepository() {
+  let raw: string | null = null;
+  return createLocalApprovalRepository({
+    getItem: () => raw,
+    setItem: (_key, next) => {
+      raw = next;
+    },
+  });
+}
+
+describe("LandingPage", () => {
+  it("explains Miralú clearly and provides top-right auth actions plus demo access", () => {
+    const html = renderToStaticMarkup(
+      <LandingPage
+        onOpenAuth={() => {}}
+        onTryDemo={() => {}}
+      />,
+    );
+
+    expect(html).toContain("Miralú");
+    expect(html).toContain("Iniciar sesión");
+    expect(html).toContain("Registrarse");
+    expect(html).toContain("Probar demo sin cuenta");
+    expect(html).toContain("Montessori");
+    expect(html).toContain("Espacio Adulto");
+    expect(html).toContain("Modo Niño");
+    expect(html).not.toContain("✨");
+  });
+
+  it("renders LandingPage from App when initialView is set to landing", () => {
+    const html = renderToStaticMarkup(
+      <App
+        repository={createTestApprovalRepository()}
+        initialView="landing"
+      />,
+    );
+
+    expect(html).toContain("Iniciar sesión");
+    expect(html).toContain("Registrarse");
+    expect(html).toContain("Probar demo sin cuenta");
+  });
+});
