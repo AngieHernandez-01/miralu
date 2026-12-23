@@ -17,7 +17,13 @@ export type BuiltinGameId =
   | "memory-pairs"
   | "shape-inset"
   | "color-sorting"
-  | "wooden-puzzle";
+  | "wooden-puzzle"
+  | "float-sink"
+  | "land-water-air"
+  | "living-nonliving"
+  | "nature-sounds"
+  | "table-setting"
+  | "seasons-wheel";
 
 export type BuiltinAreaGroup = "sensorial" | "nature" | "literacy" | "art";
 
@@ -47,7 +53,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Lenguaje · Montessori",
     title: "Tarjetas en 3 pasos",
     subtitle: "Aprende vocabulario real al estilo Montessori: nombrar, reconocer y recordar",
-    badge: "4 colecciones · 3 pasos",
+    badge: "6 colecciones · 3 pasos",
     tone: "plum",
   },
   {
@@ -175,6 +181,60 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     subtitle: "Arrastra cada ficha hacia su cuenco de color",
     badge: "3 y 5 colores",
     tone: "terracotta",
+  },
+  {
+    id: "float-sink",
+    areaGroup: "sensorial",
+    area: "Ciencia sensorial",
+    title: "¿Flota o se hunde?",
+    subtitle: "Observa con calma qué objetos flotan sobre el agua y cuáles bajan al fondo",
+    badge: "6 objetos · Agua",
+    tone: "sky",
+  },
+  {
+    id: "land-water-air",
+    areaGroup: "nature",
+    area: "Geografía · Montessori",
+    title: "Tierra, agua o aire",
+    subtitle: "Clasifica animales y transportes en las tres bandejas clásicas",
+    badge: "9 tarjetas · 3 medios",
+    tone: "sage",
+  },
+  {
+    id: "living-nonliving",
+    areaGroup: "nature",
+    area: "Botánica y zoología",
+    title: "¿Vivo o no vivo?",
+    subtitle: "Distingue seres vivos que crecen de objetos cotidianos",
+    badge: "8 tarjetas · Observación",
+    tone: "sage",
+  },
+  {
+    id: "nature-sounds",
+    areaGroup: "sensorial",
+    area: "Escucha atenta",
+    title: "Sonidos de la naturaleza",
+    subtitle: "Escucha pistas suaves y descubre la lluvia, el viento o el pajarito",
+    badge: "5 sonidos tranquilos",
+    tone: "honey",
+  },
+  {
+    id: "table-setting",
+    areaGroup: "art",
+    area: "Vida práctica",
+    title: "Ponemos la mesa",
+    subtitle: "Coloca plato, vaso, cubiertos y servilleta sobre el mantel Montessori",
+    badge: "5 utensilios · Autonomía",
+    tone: "terracotta",
+  },
+  {
+    id: "seasons-wheel",
+    areaGroup: "nature",
+    area: "Cultura y naturaleza",
+    title: "Las cuatro estaciones",
+    subtitle: "Descubre flores, sol, hojas doradas y lluvia en cada estación del año",
+    badge: "4 estaciones · 8 tarjetas",
+    tone: "plum",
   },
 ];
 
@@ -370,6 +430,111 @@ export const SAMPLE_FAMILY_GAMES: readonly FamilyGame[] = [
       { id: "sb-4", label: "Luna", emoji: "🌙", basket: "B" },
       { id: "sb-5", label: "Flor", emoji: "🌸", basket: "A" },
       { id: "sb-6", label: "Dormir", emoji: "🛏️", basket: "B" },
+    ],
+  },
+  {
+    id: "sample-quiz-rain",
+    kind: "quiz",
+    title: "El viaje de la gotita",
+    description: "Preguntas suaves para conversar después de ver La gotita que viaja.",
+    relatedVideoId: "miralu-rain-3",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 4,
+    questions: [
+      {
+        id: "sr-1",
+        prompt: "¿Desde dónde cayó la pequeña gotita de agua?",
+        options: [
+          { id: "sr-1a", label: "Desde una nube", emoji: "☁️" },
+          { id: "sr-1b", label: "Desde un libro", emoji: "📚" },
+        ],
+        correctOptionId: "sr-1a",
+      },
+      {
+        id: "sr-2",
+        prompt: "¿Quién recibió el agua fresca en el jardín?",
+        options: [
+          { id: "sr-2a", label: "Una flor", emoji: "🌸" },
+          { id: "sr-2b", label: "Una cuchara", emoji: "🥄" },
+        ],
+        correctOptionId: "sr-2a",
+      },
+      {
+        id: "sr-3",
+        prompt: "¿Quién ayudó a la gotita a subir otra vez al cielo?",
+        options: [
+          { id: "sr-3a", label: "El sol tibio", emoji: "☀️" },
+          { id: "sr-3b", label: "Un tambor", emoji: "🥁" },
+        ],
+        correctOptionId: "sr-3a",
+      },
+    ],
+  },
+  {
+    id: "sample-quiz-forest",
+    kind: "quiz",
+    title: "¿Qué escuchamos en el bosque?",
+    description: "Recuerda los sonidos tranquilos del video Los sonidos del bosque.",
+    relatedVideoId: "miralu-bells-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 5,
+    questions: [
+      {
+        id: "sf-1",
+        prompt: "¿Qué movía suavemente las hojas de los árboles?",
+        options: [
+          { id: "sf-1a", label: "El viento suave", emoji: "🍃" },
+          { id: "sf-1b", label: "Un carro", emoji: "🚗" },
+        ],
+        correctOptionId: "sf-1a",
+      },
+      {
+        id: "sf-2",
+        prompt: "¿Quién cantó una melodía cortita en la rama?",
+        options: [
+          { id: "sf-2a", label: "Un pajarito", emoji: "🐦" },
+          { id: "sf-2b", label: "Una piedra", emoji: "🪨" },
+        ],
+        correctOptionId: "sf-2a",
+      },
+    ],
+  },
+  {
+    id: "sample-pairs-animals",
+    kind: "pairs",
+    title: "Animales y su comida",
+    description: "Une cada animal amigo con lo que le gusta comer.",
+    relatedVideoId: "miralu-colors-2",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 6,
+    pairs: [
+      { id: "sa-1", leftLabel: "Conejo", leftEmoji: "🐇", rightLabel: "Zanahoria", rightEmoji: "🥕" },
+      { id: "sa-2", leftLabel: "Abeja", leftEmoji: "🐝", rightLabel: "Flor", rightEmoji: "🌸" },
+      { id: "sa-3", leftLabel: "Vaca", leftEmoji: "🐄", rightLabel: "Pasto", rightEmoji: "🌱" },
+      { id: "sa-4", leftLabel: "Pajarito", leftEmoji: "🐦", rightLabel: "Semilla", rightEmoji: "🌰" },
+    ],
+  },
+  {
+    id: "sample-baskets-fruits",
+    kind: "baskets",
+    title: "¿Fruta o animal?",
+    description: "Separa cada tarjeta entre la canasta de frutas y la de animales.",
+    relatedVideoId: "miralu-numbers-3",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 7,
+    basketA: { label: "Frutas", emoji: "🍎" },
+    basketB: { label: "Animales", emoji: "🐢" },
+    items: [
+      { id: "sbf-1", label: "Manzana", emoji: "🍎", basket: "A" },
+      { id: "sbf-2", label: "Tortuga", emoji: "🐢", basket: "B" },
+      { id: "sbf-3", label: "Banano", emoji: "🍌", basket: "A" },
+      { id: "sbf-4", label: "Gatito", emoji: "🐱", basket: "B" },
+      { id: "sbf-5", label: "Fresa", emoji: "🍓", basket: "A" },
+      { id: "sbf-6", label: "Rana", emoji: "🐸", basket: "B" },
     ],
   },
 ];

@@ -7,10 +7,12 @@ import {
 } from "./games-repository";
 
 describe("GamesRepository", () => {
-  it("exposes all 16 built-in Montessori activities including Three-Period Lesson", () => {
+  it("exposes all 22 built-in Montessori activities including Three-Period Lesson and Discovery games", () => {
     const repo = createMemoryGamesRepository(["profile-1", "profile-2"]);
-    expect(MONTESSORI_GAME_CATALOG).toHaveLength(16);
+    expect(MONTESSORI_GAME_CATALOG).toHaveLength(22);
     expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "three-period-lesson")).toBe(true);
+    expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "float-sink")).toBe(true);
+    expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "seasons-wheel")).toBe(true);
     expect(repo.isBuiltinEnabled("profile-1", "pink-tower")).toBe(true);
 
     repo.setBuiltinEnabled("profile-1", "pink-tower", false);

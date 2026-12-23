@@ -1789,3 +1789,276 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================================================
+   Montessori Discovery Activities (Float/Sink, Geography,
+   Living/Non-living, Nature Sounds, Table Setting, Seasons)
+   ========================================================= */
+
+.discovery-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.discovery-prompt-card {
+  width: 100%;
+  padding: 1.2rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-soft);
+  border: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: center;
+}
+
+.discovery-active-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.discovery-active-emoji {
+  font-size: 3.6rem;
+  line-height: 1;
+}
+
+.discovery-active-item strong {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.discovery-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  width: 100%;
+}
+
+.discovery-feedback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--forest);
+  text-align: center;
+}
+
+.discovery-bowl {
+  width: 100%;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 2px solid rgba(93, 135, 160, 0.35);
+  background: linear-gradient(180deg, #e7f3f9 0%, #cce3f0 48%, #9ec2d8 100%);
+}
+
+.discovery-bowl-surface,
+.discovery-bowl-bottom {
+  min-height: 92px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.discovery-bowl-surface {
+  border-bottom: 1.5px dashed rgba(45, 91, 115, 0.25);
+}
+
+.discovery-bowl-tag {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #214558;
+}
+
+.discovery-bowl-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.discovery-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.9);
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: #223029;
+}
+
+.discovery-trays {
+  width: 100%;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.discovery-trays--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.discovery-trays--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.discovery-tray-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1.1rem 0.85rem;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--border-strong);
+  color: #223029;
+  text-align: center;
+  min-height: 150px;
+}
+
+.discovery-tray-btn:hover:not(:disabled) {
+  border-color: var(--forest);
+  transform: translateY(-2px);
+}
+
+.discovery-tray-btn small {
+  font-size: 0.8rem;
+  color: #53645b;
+  line-height: 1.3;
+}
+
+.discovery-tray-emoji {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.discovery-tray-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-top: auto;
+}
+
+.discovery-mini-chip {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.discovery-sound-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.75rem;
+}
+
+.discovery-sound-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 1rem 0.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  min-height: 120px;
+  text-align: center;
+}
+
+.discovery-sound-card:hover {
+  border-color: var(--forest);
+  background: var(--bg-sage);
+}
+
+.discovery-placemat {
+  width: 100%;
+  padding: 1.25rem;
+  border-radius: var(--radius-xl);
+  background: var(--bg-honey);
+  border: 2px dashed var(--honey-border);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.discovery-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 92px;
+  padding: 0.65rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 253, 249, 0.72);
+  border: 2px dashed var(--border-strong);
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.discovery-slot span {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.discovery-slot--placed {
+  background: var(--bg-surface);
+  border-style: solid;
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
+.discovery-tray-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.discovery-pick-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 46px;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  font-weight: 800;
+}
+
+.discovery-pick-pill--active {
+  background: var(--bg-sage);
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
+@media (max-width: 600px) {
+  .discovery-trays--three,
+  .discovery-trays--two {
+    grid-template-columns: 1fr;
+  }
+
+  .discovery-placemat {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .discovery-choice-row > button {
+    width: 100%;
+  }
+}

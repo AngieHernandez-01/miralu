@@ -8,7 +8,12 @@ import {
   Cards,
   CheckCircle,
   Cloud,
+  Drop,
+  Ear,
+  ForkKnife,
+  GlobeHemisphereWest,
   HouseLine,
+  Leaf,
   LinkSimple,
   ListChecks,
   PaintBrush,
@@ -20,6 +25,7 @@ import {
   PuzzlePiece,
   Shapes,
   Stack,
+  SunHorizon,
   Swatches,
   TextAa,
   Trash,
@@ -58,6 +64,12 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "wooden-puzzle": PuzzlePiece,
   "shape-inset": Shapes,
   "color-sorting": Palette,
+  "float-sink": Drop,
+  "land-water-air": GlobeHemisphereWest,
+  "living-nonliving": Leaf,
+  "nature-sounds": Ear,
+  "table-setting": ForkKnife,
+  "seasons-wheel": SunHorizon,
 };
 
 const KIND_LABELS: Record<FamilyGameKind, string> = {

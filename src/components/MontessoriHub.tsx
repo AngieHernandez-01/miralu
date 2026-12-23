@@ -8,7 +8,12 @@ import {
   Calculator,
   Cards,
   Cloud,
+  Drop,
+  Ear,
+  ForkKnife,
+  GlobeHemisphereWest,
   HouseLine,
+  Leaf,
   LinkSimple,
   ListChecks,
   PaintBrush,
@@ -18,6 +23,7 @@ import {
   PuzzlePiece,
   Shapes,
   Stack,
+  SunHorizon,
   Swatches,
   TextAa,
 } from "@phosphor-icons/react";
@@ -82,6 +88,24 @@ const ThreePeriodLessonGame = lazy(() =>
 const WoodenPuzzleGame = lazy(() =>
   import("./montessori/WoodenPuzzleGame").then((m) => ({ default: m.WoodenPuzzleGame })),
 );
+const FloatSinkGame = lazy(() =>
+  import("./montessori/FloatSinkGame").then((m) => ({ default: m.FloatSinkGame })),
+);
+const LandWaterAirGame = lazy(() =>
+  import("./montessori/LandWaterAirGame").then((m) => ({ default: m.LandWaterAirGame })),
+);
+const LivingNonlivingGame = lazy(() =>
+  import("./montessori/LivingNonlivingGame").then((m) => ({ default: m.LivingNonlivingGame })),
+);
+const NatureSoundsGame = lazy(() =>
+  import("./montessori/NatureSoundsGame").then((m) => ({ default: m.NatureSoundsGame })),
+);
+const TableSettingGame = lazy(() =>
+  import("./montessori/TableSettingGame").then((m) => ({ default: m.TableSettingGame })),
+);
+const SeasonsWheelGame = lazy(() =>
+  import("./montessori/SeasonsWheelGame").then((m) => ({ default: m.SeasonsWheelGame })),
+);
 
 type AreaFilterId = "all" | BuiltinAreaGroup;
 
@@ -110,6 +134,12 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "wooden-puzzle": PuzzlePiece,
   "shape-inset": Shapes,
   "color-sorting": Palette,
+  "float-sink": Drop,
+  "land-water-air": GlobeHemisphereWest,
+  "living-nonliving": Leaf,
+  "nature-sounds": Ear,
+  "table-setting": ForkKnife,
+  "seasons-wheel": SunHorizon,
 };
 
 export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId }) {
@@ -131,6 +161,12 @@ export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId })
       {gameId === "wooden-puzzle" && <WoodenPuzzleGame />}
       {gameId === "shape-inset" && <ShapeInsetGame />}
       {gameId === "color-sorting" && <ColorSortingGame />}
+      {gameId === "float-sink" && <FloatSinkGame />}
+      {gameId === "land-water-air" && <LandWaterAirGame />}
+      {gameId === "living-nonliving" && <LivingNonlivingGame />}
+      {gameId === "nature-sounds" && <NatureSoundsGame />}
+      {gameId === "table-setting" && <TableSettingGame />}
+      {gameId === "seasons-wheel" && <SeasonsWheelGame />}
     </Suspense>
   );
 }
