@@ -31,7 +31,13 @@ export type BuiltinGameId =
   | "movable-alphabet"
   | "plant-parts"
   | "animal-homes"
-  | "shadow-match";
+  | "shadow-match"
+  | "solar-system"
+  | "moon-phases"
+  | "photosynthesis-lab"
+  | "metamorphosis-journey"
+  | "animal-coverings"
+  | "earth-treasures";
 
 export type BuiltinAreaGroup = "sensorial" | "nature" | "literacy" | "art";
 
@@ -61,7 +67,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Lenguaje · Montessori",
     title: "Tarjetas en 3 pasos",
     subtitle: "Aprende vocabulario real al estilo Montessori: nombrar, reconocer y recordar",
-    badge: "8 colecciones · 3 pasos",
+    badge: "10 colecciones · 3 pasos",
     tone: "plum",
   },
   {
@@ -315,6 +321,60 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     subtitle: "Observa el contorno de la sombra y encuentra la figura exacta",
     badge: "6 siluetas · Percepción",
     tone: "honey",
+  },
+  {
+    id: "solar-system",
+    areaGroup: "nature",
+    area: "Astronomía",
+    title: "El sistema solar",
+    subtitle: "Descubre el Sol, la Tierra, la Luna, Saturno y las estrellas",
+    badge: "5 astros · Espacio",
+    tone: "sky",
+  },
+  {
+    id: "moon-phases",
+    areaGroup: "nature",
+    area: "Astronomía · Cielo",
+    title: "Las fases de la luna",
+    subtitle: "Ordena el ciclo lunar desde luna nueva hasta cuarto menguante",
+    badge: "4 fases · Ciclo lunar",
+    tone: "plum",
+  },
+  {
+    id: "photosynthesis-lab",
+    areaGroup: "nature",
+    area: "Biología · Fotosíntesis",
+    title: "¿Cómo come una planta?",
+    subtitle: "Combina agua, luz del sol y aire limpio para ver florecer una planta",
+    badge: "3 elementos · Fotosíntesis",
+    tone: "sage",
+  },
+  {
+    id: "metamorphosis-journey",
+    areaGroup: "nature",
+    area: "Biología · Metamorfosis",
+    title: "Metamorfosis: rana y mariposa",
+    subtitle: "Ordena las cuatro etapas de transformación de la mariposa y la rana",
+    badge: "2 ciclos · 4 etapas",
+    tone: "terracotta",
+  },
+  {
+    id: "animal-coverings",
+    areaGroup: "nature",
+    area: "Zoología · Montessori",
+    title: "Pelo, plumas o escamas",
+    subtitle: "Clasifica animales reales según cómo está protegido su cuerpo",
+    badge: "9 animales · 3 grupos",
+    tone: "honey",
+  },
+  {
+    id: "earth-treasures",
+    areaGroup: "nature",
+    area: "Ciencias de la Tierra",
+    title: "Tesoros de la Tierra",
+    subtitle: "Explora montañas, ríos, nubes y bosques de nuestro planeta",
+    badge: "4 esferas · 8 tesoros",
+    tone: "sky",
   },
 ];
 
@@ -711,6 +771,102 @@ export const SAMPLE_FAMILY_GAMES: readonly FamilyGame[] = [
       { id: "so-2", leftLabel: "Grande", leftEmoji: "🐋", rightLabel: "Pequeño", rightEmoji: "🐌" },
       { id: "so-3", leftLabel: "Caliente", leftEmoji: "🔥", rightLabel: "Frío", rightEmoji: "❄️" },
       { id: "so-4", leftLabel: "Arriba", leftEmoji: "☁️", rightLabel: "Abajo", rightEmoji: "🌱" },
+    ],
+  },
+  {
+    id: "sample-quiz-astronomy",
+    kind: "quiz",
+    title: "Viaje al sistema solar",
+    description: "Preguntas suaves de astronomía para descubrir el Sol, la Tierra y Saturno.",
+    relatedVideoId: "miralu-stars-2",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 12,
+    questions: [
+      {
+        id: "sas-1",
+        prompt: "¿Qué planeta tiene anillos hermosos a su alrededor?",
+        options: [
+          { id: "sas-1a", label: "Saturno", emoji: "🪐" },
+          { id: "sas-1b", label: "La Luna", emoji: "🌙" },
+        ],
+        correctOptionId: "sas-1a",
+      },
+      {
+        id: "sas-2",
+        prompt: "¿Cuál es la estrella tibia que nos da luz cada día?",
+        options: [
+          { id: "sas-2a", label: "El Sol", emoji: "☀️" },
+          { id: "sas-2b", label: "Una nube", emoji: "☁️" },
+        ],
+        correctOptionId: "sas-2a",
+      },
+    ],
+  },
+  {
+    id: "sample-quiz-photosynthesis",
+    kind: "quiz",
+    title: "El secreto de la fotosíntesis",
+    description: "Recuerda qué necesitan las plantas para preparar su alimento y florecer.",
+    relatedVideoId: "miralu-seed-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 13,
+    questions: [
+      {
+        id: "sph-1",
+        prompt: "¿Qué parte de la planta bebe el agua debajo de la tierra?",
+        options: [
+          { id: "sph-1a", label: "La raíz", emoji: "🌱" },
+          { id: "sph-1b", label: "Una piedra", emoji: "🪨" },
+        ],
+        correctOptionId: "sph-1a",
+      },
+      {
+        id: "sph-2",
+        prompt: "¿Qué luz atrapan las hojas verdes durante la fotosíntesis?",
+        options: [
+          { id: "sph-2a", label: "La luz del sol", emoji: "☀️" },
+          { id: "sph-2b", label: "Un zapato", emoji: "👟" },
+        ],
+        correctOptionId: "sph-2a",
+      },
+    ],
+  },
+  {
+    id: "sample-pairs-metamorphosis",
+    kind: "pairs",
+    title: "Metamorfosis y crecimiento",
+    description: "Une cada cría o etapa inicial con el animal o planta en que se convierte.",
+    relatedVideoId: "miralu-butterfly-2",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 14,
+    pairs: [
+      { id: "spm-1", leftLabel: "Oruga", leftEmoji: "🐛", rightLabel: "Mariposa", rightEmoji: "🦋" },
+      { id: "spm-2", leftLabel: "Renacuajo", leftEmoji: "🐟", rightLabel: "Rana", rightEmoji: "🐸" },
+      { id: "spm-3", leftLabel: "Semilla", leftEmoji: "🌱", rightLabel: "Árbol", rightEmoji: "🌳" },
+      { id: "spm-4", leftLabel: "Huevo", leftEmoji: "🥚", rightLabel: "Pollito", rightEmoji: "🐣" },
+    ],
+  },
+  {
+    id: "sample-baskets-sky-earth",
+    kind: "baskets",
+    title: "¿En el cielo o en la Tierra?",
+    description: "Clasifica astros del espacio y tesoros de nuestro planeta.",
+    relatedVideoId: "miralu-clouds-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 15,
+    basketA: { label: "Cielo y espacio", emoji: "🪐" },
+    basketB: { label: "Planeta Tierra", emoji: "🌍" },
+    items: [
+      { id: "ske-1", label: "Saturno", emoji: "🪐", basket: "A" },
+      { id: "ske-2", label: "Árbol", emoji: "🌳", basket: "B" },
+      { id: "ske-3", label: "Luna", emoji: "🌙", basket: "A" },
+      { id: "ske-4", label: "Montaña", emoji: "⛰️", basket: "B" },
+      { id: "ske-5", label: "Estrella", emoji: "⭐", basket: "A" },
+      { id: "ske-6", label: "Flor", emoji: "🌸", basket: "B" },
     ],
   },
 ];

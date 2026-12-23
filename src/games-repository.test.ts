@@ -7,13 +7,13 @@ import {
 } from "./games-repository";
 
 describe("GamesRepository", () => {
-  it("exposes all 30 built-in Montessori activities across math, logic, memory, biology, literacy, and art", () => {
+  it("exposes all 36 built-in Montessori activities including astronomy, photosynthesis, and metamorphosis", () => {
     const repo = createMemoryGamesRepository(["profile-1", "profile-2"]);
-    expect(MONTESSORI_GAME_CATALOG).toHaveLength(30);
-    expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "three-period-lesson")).toBe(true);
-    expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "float-sink")).toBe(true);
+    expect(MONTESSORI_GAME_CATALOG).toHaveLength(36);
+    expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "solar-system")).toBe(true);
+    expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "photosynthesis-lab")).toBe(true);
+    expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "metamorphosis-journey")).toBe(true);
     expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "movable-alphabet")).toBe(true);
-    expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "plant-parts")).toBe(true);
     expect(repo.isBuiltinEnabled("profile-1", "pink-tower")).toBe(true);
 
     repo.setBuiltinEnabled("profile-1", "pink-tower", false);

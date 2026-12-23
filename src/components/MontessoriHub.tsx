@@ -5,12 +5,14 @@ import {
   BellSimple,
   BookOpenText,
   Brain,
+  Butterfly,
   Calculator,
   Cards,
   Cloud,
   Drop,
   Ear,
   EyeClosed,
+  Feather,
   FlowerLotus,
   ForkKnife,
   GlobeHemisphereWest,
@@ -21,15 +23,19 @@ import {
   MagnifyingGlass,
   MinusCircle,
   Moon,
+  MoonStars,
+  Mountains,
   PaintBrush,
   Palette,
   PawPrint,
   PencilLine,
+  Planet,
   Plant,
   PuzzlePiece,
   Scales,
   Shapes,
   Stack,
+  Sun,
   SunHorizon,
   Swatches,
   TextAa,
@@ -138,6 +144,24 @@ const AnimalHomesGame = lazy(() =>
 const ShadowMatchGame = lazy(() =>
   import("./montessori/ShadowMatchGame").then((m) => ({ default: m.ShadowMatchGame })),
 );
+const SolarSystemGame = lazy(() =>
+  import("./montessori/SolarSystemGame").then((m) => ({ default: m.SolarSystemGame })),
+);
+const MoonPhasesGame = lazy(() =>
+  import("./montessori/MoonPhasesGame").then((m) => ({ default: m.MoonPhasesGame })),
+);
+const PhotosynthesisGame = lazy(() =>
+  import("./montessori/PhotosynthesisGame").then((m) => ({ default: m.PhotosynthesisGame })),
+);
+const MetamorphosisGame = lazy(() =>
+  import("./montessori/MetamorphosisGame").then((m) => ({ default: m.MetamorphosisGame })),
+);
+const AnimalCoveringsGame = lazy(() =>
+  import("./montessori/AnimalCoveringsGame").then((m) => ({ default: m.AnimalCoveringsGame })),
+);
+const EarthTreasuresGame = lazy(() =>
+  import("./montessori/EarthTreasuresGame").then((m) => ({ default: m.EarthTreasuresGame })),
+);
 
 type AreaFilterId = "all" | BuiltinAreaGroup;
 
@@ -180,6 +204,12 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "plant-parts": FlowerLotus,
   "animal-homes": PawPrint,
   "shadow-match": Moon,
+  "solar-system": Planet,
+  "moon-phases": MoonStars,
+  "photosynthesis-lab": Sun,
+  "metamorphosis-journey": Butterfly,
+  "animal-coverings": Feather,
+  "earth-treasures": Mountains,
 };
 
 export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId }) {
@@ -215,6 +245,12 @@ export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId })
       {gameId === "plant-parts" && <PlantPartsGame />}
       {gameId === "animal-homes" && <AnimalHomesGame />}
       {gameId === "shadow-match" && <ShadowMatchGame />}
+      {gameId === "solar-system" && <SolarSystemGame />}
+      {gameId === "moon-phases" && <MoonPhasesGame />}
+      {gameId === "photosynthesis-lab" && <PhotosynthesisGame />}
+      {gameId === "metamorphosis-journey" && <MetamorphosisGame />}
+      {gameId === "animal-coverings" && <AnimalCoveringsGame />}
+      {gameId === "earth-treasures" && <EarthTreasuresGame />}
     </Suspense>
   );
 }
