@@ -527,8 +527,8 @@ button:disabled {
   }
 
   .horizontal-shelf-track {
-    margin-inline: -1rem;
-    padding-inline: 1rem;
+    margin-inline: 0;
+    padding-inline: 0.1rem;
     scrollbar-width: none;
   }
 

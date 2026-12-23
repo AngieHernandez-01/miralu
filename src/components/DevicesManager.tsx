@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  CaretDown,
   CheckCircle,
   Copy,
   DeviceMobile,
@@ -227,40 +228,45 @@ export function DevicesManager({
           )}
         </div>
 
-        <form className="surface-card device-action-card" onSubmit={handleRedeem}>
-          <div className="card-title-row">
-            <LinkSimple size={22} weight="duotone" aria-hidden="true" />
-            <h3>Vincular dispositivo</h3>
-          </div>
-          <p className="field-hint">
-            Vista previa local: aquí puedes probar cómo se canjea un código en este dispositivo. Cuando conectemos el servidor en la nube, servirá para vincular tablets y teléfonos distintos.
-          </p>
-          <div className="form-field">
-            <label htmlFor="pairing-code-input">Código de emparejamiento</label>
-            <input
-              id="pairing-code-input"
-              type="text"
-              placeholder="Ej. ABCD-2345"
-              value={redeemCode}
-              onChange={(event) => setRedeemCode(event.currentTarget.value)}
-            />
-          </div>
-          <div className="form-field">
-            <label htmlFor="device-label-input">Nombre del dispositivo</label>
-            <input
-              id="device-label-input"
-              type="text"
-              maxLength={40}
-              placeholder="Ej. Tablet de la sala"
-              value={deviceLabel}
-              onChange={(event) => setDeviceLabel(event.currentTarget.value)}
-            />
-          </div>
-          <button type="submit" className="btn-secondary">
-            <DeviceMobile size={18} weight="duotone" aria-hidden="true" />
-            Vincular dispositivo
-          </button>
-        </form>
+        <details className="surface-card device-action-card calm-disclosure calm-disclosure--card">
+          <summary className="calm-disclosure-summary">
+            <span className="card-title-row">
+              <LinkSimple size={20} weight="duotone" aria-hidden="true" />
+              <span>Vincular dispositivo con código</span>
+            </span>
+            <CaretDown size={16} weight="bold" aria-hidden="true" />
+          </summary>
+          <form className="calm-disclosure-body" onSubmit={handleRedeem}>
+            <p className="field-hint">
+              Canjea aquí un código temporal para vincular una tablet o teléfono a este perfil.
+            </p>
+            <div className="field-group">
+              <label htmlFor="pairing-code-input">Código de emparejamiento</label>
+              <input
+                id="pairing-code-input"
+                type="text"
+                placeholder="Ej. ABCD-2345"
+                value={redeemCode}
+                onChange={(event) => setRedeemCode(event.currentTarget.value)}
+              />
+            </div>
+            <div className="field-group">
+              <label htmlFor="device-label-input">Nombre del dispositivo</label>
+              <input
+                id="device-label-input"
+                type="text"
+                maxLength={40}
+                placeholder="Ej. Tablet de la sala"
+                value={deviceLabel}
+                onChange={(event) => setDeviceLabel(event.currentTarget.value)}
+              />
+            </div>
+            <button type="submit" className="btn-secondary">
+              <DeviceMobile size={18} weight="duotone" aria-hidden="true" />
+              Vincular dispositivo
+            </button>
+          </form>
+        </details>
       </div>
 
       <div className="surface-card devices-list-card">

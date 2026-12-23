@@ -92,6 +92,7 @@ export function ProfilesManager({
 }: ProfilesManagerProps) {
   const [newProfileName, setNewProfileName] = useState("");
   const [newProfileColor, setNewProfileColor] = useState<ProfileColor>("sage");
+  const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
   const [profileToDelete, setProfileToDelete] = useState<LocalProfile | null>(null);
@@ -108,6 +109,17 @@ export function ProfilesManager({
           <p className="section-subtitle">
             Organiza cada perfil, su color, el límite de tiempo de pantalla y la apariencia visual.
           </p>
+        </div>
+        <div className="section-header-actions section-header-actions--single">
+          <button
+            type="button"
+            className="btn-primary btn-sm"
+            disabled={state.readError !== null}
+            onClick={() => setShowCreateModal(true)}
+          >
+            <PlusCircle size={18} weight="duotone" aria-hidden="true" />
+            Crear perfil
+          </button>
         </div>
       </div>
 
@@ -300,62 +312,7 @@ export function ProfilesManager({
           </ul>
         </HorizontalShelf>
 
-        {/* 2. Create New Profile */}
-        <form
-          className="surface-card profile-create-card"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (onCreateProfile(newProfileName.trim(), newProfileColor)) {
-              setNewProfileName("");
-            }
-          }}
-        >
-          <div className="profile-create-head">
-            <div>
-              <h3>Agregar otro perfil infantil</h3>
-              <p className="field-hint">
-                Escribe un nombre corto o apodo y elige su color.
-              </p>
-            </div>
-            <div className="color-swatches" role="group" aria-label="Color para el nuevo perfil">
-              {PROFILE_COLOR_OPTIONS.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={`color-swatch${newProfileColor === option.id ? " color-swatch--active" : ""}`}
-                  style={{ backgroundColor: option.bg, borderColor: option.accent }}
-                  aria-label={`Color ${option.label}`}
-                  aria-pressed={newProfileColor === option.id}
-                  onClick={() => setNewProfileColor(option.id)}
-                >
-                  <span className="color-swatch-dot" style={{ backgroundColor: option.fg }} />
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="profile-create-row">
-            <label htmlFor="new-profile-name" className="sr-only">Nombre del nuevo perfil</label>
-            <input
-              id="new-profile-name"
-              type="text"
-              maxLength={40}
-              placeholder="Ej. Sofía o Lucas"
-              value={newProfileName}
-              onChange={(event) => setNewProfileName(event.currentTarget.value)}
-              disabled={state.readError !== null}
-            />
-            <button
-              type="submit"
-              className="btn-primary"
-              disabled={state.readError !== null}
-            >
-              <PlusCircle size={19} weight="duotone" aria-hidden="true" />
-              Crear perfil
-            </button>
-          </div>
-        </form>
-
-        {/* 3. Calm Screen-Time Routine (Hours & Minutes) */}
+        {/* 2. Calm Screen-Time Routine (Hours & Minutes) */}
         <div className="surface-card settings-panel">
           <div className="routine-card-head">
             <span className="settings-icon-badge" aria-hidden="true">
@@ -532,6 +489,76 @@ export function ProfilesManager({
           </div>
         </div>
       </div>
+
+      {showCreateModal && (
+        <CalmModal
+          kicker="Nuevo perfil infantil"
+          title="Agregar perfil"
+          titleId="create-profile-modal-title"
+          onClose={() => setShowCreateModal(false)}
+        >
+          <form
+            className="edit-video-modal-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (onCreateProfile(newProfileName.trim(), newProfileColor)) {
+                setNewProfileName("");
+                setShowCreateModal(false);
+              }
+            }}
+          >
+            <div className="field-group">
+              <label htmlFor="new-profile-name">Nombre corto o apodo</label>
+              <input
+                id="new-profile-name"
+                type="text"
+                maxLength={40}
+                placeholder="Ej. Sofía o Lucas"
+                value={newProfileName}
+                onChange={(event) => setNewProfileName(event.currentTarget.value)}
+                disabled={state.readError !== null}
+              />
+            </div>
+
+            <div className="field-group">
+              <span className="field-label">Color del perfil</span>
+              <div className="color-swatches" role="group" aria-label="Color para el nuevo perfil">
+                {PROFILE_COLOR_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className={`color-swatch${newProfileColor === option.id ? " color-swatch--active" : ""}`}
+                    style={{ backgroundColor: option.bg, borderColor: option.accent }}
+                    aria-label={`Color ${option.label}`}
+                    aria-pressed={newProfileColor === option.id}
+                    onClick={() => setNewProfileColor(option.id)}
+                  >
+                    <span className="color-swatch-dot" style={{ backgroundColor: option.fg }} />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="delete-modal-actions">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setShowCreateModal(false)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={state.readError !== null}
+              >
+                <PlusCircle size={18} weight="duotone" aria-hidden="true" />
+                Crear perfil
+              </button>
+            </div>
+          </form>
+        </CalmModal>
+      )}
 
       {profileToDelete && (
         <CalmModal

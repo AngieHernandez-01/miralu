@@ -6,6 +6,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
   background:
     radial-gradient(circle at 8% 0%, rgba(246, 210, 139, 0.22), transparent 36%),
     radial-gradient(circle at 92% 6%, rgba(228, 239, 233, 0.72), transparent 38%),
@@ -51,7 +52,8 @@
 .landing-brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.7rem;
+  min-width: 0;
 }
 
 .landing-brand-name {
@@ -449,11 +451,25 @@
 
 @media (max-width: 600px) {
   .landing-container {
-    padding: 0 1rem;
+    padding: 0 0.9rem;
   }
 
   .landing-header-inner {
-    min-height: 66px;
+    min-height: 62px;
+    gap: 0.5rem;
+  }
+
+  .landing-brand {
+    gap: 0.45rem;
+  }
+
+  .landing-brand .miralu-logo {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .landing-brand-name {
+    font-size: 1.05rem;
   }
 
   .landing-brand-tag {
@@ -461,20 +477,39 @@
   }
 
   .landing-header-actions {
-    gap: 0.4rem;
+    gap: 0.35rem;
+    flex-shrink: 1;
+    min-width: 0;
   }
 
   .landing-header-actions .btn-sm {
-    padding: 0.4rem 0.72rem;
-    font-size: 0.82rem;
+    min-height: 36px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.78rem;
+    gap: 0.3rem;
+    white-space: nowrap;
+  }
+
+  .landing-header-actions .btn-sm svg {
+    display: none;
   }
 
   .landing-hero {
-    padding: 2rem 0 1.6rem;
+    padding: 1.85rem 0 1.5rem;
+  }
+
+  .landing-hero-copy h1 {
+    font-size: 1.75rem;
+  }
+
+  .landing-lead {
+    font-size: 0.98rem;
   }
 
   .landing-hero-ctas {
     width: 100%;
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .landing-hero-ctas .btn-lg {
@@ -485,7 +520,16 @@
     grid-template-columns: 1fr;
   }
 
+  .landing-section {
+    padding: 1.9rem 0;
+  }
+
+  .landing-pillar-card,
+  .landing-space-card {
+    padding: 1.2rem;
+  }
+
   .landing-cta-banner {
-    padding: 1.4rem;
+    padding: 1.35rem;
   }
 }
