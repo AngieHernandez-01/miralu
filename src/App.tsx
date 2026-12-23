@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Clock, FilmStrip, MoonStars, Shapes, SignOut } from "@phosphor-icons/react";
 import type { ApprovalRepository } from "./approval-repository";
 import type { CatalogRepository } from "./catalog-repository";
@@ -40,7 +40,6 @@ import { ProfileAvatar } from "./VideoCover";
 import { AddVideoFab } from "./components/AddVideoFab";
 import { AddVideoForm } from "./components/AddVideoForm";
 import { AdultCatalog } from "./components/AdultCatalog";
-import { AdultGamesCatalog } from "./components/AdultGamesCatalog";
 import { AdultHome, type AdultSection } from "./components/AdultHome";
 import {
   AdultSidebar,
@@ -52,10 +51,18 @@ import { ChildLibrary } from "./components/ChildLibrary";
 import { DevicesManager } from "./components/DevicesManager";
 import { MiraluLogo } from "./components/MiraluLogo";
 import { BuiltinMontessoriActivity, MontessoriHub } from "./components/MontessoriHub";
-import { FamilyGamePlayer } from "./components/montessori/FamilyGamePlayer";
 import { ParentalMathModal } from "./components/ParentalMathModal";
 import { ProfilesManager } from "./components/ProfilesManager";
 import { VisualRoutineBoard } from "./components/VisualRoutineBoard";
+
+const AdultGamesCatalog = lazy(() =>
+  import("./components/AdultGamesCatalog").then((m) => ({ default: m.AdultGamesCatalog })),
+);
+const FamilyGamePlayer = lazy(() =>
+  import("./components/montessori/FamilyGamePlayer").then((m) => ({
+    default: m.FamilyGamePlayer,
+  })),
+);
 
 export { ChildLibrary };
 export type { AdultSection };
@@ -311,7 +318,9 @@ export function App({
             titleId="child-related-game-title"
             onClose={() => setChildRelatedGame(null)}
           >
-            <FamilyGamePlayer game={childRelatedGame} />
+            <Suspense fallback={<p className="empty-state">Cargando juego...</p>}>
+              <FamilyGamePlayer game={childRelatedGame} />
+            </Suspense>
           </CalmModal>
         )}
 
@@ -461,35 +470,37 @@ export function App({
           )}
 
           {adultSection === "games" && (
-            <AdultGamesCatalog
-              profiles={state.profiles}
-              selectedProfile={state.selectedProfile}
-              videos={state.catalog}
-              familyGames={gamesRepo.listFamilyGames()}
-              enabledBuiltinIds={gamesRepo.listEnabledBuiltinIds(state.selectedProfile.id)}
-              onSelectProfile={(profileId) => {
-                controller.selectProfile(profileId);
-                refresh();
-              }}
-              onToggleBuiltinGame={(gameId, enabled) => {
-                gamesRepo.setBuiltinEnabled(state.selectedProfile.id, gameId, enabled);
-                refresh();
-              }}
-              onToggleFamilyGameApproval={(gameId, approved) => {
-                gamesRepo.setFamilyGameApproved(state.selectedProfile.id, gameId, approved);
-                refresh();
-              }}
-              onSaveFamilyGame={(input) => {
-                gamesRepo.saveFamilyGame(input);
-                refresh();
-              }}
-              onDeleteFamilyGame={(gameId) => {
-                gamesRepo.deleteFamilyGame(gameId);
-                refresh();
-              }}
-              onPreviewFamilyGame={(game) => setPreviewGame({ kind: "family", game })}
-              onPreviewBuiltinGame={(gameId) => setPreviewGame({ kind: "builtin", gameId })}
-            />
+            <Suspense fallback={<p className="empty-state">Cargando juegos...</p>}>
+              <AdultGamesCatalog
+                profiles={state.profiles}
+                selectedProfile={state.selectedProfile}
+                videos={state.catalog}
+                familyGames={gamesRepo.listFamilyGames()}
+                enabledBuiltinIds={gamesRepo.listEnabledBuiltinIds(state.selectedProfile.id)}
+                onSelectProfile={(profileId) => {
+                  controller.selectProfile(profileId);
+                  refresh();
+                }}
+                onToggleBuiltinGame={(gameId, enabled) => {
+                  gamesRepo.setBuiltinEnabled(state.selectedProfile.id, gameId, enabled);
+                  refresh();
+                }}
+                onToggleFamilyGameApproval={(gameId, approved) => {
+                  gamesRepo.setFamilyGameApproved(state.selectedProfile.id, gameId, approved);
+                  refresh();
+                }}
+                onSaveFamilyGame={(input) => {
+                  gamesRepo.saveFamilyGame(input);
+                  refresh();
+                }}
+                onDeleteFamilyGame={(gameId) => {
+                  gamesRepo.deleteFamilyGame(gameId);
+                  refresh();
+                }}
+                onPreviewFamilyGame={(game) => setPreviewGame({ kind: "family", game })}
+                onPreviewBuiltinGame={(gameId) => setPreviewGame({ kind: "builtin", gameId })}
+              />
+            </Suspense>
           )}
 
           {adultSection === "add" && (
@@ -591,7 +602,9 @@ export function App({
           onClose={() => setPreviewGame(null)}
         >
           {previewGame.kind === "family" ? (
-            <FamilyGamePlayer game={previewGame.game} />
+            <Suspense fallback={<p className="empty-state">Cargando juego...</p>}>
+              <FamilyGamePlayer game={previewGame.game} />
+            </Suspense>
           ) : (
             <BuiltinMontessoriActivity gameId={previewGame.gameId} />
           )}

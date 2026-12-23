@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   ArrowLeft,
   Basket,
@@ -28,23 +28,60 @@ import {
   type FamilyGame,
 } from "../games-repository";
 import { HorizontalShelf } from "./HorizontalShelf";
-import { CalmBreathingGame } from "./montessori/CalmBreathingGame";
-import { CalmStudioCanvas } from "./montessori/CalmStudioCanvas";
-import { ColorGradingGame } from "./montessori/ColorGradingGame";
-import { ColorSortingGame } from "./montessori/ColorSortingGame";
-import { CountingSeedsGame } from "./montessori/CountingSeedsGame";
-import { FamilyGamePlayer } from "./montessori/FamilyGamePlayer";
-import { MemoryPairsGame } from "./montessori/MemoryPairsGame";
-import { MontessoriBellsGame } from "./montessori/MontessoriBellsGame";
-import { NatureCyclesGame } from "./montessori/NatureCyclesGame";
-import { PatternSequenceGame } from "./montessori/PatternSequenceGame";
-import { PhonicsLettersGame } from "./montessori/PhonicsLettersGame";
-import { PinkTowerGame } from "./montessori/PinkTowerGame";
-import { PracticalLifeGame } from "./montessori/PracticalLifeGame";
-import { SandpaperTraceGame } from "./montessori/SandpaperTraceGame";
-import { ShapeInsetGame } from "./montessori/ShapeInsetGame";
-import { ThreePeriodLessonGame } from "./montessori/ThreePeriodLessonGame";
-import { WoodenPuzzleGame } from "./montessori/WoodenPuzzleGame";
+
+const CalmBreathingGame = lazy(() =>
+  import("./montessori/CalmBreathingGame").then((m) => ({ default: m.CalmBreathingGame })),
+);
+const CalmStudioCanvas = lazy(() =>
+  import("./montessori/CalmStudioCanvas").then((m) => ({ default: m.CalmStudioCanvas })),
+);
+const ColorGradingGame = lazy(() =>
+  import("./montessori/ColorGradingGame").then((m) => ({ default: m.ColorGradingGame })),
+);
+const ColorSortingGame = lazy(() =>
+  import("./montessori/ColorSortingGame").then((m) => ({ default: m.ColorSortingGame })),
+);
+const CountingSeedsGame = lazy(() =>
+  import("./montessori/CountingSeedsGame").then((m) => ({ default: m.CountingSeedsGame })),
+);
+const FamilyGamePlayer = lazy(() =>
+  import("./montessori/FamilyGamePlayer").then((m) => ({ default: m.FamilyGamePlayer })),
+);
+const MemoryPairsGame = lazy(() =>
+  import("./montessori/MemoryPairsGame").then((m) => ({ default: m.MemoryPairsGame })),
+);
+const MontessoriBellsGame = lazy(() =>
+  import("./montessori/MontessoriBellsGame").then((m) => ({ default: m.MontessoriBellsGame })),
+);
+const NatureCyclesGame = lazy(() =>
+  import("./montessori/NatureCyclesGame").then((m) => ({ default: m.NatureCyclesGame })),
+);
+const PatternSequenceGame = lazy(() =>
+  import("./montessori/PatternSequenceGame").then((m) => ({ default: m.PatternSequenceGame })),
+);
+const PhonicsLettersGame = lazy(() =>
+  import("./montessori/PhonicsLettersGame").then((m) => ({ default: m.PhonicsLettersGame })),
+);
+const PinkTowerGame = lazy(() =>
+  import("./montessori/PinkTowerGame").then((m) => ({ default: m.PinkTowerGame })),
+);
+const PracticalLifeGame = lazy(() =>
+  import("./montessori/PracticalLifeGame").then((m) => ({ default: m.PracticalLifeGame })),
+);
+const SandpaperTraceGame = lazy(() =>
+  import("./montessori/SandpaperTraceGame").then((m) => ({ default: m.SandpaperTraceGame })),
+);
+const ShapeInsetGame = lazy(() =>
+  import("./montessori/ShapeInsetGame").then((m) => ({ default: m.ShapeInsetGame })),
+);
+const ThreePeriodLessonGame = lazy(() =>
+  import("./montessori/ThreePeriodLessonGame").then((m) => ({
+    default: m.ThreePeriodLessonGame,
+  })),
+);
+const WoodenPuzzleGame = lazy(() =>
+  import("./montessori/WoodenPuzzleGame").then((m) => ({ default: m.WoodenPuzzleGame })),
+);
 
 type AreaFilterId = "all" | BuiltinAreaGroup;
 
@@ -77,7 +114,7 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
 
 export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId }) {
   return (
-    <>
+    <Suspense fallback={<p className="empty-state">Cargando actividad...</p>}>
       {gameId === "calm-canvas" && <CalmStudioCanvas />}
       {gameId === "three-period-lesson" && <ThreePeriodLessonGame />}
       {gameId === "nature-cycles" && <NatureCyclesGame />}
@@ -94,7 +131,7 @@ export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId })
       {gameId === "wooden-puzzle" && <WoodenPuzzleGame />}
       {gameId === "shape-inset" && <ShapeInsetGame />}
       {gameId === "color-sorting" && <ColorSortingGame />}
-    </>
+    </Suspense>
   );
 }
 
@@ -137,7 +174,9 @@ export function MontessoriHub({
           <ArrowLeft size={22} weight="bold" aria-hidden="true" />
           Volver a actividades
         </button>
-        <FamilyGamePlayer game={activeFamilyGame} />
+        <Suspense fallback={<p className="empty-state">Cargando juego...</p>}>
+          <FamilyGamePlayer game={activeFamilyGame} />
+        </Suspense>
       </section>
     );
   }

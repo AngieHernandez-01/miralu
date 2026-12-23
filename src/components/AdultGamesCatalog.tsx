@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   Basket,
   BellSimple,
@@ -34,9 +34,12 @@ import {
 } from "../games-repository";
 import type { LocalProfile } from "../profile-repository";
 import { CalmModal } from "./CalmModal";
-import { FamilyGameCreator } from "./FamilyGameCreator";
 import { HorizontalShelf } from "./HorizontalShelf";
 import { ProfileSwitcherBar } from "./ProfileSwitcherBar";
+
+const FamilyGameCreator = lazy(() =>
+  import("./FamilyGameCreator").then((m) => ({ default: m.FamilyGameCreator })),
+);
 
 const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "calm-canvas": PaintBrush,
@@ -215,18 +218,20 @@ export function AdultGamesCatalog({
 
       {/* Inline creator when opened */}
       {creatorKind && (
-        <FamilyGameCreator
-          initialKind={creatorKind}
-          editingGame={editingGame}
-          profiles={profiles}
-          defaultProfileId={selectedProfile.id}
-          videos={videos}
-          onSave={(input) => {
-            onSaveFamilyGame(input);
-            closeCreator();
-          }}
-          onCancel={closeCreator}
-        />
+        <Suspense fallback={<p className="empty-state">Cargando taller de juegos...</p>}>
+          <FamilyGameCreator
+            initialKind={creatorKind}
+            editingGame={editingGame}
+            profiles={profiles}
+            defaultProfileId={selectedProfile.id}
+            videos={videos}
+            onSave={(input) => {
+              onSaveFamilyGame(input);
+              closeCreator();
+            }}
+            onCancel={closeCreator}
+          />
+        </Suspense>
       )}
 
       {/* SECTION 2: FAMILY GAMES LIST */}
