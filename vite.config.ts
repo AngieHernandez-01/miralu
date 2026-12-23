@@ -19,6 +19,11 @@ export default defineConfig({
               test: /node_modules[\\/]@phosphor-icons[\\/]/,
               priority: 15,
             },
+            {
+              name: "vendor-supabase",
+              test: /node_modules[\\/]@supabase[\\/]/,
+              priority: 15,
+            },
           ],
         },
       },

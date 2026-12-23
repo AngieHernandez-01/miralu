@@ -1,7 +1,13 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Clock, FilmStrip, MoonStars, Shapes, SignOut } from "@phosphor-icons/react";
 import type { ApprovalRepository } from "./approval-repository";
 import type { CatalogRepository } from "./catalog-repository";
+import {
+  applyWorkspaceToLocalStorage,
+  exportLocalWorkspace,
+  pullCloudWorkspace,
+  pushCloudWorkspace,
+} from "./cloud-sync";
 import {
   createMemoryDiaryRepository,
   type DiaryRepository,
@@ -36,7 +42,10 @@ import {
   createMemoryThemeRepository,
   type ThemeRepository,
 } from "./theme-repository";
+import { getSupabaseClient, isSupabaseConfigured } from "./supabase-client";
 import { ProfileAvatar } from "./VideoCover";
+import type { AuthUserSummary, CloudSyncStatus } from "./components/FamilyAccountCard";
+import { FamilyAccountCard } from "./components/FamilyAccountCard";
 import { AddVideoFab } from "./components/AddVideoFab";
 import { AddVideoForm } from "./components/AddVideoForm";
 import { AdultCatalog } from "./components/AdultCatalog";
@@ -49,6 +58,7 @@ import {
 import { CalmModal } from "./components/CalmModal";
 import { ChildLibrary } from "./components/ChildLibrary";
 import { DevicesManager } from "./components/DevicesManager";
+import { LandingPage, type LandingAuthMode } from "./components/LandingPage";
 import { MiraluLogo } from "./components/MiraluLogo";
 import { BuiltinMontessoriActivity, MontessoriHub } from "./components/MontessoriHub";
 import { ParentalMathModal } from "./components/ParentalMathModal";
@@ -77,6 +87,7 @@ interface AppProps {
   diaryRepository?: DiaryRepository;
   initialMode?: LibraryMode;
   initialAdultSection?: AdultSection;
+  initialView?: "landing" | "app";
 }
 
 export function App({
@@ -89,6 +100,7 @@ export function App({
   diaryRepository,
   initialMode = "adult",
   initialAdultSection = "videos",
+  initialView = "app",
 }: AppProps) {
   const [controller] = useState(() =>
     createLocalLibraryController(
@@ -161,9 +173,106 @@ export function App({
     | { kind: "external-url"; url: string }
     | null
   >(null);
-  const [, setRevision] = useState(0);
+  const [revision, setRevision] = useState(0);
+  const [view, setView] = useState<"landing" | "app">(initialView);
+  const [landingAuthModal, setLandingAuthModal] = useState<LandingAuthMode | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUserSummary | null>(null);
+  const [syncStatus, setSyncStatus] = useState<CloudSyncStatus>("idle");
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const hasHydratedCloud = useRef(false);
   const state = controller.snapshot();
-  const refresh = () => setRevision((revision) => revision + 1);
+  const refresh = () => setRevision((rev) => rev + 1);
+
+  const syncWithCloud = useCallback(
+    async (userId: string, mode: "hydrate" | "push") => {
+      const client = getSupabaseClient();
+      if (!client || typeof window === "undefined") return;
+      setSyncStatus("syncing");
+      setSyncError(null);
+      try {
+        if (mode === "hydrate") {
+          const remote = await pullCloudWorkspace(client, userId);
+          if (remote && Object.keys(remote.entries).length > 0) {
+            applyWorkspaceToLocalStorage(window.localStorage, remote);
+            const nextRoutine = loadRoutinePreferences(window.localStorage);
+            setRoutinePreset(nextRoutine.presetId);
+            setCustomMinutes(nextRoutine.customMinutes);
+            setVisualPlanId(nextRoutine.visualPlanId);
+            setTheme(themeRepo.getPreferences());
+            setRevision((rev) => rev + 1);
+          } else {
+            const localPayload = exportLocalWorkspace(window.localStorage);
+            await pushCloudWorkspace(client, userId, localPayload);
+          }
+          hasHydratedCloud.current = true;
+        } else {
+          const localPayload = exportLocalWorkspace(window.localStorage);
+          await pushCloudWorkspace(client, userId, localPayload);
+        }
+        setSyncStatus("synced");
+      } catch {
+        setSyncStatus("error");
+        setSyncError("No se pudo sincronizar con Supabase. Tus cambios siguen guardados en este dispositivo.");
+      }
+    },
+    [themeRepo],
+  );
+
+  useEffect(() => {
+    const client = getSupabaseClient();
+    if (!client) return;
+
+    const toSummary = (u: { id: string; email?: string; user_metadata?: Record<string, unknown> }): AuthUserSummary => ({
+      id: u.id,
+      email: u.email ?? "",
+      name:
+        typeof u.user_metadata?.full_name === "string"
+          ? u.user_metadata.full_name
+          : typeof u.user_metadata?.name === "string"
+            ? u.user_metadata.name
+            : undefined,
+    });
+
+    client.auth.getSession().then(({ data }) => {
+      if (data.session?.user) {
+        const summary = toSummary(data.session.user);
+        setAuthUser(summary);
+        setView("app");
+        setLandingAuthModal(null);
+        void syncWithCloud(summary.id, "hydrate");
+      }
+    });
+
+    const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        const summary = toSummary(session.user);
+        setAuthUser(summary);
+        setView("app");
+        setLandingAuthModal(null);
+        if (!hasHydratedCloud.current) {
+          void syncWithCloud(summary.id, "hydrate");
+        }
+      } else {
+        hasHydratedCloud.current = false;
+        setAuthUser(null);
+        setSyncStatus("idle");
+        setSyncError(null);
+      }
+    });
+
+    return () => {
+      sub.subscription.unsubscribe();
+    };
+  }, [syncWithCloud]);
+
+  // Debounced auto-push whenever local state changes while signed in
+  useEffect(() => {
+    if (!authUser || !hasHydratedCloud.current || revision === 0) return;
+    const timer = window.setTimeout(() => {
+      void syncWithCloud(authUser.id, "push");
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [authUser, revision, routinePreset, customMinutes, visualPlanId, theme, syncWithCloud]);
 
   useEffect(() => {
     if (state.mode !== "child" || routineSession.maxMinutes === undefined) return;
@@ -175,6 +284,64 @@ export function App({
     0,
     state.profiles.findIndex((p) => p.id === state.selectedProfile.id),
   );
+
+  if (view === "landing" && state.mode !== "child") {
+    const cloudReady = isSupabaseConfigured();
+    return (
+      <>
+        <LandingPage
+          theme={theme.adultTheme}
+          onOpenAuth={(mode) => setLandingAuthModal(mode)}
+        />
+
+        {landingAuthModal && (
+          <CalmModal
+            kicker="Cuenta familiar"
+            title={
+              landingAuthModal === "signup"
+                ? "Crea tu cuenta en Miralú"
+                : "Inicia sesión en Miralú"
+            }
+            titleId="landing-auth-modal-title"
+            onClose={() => setLandingAuthModal(null)}
+          >
+            <div className="landing-auth-modal-stack">
+              <FamilyAccountCard
+                key={landingAuthModal}
+                user={authUser}
+                syncStatus={syncStatus}
+                syncError={syncError}
+                initialEmailMode={landingAuthModal}
+                onSyncNow={() => {
+                  if (authUser) void syncWithCloud(authUser.id, "push");
+                }}
+                onSignedOut={() => {
+                  setAuthUser(null);
+                  setSyncStatus("idle");
+                  setSyncError(null);
+                }}
+              />
+              {!cloudReady && (
+                <div className="landing-auth-modal-note">
+                  <span>Entorno local sin variables de Supabase configuradas.</span>
+                  <button
+                    type="button"
+                    className="text-link-btn"
+                    onClick={() => {
+                      setLandingAuthModal(null);
+                      setView("app");
+                    }}
+                  >
+                    Abrir panel local
+                  </button>
+                </div>
+              )}
+            </div>
+          </CalmModal>
+        )}
+      </>
+    );
+  }
 
   if (state.mode === "child") {
     const routineEnded = isRoutineEnded(routineSession, nowMs);
@@ -405,6 +572,17 @@ export function App({
           {adultSection === "home" && (
             <AdultHome
               state={state}
+              authUser={authUser}
+              syncStatus={syncStatus}
+              syncError={syncError}
+              onSyncNow={() => {
+                if (authUser) void syncWithCloud(authUser.id, "push");
+              }}
+              onSignedOut={() => {
+                hasHydratedCloud.current = false;
+                setAuthUser(null);
+                setSyncStatus("idle");
+              }}
               recentDiaryEntries={diaryRepo.listRecentEntries(state.selectedProfile.id)}
               onClearDiary={(profileId) => {
                 diaryRepo.clearProfileEntries(profileId);
@@ -525,6 +703,17 @@ export function App({
           {adultSection === "profiles" && (
             <ProfilesManager
               state={state}
+              authUser={authUser}
+              syncStatus={syncStatus}
+              syncError={syncError}
+              onSyncNow={() => {
+                if (authUser) void syncWithCloud(authUser.id, "push");
+              }}
+              onSignedOut={() => {
+                hasHydratedCloud.current = false;
+                setAuthUser(null);
+                setSyncStatus("idle");
+              }}
               theme={theme}
               routinePreset={routinePreset}
               customMinutes={customMinutes}

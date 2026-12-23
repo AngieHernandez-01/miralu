@@ -47,6 +47,7 @@ createRoot(rootElement).render(
       pairingRepository={pairingRepository}
       diaryRepository={diaryRepository}
       initialAdultSection="home"
+      initialView="landing"
     />
   </StrictMode>,
 );
