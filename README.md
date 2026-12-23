@@ -86,3 +86,11 @@ npm run dev
 - La garantía de modo niño aplica a la interfaz y reproductor de **Miralú**, no al control total del sistema operativo del dispositivo.
 - Las reglas *cross-origin* de los navegadores impiden interceptar clics internos dentro de un `<iframe>` de YouTube; solo los videos servidos desde almacenamiento privado garantizan cero enlaces o sugerencias de terceros.
 - Actualmente el estado se guarda en `localStorage` del navegador; la autorización real en servidor llegará al conectar Supabase y aplicar las migraciones `B1`–`B4`.
+
+---
+
+## Licencia
+
+**Todos los derechos reservados © 2026 Angie Hernández.**
+
+Este repositorio es público con fines de **portafolio, revisión técnica y referencia educativa**. No se autoriza la copia, redistribución ni uso comercial del código fuente, la marca **Miralú** ni los videos/cuentos originales sin autorización previa por escrito. Consulta [LICENSE](LICENSE) para más detalles. Las librerías de terceros conservan sus propias licencias open-source.
