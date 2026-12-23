@@ -28,11 +28,21 @@ import type { ThemeMode, ThemePreferences } from "../theme-repository";
 import { ProfileAvatar } from "../VideoCover";
 import type { AdultSection } from "./AdultHome";
 import { CalmModal } from "./CalmModal";
+import {
+  FamilyAccountCard,
+  type AuthUserSummary,
+  type CloudSyncStatus,
+} from "./FamilyAccountCard";
 import { HorizontalShelf } from "./HorizontalShelf";
 import { VisualRoutineBoard } from "./VisualRoutineBoard";
 
 export interface ProfilesManagerProps {
   state: LibrarySnapshot;
+  authUser?: AuthUserSummary | null;
+  syncStatus?: CloudSyncStatus;
+  syncError?: string | null;
+  onSyncNow?(): void;
+  onSignedOut?(): void;
   theme: ThemePreferences;
   routinePreset: RoutinePresetId;
   customMinutes: number;
@@ -57,6 +67,11 @@ export interface ProfilesManagerProps {
 
 export function ProfilesManager({
   state,
+  authUser = null,
+  syncStatus = "idle",
+  syncError = null,
+  onSyncNow,
+  onSignedOut,
   theme,
   routinePreset,
   customMinutes,
@@ -97,6 +112,15 @@ export function ProfilesManager({
       </div>
 
       <div className="profiles-workspace">
+        {/* 0. Cloud Family Account (Google / Email sync) */}
+        <FamilyAccountCard
+          user={authUser}
+          syncStatus={syncStatus}
+          syncError={syncError}
+          onSyncNow={() => onSyncNow?.()}
+          onSignedOut={() => onSignedOut?.()}
+        />
+
         {/* 1. Child Profile Cards */}
         <HorizontalShelf ariaLabel="Perfiles infantiles">
           <ul className="profile-cards-grid shelf-list">

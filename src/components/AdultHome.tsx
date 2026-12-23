@@ -11,11 +11,21 @@ import { formatDiaryDayLabel, type DiaryEntry } from "../diary-repository";
 import type { LibrarySnapshot } from "../library-controller";
 import seedAwakensCover from "../assets/covers/la-semilla-que-despierta.jpg";
 import { ProfileAvatar, VideoCover } from "../VideoCover";
+import {
+  FamilyAccountCard,
+  type AuthUserSummary,
+  type CloudSyncStatus,
+} from "./FamilyAccountCard";
 
 export type AdultSection = "home" | "videos" | "games" | "add" | "profiles" | "devices";
 
 export interface AdultHomeProps {
   state: LibrarySnapshot;
+  authUser?: AuthUserSummary | null;
+  syncStatus?: CloudSyncStatus;
+  syncError?: string | null;
+  onSyncNow?(): void;
+  onSignedOut?(): void;
   recentDiaryEntries?: readonly DiaryEntry[];
   onClearDiary?(profileId: string): void;
   onSelectProfile(profileId: string): void;
@@ -25,6 +35,11 @@ export interface AdultHomeProps {
 
 export function AdultHome({
   state,
+  authUser = null,
+  syncStatus = "idle",
+  syncError = null,
+  onSyncNow,
+  onSignedOut,
   recentDiaryEntries = [],
   onClearDiary,
   onSelectProfile,
@@ -65,6 +80,17 @@ export function AdultHome({
             coverImageUrl={seedAwakensCover}
           />
         </div>
+      </div>
+
+      <div className="home-block">
+        <FamilyAccountCard
+          compact
+          user={authUser}
+          syncStatus={syncStatus}
+          syncError={syncError}
+          onSyncNow={() => onSyncNow?.()}
+          onSignedOut={() => onSignedOut?.()}
+        />
       </div>
 
       <div className="home-block">
