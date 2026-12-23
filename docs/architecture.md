@@ -35,7 +35,7 @@ Use opaque identifiers; avoid child's full name, birth date, or precise location
 
 RLS must constrain all family/profile rows to verified adult membership or the explicitly linked child device. Browser hiding is not authorization. The server validates identity, family, profile, device status, and approval before issuing any playback access; bucket stays private. Never expose Supabase service-role credentials to client code.
 
-Choose between authenticated range requests through an authorization service and short-lived signed URLs after testing browser seeking, caching, mobile background behavior, and revocation. If using signed URLs, treat them as bearer credentials: short TTL, no logs/referrer leakage, and documented residual access until expiration. Revocation prevents future grants; it cannot recall bytes already downloaded or necessarily terminate an active stream. Do not claim otherwise.
+I1 adopts **Supabase Auth (email/password first)** for adult identity—aligning with `auth.uid()` in the existing SQL migrations—and **short-lived signed URLs** from private Supabase Storage (initial target TTL: 2–5 minutes) rather than an authenticated range proxy. Verify seeking, caching, mobile background behavior, and revocation on Android Chrome and desktop Chrome during I1. Treat signed URLs as bearer credentials: short TTL, no logs/referrer leakage, and documented residual access until expiration. Revocation prevents future grants; it cannot recall bytes already downloaded or necessarily terminate an active stream. Do not claim otherwise.
 
 ## External media boundary
 

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miralú Video Studio — Tres formas de madera (60s)</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; background: #faf6ee; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+      canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const ctx = document.getElementById("stage").getContext("2d");
+      const W = 1280, H = 720, DURATION = 60;
+      const bgImg = new Image();
+      bgImg.src = "backgrounds/tres-formas-de-madera-bg.jpg";
+      window.__miraluReady = new Promise((res) => {
+        if (bgImg.complete) res(true);
+        else { bgImg.onload = () => res(true); bgImg.onerror = () => res(true); }
+      });
+      const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * clamp(t);
+      const ease = (t) => { const x = clamp(t); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+      const seg = (t, s, e) => ease((t - s) / (e - s));
+
+      function drawCaption(text, alpha) {
+        if (!text || alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = "700 32px Nunito, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const boxW = Math.min(W - 120, ctx.measureText(text).width + 72);
+        ctx.fillStyle = "rgba(255, 253, 249, 0.92)";
+        ctx.beginPath(); ctx.roundRect((W - boxW) / 2, H - 102, boxW, 68, 34); ctx.fill();
+        ctx.fillStyle = "#223029";
+        ctx.fillText(text, W / 2, H - 67);
+        ctx.restore();
+      }
+
+      function drawTitle(title, sub, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.9)";
+        ctx.beginPath(); ctx.roundRect(W / 2 - 340, 84, 680, 140, 32); ctx.fill();
+        ctx.fillStyle = "#244F44"; ctx.font = "800 46px Nunito, system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(title, W / 2, 148);
+        ctx.fillStyle = "#6C7D74"; ctx.font = "700 24px Nunito, system-ui, sans-serif";
+        ctx.fillText(sub, W / 2, 194);
+        ctx.restore();
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        const time = clamp(t, 0, DURATION);
+        // Sunlit Montessori watercolor playroom & birch wood table backdrop
+        if (bgImg.complete && bgImg.naturalWidth > 0) {
+          const driftScale = lerp(1.0, 1.028, time / DURATION);
+          const drawW = W * driftScale;
+          const drawH = H * driftScale;
+          ctx.drawImage(bgImg, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+        } else {
+          ctx.fillStyle = "#FAF5EB";
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Isolation of shape: all three shapes share the same warm terracotta wooden color!
+        const WOOD = "#D67757";
+        const WOOD_STROKE = "#A65338";
+
+        // 1. Circle rolling in gently (6s+)
+        const cIn = seg(time, 6, 13);
+        if (cIn > 0.01) {
+          const cx = lerp(-120, 300, cIn);
+          const pulse = time >= 43 && time <= 50 ? 1 + Math.sin((time - 43) * 2) * 0.06 : 1;
+          ctx.save();
+          ctx.fillStyle = "rgba(155, 130, 96, 0.28)";
+          ctx.beginPath(); ctx.ellipse(cx, 506, 86 * pulse, 14, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.translate(cx, 412);
+          ctx.scale(pulse, pulse);
+          ctx.fillStyle = WOOD; ctx.strokeStyle = WOOD_STROKE; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(0, 0, 88, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Triangle settling gently (19s+)
+        const triIn = seg(time, 19, 25);
+        if (triIn > 0.01) {
+          const ty = lerp(240, 500, triIn);
+          ctx.save();
+          ctx.globalAlpha = triIn;
+          ctx.fillStyle = "rgba(155, 130, 96, 0.28)";
+          ctx.beginPath(); ctx.ellipse(640, 506, 98, 14, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = WOOD; ctx.strokeStyle = WOOD_STROKE; ctx.lineWidth = 6; ctx.lineJoin = "round";
+          ctx.beginPath(); ctx.moveTo(640, ty - 178); ctx.lineTo(742, ty); ctx.lineTo(538, ty); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. Square settling gently (33s+)
+        const sqIn = seg(time, 33, 39);
+        if (sqIn > 0.01) {
+          const sy = lerp(250, 332, sqIn);
+          ctx.save();
+          ctx.globalAlpha = sqIn;
+          ctx.fillStyle = "rgba(155, 130, 96, 0.28)";
+          ctx.beginPath(); ctx.ellipse(980, 506, 92, 14, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = WOOD; ctx.strokeStyle = WOOD_STROKE; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.roundRect(896, sy, 168, 168, 16); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+
+        drawTitle("Tres formas de madera", "Taller Montessori · Capítulo 1", seg(time, 0.5, 2) * (1 - seg(time, 4.8, 6.2)));
+        if (time >= 6.5 && time < 18.5) drawCaption("Mira el círculo: es redondito y rueda con suavidad.", seg(time, 6.5, 8) * (1 - seg(time, 17, 18.5)));
+        else if (time >= 19.5 && time < 32.5) drawCaption("Ahora llega el triángulo, con tres lados firmes.", seg(time, 19.5, 21) * (1 - seg(time, 31, 32.5)));
+        else if (time >= 33.5 && time < 42) drawCaption("Y aquí descansa el cuadrado, con cuatro esquinas iguales.", seg(time, 33.5, 35) * (1 - seg(time, 40.5, 42)));
+        else if (time >= 42.8 && time < 52) drawCaption("¿Puedes señalar el círculo?", seg(time, 42.8, 44) * (1 - seg(time, 50.5, 52)));
+        else if (time >= 53) drawCaption("Ahora tú: busca algo redondo y algo cuadrado en casa.", seg(time, 53, 54.5));
+      };
+
+      if (!window.location.search.includes("render=1")) {
+        let start = null;
+        const loop = (ts) => { if (start === null) start = ts; window.renderFrame(((ts - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+      } else { window.renderFrame(0); }
+    </script>
+  </body>
+</html>

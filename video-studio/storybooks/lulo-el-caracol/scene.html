@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miralú Storybook — Lulo, el caracol que escuchó la lluvia</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #faf6ee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        object-fit: contain;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const W = 1280;
+      const H = 720;
+
+      const XFADE = 1.0;
+
+      // 8 story beats using ONLY clean, animal-free watercolor backgrounds
+      const PAGES = [
+        { bgKey: "dawn", duration: 21, motion: "zoom-in" },
+        { bgKey: "path", duration: 21, motion: "pan-right" },
+        { bgKey: "meadow", duration: 21, motion: "zoom-out" },
+        { bgKey: "sky", duration: 21, motion: "pan-left" },
+        { bgKey: "path", duration: 21, motion: "zoom-in" },
+        { bgKey: "garden", duration: 22, motion: "zoom-out" },
+        { bgKey: "sky", duration: 21, motion: "pan-right" },
+        { bgKey: "meadow", duration: 22, motion: "zoom-in" },
+      ];
+
+      const pageWindows = [];
+      let cursor = 0;
+      for (let i = 0; i < PAGES.length; i++) {
+        const start = cursor;
+        const end = start + PAGES[i].duration;
+        pageWindows.push({ index: i, start, end, ...PAGES[i] });
+        cursor = end - (i < PAGES.length - 1 ? XFADE : 0);
+      }
+      const TOTAL_DURATION = cursor + 0.5;
+
+      // Single consistent Lulo puppet (pixel-identical body + blink + articulated antennae + shell-matched cozy)
+      // and right-aligned butterfly pair (zero horizontal flipping!)
+      const ASSET_SOURCES = {
+        bg_dawn: "../../backgrounds/la-semilla-que-despierta-bg.jpg",
+        bg_path: "bg-path.jpg",
+        bg_meadow: "../../backgrounds/la-oruga-y-la-mariposa-bg.jpg",
+        bg_sky: "../../backgrounds/respira-como-las-nubes-bg.jpg",
+        bg_garden: "../../backgrounds/los-colores-del-jardin-bg.jpg",
+        lulo_body: "sprites/lulo-body.png",
+        lulo_body_blink: "sprites/lulo-body-blink.png",
+        lulo_ant_l: "sprites/lulo-ant-l.png",
+        lulo_ant_r: "sprites/lulo-ant-r.png",
+        lulo_cozy: "sprites/lulo-cozy.png",
+        butterfly_open: "sprites/butterfly-open.png",
+        butterfly_fold: "sprites/butterfly-fold-right.png",
+      };
+
+      const assets = {};
+      const preloadPromises = Object.entries(ASSET_SOURCES).map(([key, src]) => {
+        const img = new Image();
+        img.src = src;
+        assets[key] = img;
+        return new Promise((res) => {
+          if (img.complete) res(true);
+          else {
+            img.onload = () => res(true);
+            img.onerror = () => res(true);
+          }
+        });
+      });
+
+      window.__miraluReady = Promise.all(preloadPromises);
+
+      const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * clamp(t);
+      const easeInOut = (t) => {
+        const x = clamp(t);
+        return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      };
+
+      /**
+       * Draws Lulo as a single consistent articulated watercolor puppet:
+       * - Pixel-identical body & blink (ZERO size or face jumps!)
+       * - Independently rotating left & right antennae pivoted at the crown of his head
+       * - Smooth continuous lookUp tilt & antenna perk (no jarring sprite swap)
+       * - Smooth shell-matched crossfade to cozy tucked pose (cozyAmount: 0..1)
+       */
+      function drawLuloPuppet(x, groundY, scale, alpha, t, options = {}) {
+        const bodyImg = assets.lulo_body;
+        const blinkImg = assets.lulo_body_blink;
+        const antL = assets.lulo_ant_l;
+        const antR = assets.lulo_ant_r;
+        const cozyImg = assets.lulo_cozy;
+        if (!bodyImg || !bodyImg.complete || alpha <= 0.01) return;
+
+        const {
+          facing = 1,
+          moving = true,
+          lookUp = 0, // 0..1: smoothly tilts Lulo slightly upward & perks antennae
+          cozyAmount = 0, // 0..1: smoothly transitions to tucked-in cozy shell
+          blinkEnabled = true,
+        } = options;
+
+        const w = bodyImg.naturalWidth * scale; // 246 * scale
+        const h = bodyImg.naturalHeight * scale; // 181 * scale
+        const breatheRate = moving ? 2.1 : 1.25;
+        const breathe = Math.sin(t * breatheRate);
+        const stretchAmt = moving ? 0.022 : 0.012;
+        const sx = (1 + breathe * stretchAmt) * facing;
+        const sy = 1 - breathe * (stretchAmt * 0.75);
+        const bobY = moving ? Math.sin(t * breatheRate) * 1.4 : Math.sin(t * 1.1) * 0.7;
+
+        // Soft elliptical watercolor contact shadow grounded right under Lulo
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(48, 60, 44, 0.22)";
+        const shadowW = lerp(w * 0.43, w * 0.34, cozyAmount);
+        ctx.beginPath();
+        ctx.ellipse(x - cozyAmount * 14 * scale, groundY - 4, shadowW, h * 0.08, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 1. Active articulated Lulo (opacity = 1 - cozyAmount)
+        const awakeAlpha = alpha * (1 - cozyAmount);
+        if (awakeAlpha > 0.01) {
+          const blinkCycle = t % 3.8;
+          const isBlinking = blinkEnabled && blinkCycle > 3.52 && blinkCycle < 3.72;
+          const activeBody = isBlinking ? blinkImg : bodyImg;
+
+          // Smooth gentle upward gaze tilt (-0.065 rad when looking up)
+          const bodyTilt = -0.065 * lookUp + Math.sin(t * 1.2) * 0.012;
+
+          // Independent organic antenna sway + curious forward/upward perk when lookUp > 0
+          const antLRot = Math.sin(t * 2.2) * 0.14 - 0.12 * lookUp;
+          const antRRot = Math.sin(t * 2.2 + 0.9) * 0.16 + 0.14 * lookUp;
+
+          ctx.save();
+          ctx.globalAlpha = awakeAlpha;
+          ctx.translate(x, groundY + bobY);
+          ctx.rotate(bodyTilt);
+          ctx.scale(sx, sy);
+
+          // Sprite top-left relative to bottom-center anchor
+          const ox = -w / 2;
+          const oy = -h + 6 * scale;
+
+          // Draw articulated left/back antenna behind head crown at pivot (195, 48)
+          if (antL && antL.complete) {
+            ctx.save();
+            const px = ox + 195 * scale;
+            const py = oy + 48 * scale;
+            ctx.translate(px, py);
+            ctx.rotate(antLRot);
+            ctx.drawImage(antL, -195 * scale, -48 * scale, w, h);
+            ctx.restore();
+          }
+
+          // Draw articulated right/front antenna at pivot (217, 48)
+          if (antR && antR.complete) {
+            ctx.save();
+            const px = ox + 217 * scale;
+            const py = oy + 48 * scale;
+            ctx.translate(px, py);
+            ctx.rotate(antRRot);
+            ctx.drawImage(antR, -217 * scale, -48 * scale, w, h);
+            ctx.restore();
+          }
+
+          // Draw pixel-identical body (open or closed smiling eye)
+          ctx.drawImage(activeBody, ox, oy, w, h);
+          ctx.restore();
+        }
+
+        // 2. Shell-matched cozy tucked Lulo (opacity = cozyAmount)
+        const cozyAlpha = alpha * cozyAmount;
+        if (cozyAlpha > 0.01 && cozyImg && cozyImg.complete) {
+          // Match shell diameter pixel-for-pixel (0.67 * scale) and align over shell center
+          const cozyScale = scale * 0.67;
+          const cw = cozyImg.naturalWidth * cozyScale;
+          const ch = cozyImg.naturalHeight * cozyScale;
+          const cozyBreathe = Math.sin(t * 1.1) * 0.014;
+
+          ctx.save();
+          ctx.globalAlpha = cozyAlpha;
+          ctx.translate(x - 16 * scale, groundY + Math.sin(t * 1.1) * 0.8);
+          ctx.scale((1 + cozyBreathe) * facing, 1 - cozyBreathe);
+          ctx.drawImage(cozyImg, -cw / 2, -ch + 5 * cozyScale, cw, ch);
+          ctx.restore();
+        }
+      }
+
+      /**
+       * Draws the real watercolor butterfly with BOTH open & folded frames facing RIGHT,
+       * so flapping NEVER flips horizontally — smooth continuous wingbeat!
+       */
+      function drawButterflySprite(x, y, scale, alpha, flapPhase, facing = 1, tilt = 0) {
+        if (alpha <= 0.01) return;
+        const openImg = assets.butterfly_open;
+        const foldImg = assets.butterfly_fold;
+        if (!openImg.complete || !foldImg.complete) return;
+
+        // Smooth continuous flap cycle (0 = folded, 1 = fully open)
+        const wave = 0.5 + 0.5 * Math.sin(flapPhase);
+        const openMix = clamp((wave - 0.35) / 0.3); // smooth 0..1 blend between fold & open
+        const wingScaleX = lerp(0.86, 1.04, wave);
+        const wingScaleY = lerp(0.94, 1.03, wave);
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(tilt);
+        ctx.scale(facing * wingScaleX, wingScaleY);
+
+        if (1 - openMix > 0.02) {
+          const fw = foldImg.naturalWidth * scale;
+          const fh = foldImg.naturalHeight * scale;
+          ctx.globalAlpha = alpha * (1 - openMix);
+          ctx.drawImage(foldImg, -fw / 2, -fh / 2, fw, fh);
+        }
+        if (openMix > 0.02) {
+          const ow = openImg.naturalWidth * scale;
+          const oh = openImg.naturalHeight * scale;
+          ctx.globalAlpha = alpha * openMix;
+          ctx.drawImage(openImg, -ow / 2, -oh / 2, ow, oh);
+        }
+
+        ctx.restore();
+      }
+
+      /**
+       * Draws ONE charming, warm watercolor-style ladybug resting on a pebble
+       * that gently opens and stretches its tiny wings when wingOpen > 0.
+       */
+      function drawGentleLadybug(x, y, scale, alpha, wingOpen, facing = -1) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.scale(facing * scale, scale);
+
+        ctx.fillStyle = "rgba(45, 52, 38, 0.24)";
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 24, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (wingOpen > 0.05) {
+          ctx.save();
+          ctx.fillStyle = `rgba(248, 242, 224, ${0.72 * wingOpen})`;
+          ctx.strokeStyle = `rgba(120, 96, 78, ${0.4 * wingOpen})`;
+          ctx.lineWidth = 1.2;
+          ctx.translate(-4, -4);
+          ctx.rotate(-0.45 * wingOpen);
+          ctx.beginPath();
+          ctx.ellipse(-10, -10 * wingOpen, 18, 9, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.strokeStyle = "#3B2D26";
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = "round";
+        for (const lx of [-10, 0, 9]) {
+          ctx.beginPath();
+          ctx.moveTo(lx, 7);
+          ctx.lineTo(lx - 2, 13);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "#3A2D26";
+        ctx.beginPath();
+        ctx.arc(17, 2, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FAF6EE";
+        ctx.beginPath();
+        ctx.arc(20, 0, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#241B17";
+        ctx.beginPath();
+        ctx.arc(20.6, 0, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#3A2D26";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(22, -4);
+        ctx.quadraticCurveTo(27, -11, 30, -9);
+        ctx.moveTo(20, -5);
+        ctx.quadraticCurveTo(24, -13, 27, -13);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(4, 2);
+        ctx.rotate(-0.34 * wingOpen);
+        const shellGrad = ctx.createRadialGradient(-8, -10, 2, -4, -2, 24);
+        shellGrad.addColorStop(0, "#E47A5E");
+        shellGrad.addColorStop(0.65, "#C9523D");
+        shellGrad.addColorStop(1, "#9B3A2A");
+        ctx.fillStyle = shellGrad;
+        ctx.beginPath();
+        ctx.ellipse(-6, -3, 18, 13, 0, Math.PI, 0, false);
+        ctx.quadraticCurveTo(12, 7, -6, 6);
+        ctx.quadraticCurveTo(-24, 7, -24, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(68, 34, 26, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#3A2B24";
+        for (const [sx, sy, sr] of [[-13, -3, 2.8], [-5, -8, 3.0], [2, -3, 2.6], [-10, 2, 2.2]]) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawWatercolorMushroom(x, baseY, scale, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, baseY);
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = "rgba(56, 72, 50, 0.25)";
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 180, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const stemGrad = ctx.createLinearGradient(-45, -240, 45, 0);
+        stemGrad.addColorStop(0, "#F3E5CA");
+        stemGrad.addColorStop(0.55, "#EAD8B7");
+        stemGrad.addColorStop(1, "#D2BC96");
+        ctx.fillStyle = stemGrad;
+        ctx.beginPath();
+        ctx.moveTo(-32, -235);
+        ctx.bezierCurveTo(-40, -140, -54, -40, -64, 4);
+        ctx.quadraticCurveTo(0, 18, 66, 4);
+        ctx.bezierCurveTo(52, -45, 42, -145, 36, -235);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(116, 94, 70, 0.45)";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        const gillGrad = ctx.createRadialGradient(0, -225, 25, 0, -225, 235);
+        gillGrad.addColorStop(0, "#C9A57C");
+        gillGrad.addColorStop(0.75, "#DFC5A0");
+        gillGrad.addColorStop(1, "#B8936C");
+        ctx.fillStyle = gillGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, -232, 238, 46, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(128, 98, 70, 0.28)";
+        ctx.lineWidth = 1.5;
+        for (let i = -9; i <= 9; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * 4, -228);
+          ctx.lineTo(i * 23, -214 + Math.abs(i) * 1.4);
+          ctx.stroke();
+        }
+
+        const capGrad = ctx.createRadialGradient(-55, -345, 30, 0, -280, 265);
+        capGrad.addColorStop(0, "#E48D69");
+        capGrad.addColorStop(0.55, "#CC694B");
+        capGrad.addColorStop(1, "#9B4834");
+        ctx.fillStyle = capGrad;
+        ctx.beginPath();
+        ctx.moveTo(-244, -232);
+        ctx.bezierCurveTo(-235, -378, -110, -432, 0, -432);
+        ctx.bezierCurveTo(118, -432, 235, -372, 244, -232);
+        ctx.quadraticCurveTo(0, -264, -244, -232);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(96, 44, 30, 0.45)";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(252, 244, 224, 0.78)";
+        for (const [sx, sy, rx, ry, rot] of [
+          [-125, -295, 22, 15, -0.35],
+          [-42, -356, 28, 19, -0.1],
+          [66, -345, 24, 17, 0.2],
+          [142, -285, 20, 14, 0.35],
+          [12, -292, 17, 12, 0.05],
+          [-178, -260, 14, 10, -0.4],
+        ]) {
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function drawChamomileCluster(x, y, scale, localT, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        const flowers = [
+          { dx: -44, h: 92, phase: 0.2, r: 16 },
+          { dx: 0, h: 124, phase: 1.1, r: 20 },
+          { dx: 46, h: 84, phase: 2.0, r: 15 },
+        ];
+
+        for (const f of flowers) {
+          const sway = Math.sin(localT * 1.1 + f.phase) * 9;
+          ctx.strokeStyle = "#6F8B5F";
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(f.dx, 0);
+          ctx.quadraticCurveTo(f.dx + sway * 0.45, -f.h * 0.5, f.dx + sway, -f.h);
+          ctx.stroke();
+
+          const fx = f.dx + sway;
+          const fy = -f.h;
+          ctx.fillStyle = "rgba(255, 252, 244, 0.92)";
+          for (let p = 0; p < 8; p++) {
+            const ang = (p * Math.PI) / 4 + sway * 0.012;
+            ctx.save();
+            ctx.translate(fx + Math.cos(ang) * f.r * 0.85, fy + Math.sin(ang) * f.r * 0.85);
+            ctx.rotate(ang);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, f.r * 0.55, f.r * 0.28, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.fillStyle = "#E6B655";
+          ctx.beginPath();
+          ctx.arc(fx, fy, f.r * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawLeafWithDroplet(x, y, localT, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+
+        const leafGrad = ctx.createLinearGradient(-70, 0, 70, 12);
+        leafGrad.addColorStop(0, "#7D9B6B");
+        leafGrad.addColorStop(1, "#5E7B4F");
+        ctx.fillStyle = leafGrad;
+        ctx.beginPath();
+        ctx.moveTo(-68, 28);
+        ctx.quadraticCurveTo(-8, -26, 74, 6);
+        ctx.quadraticCurveTo(10, 34, -68, 28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(62, 84, 52, 0.48)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const fallT = clamp((localT - 5.5) / 2.2);
+        const dropY = lerp(-240, -10, easeInOut(fallT));
+        const wobble = fallT >= 1 ? Math.sin((localT - 7.7) * 3.2) * 1.6 : 0;
+        if (localT > 5.3) {
+          const dropGrad = ctx.createRadialGradient(-4, dropY - 5, 2, 0, dropY, 17);
+          dropGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+          dropGrad.addColorStop(0.55, "rgba(186, 224, 242, 0.85)");
+          dropGrad.addColorStop(1, "rgba(130, 184, 212, 0.72)");
+          ctx.fillStyle = dropGrad;
+          ctx.beginPath();
+          ctx.ellipse(0, dropY, 15 + wobble * 0.6, 12 - wobble * 0.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+          ctx.beginPath();
+          ctx.ellipse(-5, dropY - 4, 4.5, 2.6, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawSoftCloud(x, y, scale, alpha, tint = "#FFFDF9") {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = tint;
+        ctx.beginPath();
+        ctx.arc(-52, 12, 38, 0, Math.PI * 2);
+        ctx.arc(0, -8, 52, 0, Math.PI * 2);
+        ctx.arc(54, 10, 40, 0, Math.PI * 2);
+        ctx.arc(-14, 22, 34, 0, Math.PI * 2);
+        ctx.arc(24, 22, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawGoldenMotes(localT, count, alpha, color = "#FFF4CE") {
+        ctx.save();
+        for (let i = 0; i < count; i++) {
+          const seed = i * 97.31;
+          const x = ((seed * 17.3 + localT * (14 + (i % 5) * 3)) % (W + 80)) - 40;
+          const baseY = 90 + ((seed * 11.7) % (H - 180));
+          const y = baseY + Math.sin(localT * 0.9 + i) * 18;
+          const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(localT * 1.8 + i * 1.7));
+          const r = 2.5 + (i % 4) * 1.3;
+          ctx.globalAlpha = alpha * twinkle * 0.62;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawRainLayer(localT, alpha, count, speed, slant, excludeBox = null) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.lineCap = "round";
+        for (let i = 0; i < count; i++) {
+          const seed = i * 53.7 + 11.2;
+          const cycle = (localT * speed + (seed % 1)) % 1;
+          const startX = ((seed * 29.1) % (W + 160)) - 80;
+          const x = startX + cycle * slant;
+          const y = -40 + cycle * (H + 90);
+
+          if (
+            excludeBox &&
+            x > excludeBox.x1 &&
+            x < excludeBox.x2 &&
+            y > excludeBox.y1 &&
+            y < excludeBox.y2
+          ) {
+            continue;
+          }
+
+          const len = 18 + (i % 3) * 8;
+          ctx.strokeStyle = "rgba(176, 210, 230, 0.72)";
+          ctx.lineWidth = i % 3 === 0 ? 2.4 : 1.7;
+          ctx.globalAlpha = alpha * (0.45 + (i % 3) * 0.2);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + slant * 0.035, y + len);
+          ctx.stroke();
+
+          if (cycle > 0.88) {
+            const p = (cycle - 0.88) / 0.12;
+            ctx.globalAlpha = alpha * (1 - p) * 0.42;
+            ctx.strokeStyle = "#DCEEF7";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(x, H - 55 - (i % 5) * 18, 4 + p * 18, 2 + p * 6, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawSunbeams(x, y, localT, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        const pulse = 0.88 + 0.12 * Math.sin(localT * 0.8);
+        const grad = ctx.createRadialGradient(x, y, 20, x, y, 360 * pulse);
+        grad.addColorStop(0, `rgba(255, 234, 168, ${alpha * 0.55})`);
+        grad.addColorStop(0.5, `rgba(255, 224, 145, ${alpha * 0.2})`);
+        grad.addColorStop(1, "rgba(255, 224, 145, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+
+      function drawBackdrop(bgKey, motion, progress, alpha) {
+        const img = assets[`bg_${bgKey}`];
+        if (!img || !img.complete || img.naturalWidth === 0) return;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        let scale = 1.0;
+        let offsetX = 0;
+        let offsetY = 0;
+        if (motion === "zoom-in") {
+          scale = lerp(1.0, 1.055, progress);
+        } else if (motion === "zoom-out") {
+          scale = lerp(1.055, 1.0, progress);
+        } else if (motion === "pan-right") {
+          scale = 1.055;
+          offsetX = lerp(-26, 26, progress);
+        } else if (motion === "pan-left") {
+          scale = 1.055;
+          offsetX = lerp(26, -26, progress);
+        }
+        const dw = W * scale;
+        const dh = H * scale;
+        ctx.drawImage(img, (W - dw) / 2 + offsetX, (H - dh) / 2 + offsetY, dw, dh);
+        ctx.restore();
+      }
+
+      function drawLivingPage(win, localT, pageAlpha) {
+        const progress = clamp(localT / win.duration);
+        ctx.save();
+
+        drawBackdrop(win.bgKey, win.motion, progress, pageAlpha);
+
+        if (win.index === 0) {
+          // BEAT 1: Dawn — Lulo wakes smoothly from cozy shell, glides forward, perks antennae to sunrise
+          drawSunbeams(640, 390, localT, pageAlpha * 0.85);
+          drawSoftCloud(150 + localT * 10, 118, 0.9, pageAlpha * 0.55);
+          drawSoftCloud(920 + localT * 6, 98, 0.72, pageAlpha * 0.45);
+          drawChamomileCluster(175, 650, 0.85, localT, pageAlpha * 0.9);
+          drawChamomileCluster(1090, 645, 0.95, localT, pageAlpha * 0.9);
+
+          const cozyAmount = 1 - easeInOut(clamp((localT - 5.0) / 1.1));
+          const wakeGlide = easeInOut(clamp((localT - 6.0) / 11.0));
+          const lookUp = easeInOut(clamp((localT - 15.2) / 1.4));
+          drawLuloPuppet(lerp(420, 560, wakeGlide), 602, 0.98, pageAlpha, localT, {
+            moving: localT > 6.0 && localT < 17.0,
+            lookUp,
+            cozyAmount,
+          });
+          drawGoldenMotes(localT, 18, pageAlpha);
+        } else if (win.index === 1) {
+          // BEAT 2: Pebble path — Lulo glides smoothly & greets ONE ladybug stretching its wings
+          drawSunbeams(240, 120, localT, pageAlpha * 0.65);
+
+          const glide = easeInOut(clamp(localT / 18.0));
+          const lookUp = easeInOut(clamp((localT - 13.8) / 1.2));
+          drawLuloPuppet(lerp(240, 585, glide), lerp(552, 594, glide), 0.94, pageAlpha, localT, {
+            moving: localT < 18.0,
+            lookUp: lookUp * 0.6,
+          });
+
+          const wingStretch =
+            localT > 13.8 && localT < 19.6
+              ? Math.sin(clamp((localT - 13.8) / 5.8) * Math.PI)
+              : 0;
+          drawGentleLadybug(830, 584 - wingStretch * 3.5, 1.32, pageAlpha, wingStretch, -1);
+          drawGoldenMotes(localT, 16, pageAlpha, "#FFFBF0");
+        } else if (win.index === 2) {
+          // BEAT 3: Sunlit meadow — Lulo watches our aligned watercolor butterfly dance smoothly
+          drawSunbeams(960, 140, localT, pageAlpha * 0.72);
+          drawChamomileCluster(210, 675, 1.05, localT, pageAlpha * 0.95);
+          drawChamomileCluster(980, 680, 1.12, localT, pageAlpha * 0.95);
+
+          const glide = easeInOut(clamp(localT / 18.5));
+          const lookUp = easeInOut(clamp((localT - 4.0) / 1.5)) * (1 - easeInOut(clamp((localT - 18.0) / 1.5)));
+          drawLuloPuppet(lerp(310, 480, glide), 640, 0.96, pageAlpha, localT, {
+            moving: true,
+            lookUp,
+          });
+
+          const prevX = 690 + Math.sin((localT - 0.08) * 0.48) * 320;
+          const bx = 690 + Math.sin(localT * 0.48) * 320;
+          const by = 245 + Math.sin(localT * 0.96) * 82;
+          const facing = bx >= prevX ? 1 : -1;
+          const tilt = Math.cos(localT * 0.48) * 0.12 * facing;
+          drawButterflySprite(bx, by, 0.56, pageAlpha, localT * 10.5, facing, tilt);
+          drawGoldenMotes(localT, 16, pageAlpha);
+        } else if (win.index === 3) {
+          // BEAT 4: Soft blue clouds & gentle breeze as Lulo perks his antennae to listen
+          drawSoftCloud(-60 + localT * 24, 132, 1.4, pageAlpha * 0.76, "#DDEAF2");
+          drawSoftCloud(420 + localT * 18, 98, 1.55, pageAlpha * 0.72, "#D2E2EC");
+          drawSoftCloud(920 + localT * 15, 155, 1.3, pageAlpha * 0.66, "#DDEAF2");
+
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 253, 249, 0.58)";
+          ctx.lineWidth = 3;
+          ctx.lineCap = "round";
+          for (let i = 0; i < 4; i++) {
+            const wx = ((localT * 110 + i * 340) % (W + 260)) - 130;
+            const wy = 220 + i * 68 + Math.sin(localT * 1.4 + i) * 14;
+            ctx.globalAlpha = pageAlpha * 0.42;
+            ctx.beginPath();
+            ctx.moveTo(wx, wy);
+            ctx.quadraticCurveTo(wx + 55, wy - 16, wx + 110, wy);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          const glide = easeInOut(clamp(localT / 13.0));
+          const lookUp = easeInOut(clamp((localT - 7.5) / 1.5));
+          drawLuloPuppet(lerp(390, 520, glide), 646, 0.96, pageAlpha, localT, {
+            moving: localT < 13.0,
+            lookUp,
+          });
+        } else if (win.index === 4) {
+          // BEAT 5: First gentle raindrops — Lulo pauses calmly to watch the glistening droplet
+          ctx.fillStyle = `rgba(162, 196, 218, ${pageAlpha * 0.2})`;
+          ctx.fillRect(0, 0, W, H);
+
+          const glide = easeInOut(clamp(localT / 8.5));
+          const lookUp = easeInOut(clamp((localT - 8.2) / 1.4)) * 0.5;
+          drawLuloPuppet(lerp(320, 465, glide), 588, 0.94, pageAlpha, localT, {
+            moving: localT < 8.5,
+            lookUp,
+          });
+
+          drawLeafWithDroplet(690, 560, localT, pageAlpha * 0.96);
+          drawRainLayer(localT, pageAlpha * 0.85, 44, 0.56, -75);
+        } else if (win.index === 5) {
+          // BEAT 6: Lulo glides under the sheltering mushroom and smoothly tucks into his shell
+          ctx.fillStyle = `rgba(154, 188, 210, ${pageAlpha * 0.24})`;
+          ctx.fillRect(0, 0, W, H);
+
+          drawWatercolorMushroom(680, 642, 0.96, pageAlpha);
+          drawSunbeams(640, 520, localT, pageAlpha * 0.48);
+
+          const walkUnder = easeInOut(clamp(localT / 8.2));
+          const cozyAmount = easeInOut(clamp((localT - 8.2) / 1.2));
+          drawLuloPuppet(lerp(240, 585, walkUnder), 634, 0.94, pageAlpha, localT, {
+            moving: localT < 8.2,
+            cozyAmount,
+          });
+
+          drawRainLayer(localT, pageAlpha * 0.9, 54, 0.62, -90, {
+            x1: 445,
+            x2: 915,
+            y1: 370,
+            y2: 660,
+          });
+
+          for (const [dx, startY, offset] of [
+            [452, 418, 0.0],
+            [482, 428, 0.45],
+            [880, 424, 0.25],
+            [910, 416, 0.72],
+          ]) {
+            const cyc = (localT * 0.52 + offset) % 1;
+            const dy = startY + cyc * cyc * 245;
+            ctx.save();
+            ctx.globalAlpha = pageAlpha * (1 - cyc * 0.4) * 0.85;
+            ctx.fillStyle = "#D4EBF7";
+            ctx.beginPath();
+            ctx.ellipse(dx, dy, 4.2, 8.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        } else if (win.index === 6) {
+          // BEAT 7: Rain fades, golden sun returns, pastel rainbow arcs over the hills
+          const rainFade = clamp(1 - localT / 5.0);
+          if (rainFade > 0.02) {
+            drawRainLayer(localT, pageAlpha * rainFade * 0.58, 28, 0.5, -60);
+          }
+          const sunStrength = easeInOut(clamp((localT - 1.5) / 6));
+          drawSunbeams(960, 145, localT, pageAlpha * sunStrength * 0.88);
+
+          const rainbowGrow = easeInOut(clamp((localT - 4.0) / 8.0));
+          if (rainbowGrow > 0.01) {
+            ctx.save();
+            const colors = [
+              "rgba(232, 142, 122, 0.36)",
+              "rgba(244, 198, 118, 0.36)",
+              "rgba(162, 206, 174, 0.36)",
+              "rgba(148, 194, 220, 0.36)",
+              "rgba(182, 168, 214, 0.34)",
+            ];
+            const endAngle = Math.PI + Math.PI * rainbowGrow;
+            colors.forEach((col, idx) => {
+              ctx.globalAlpha = pageAlpha * rainbowGrow;
+              ctx.strokeStyle = col;
+              ctx.lineWidth = 19;
+              ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.arc(640, 580, 445 - idx * 18, Math.PI, endAngle);
+              ctx.stroke();
+            });
+            ctx.restore();
+          }
+
+          // Lulo smoothly emerges from his shell and looks up at the rainbow
+          const cozyAmount = 1 - easeInOut(clamp((localT - 7.0) / 1.2));
+          const lookUp = easeInOut(clamp((localT - 8.2) / 1.4));
+          drawLuloPuppet(480, 648, 0.96, pageAlpha, localT, {
+            moving: false,
+            cozyAmount,
+            lookUp,
+          });
+          drawGoldenMotes(localT, 16, pageAlpha * sunStrength);
+        } else if (win.index === 7) {
+          // BEAT 8: Golden afternoon glow — Lulo rests peacefully as butterfly lands nearby
+          ctx.fillStyle = `rgba(255, 222, 152, ${pageAlpha * 0.14})`;
+          ctx.fillRect(0, 0, W, H);
+          drawSunbeams(980, 160, localT, pageAlpha * 0.92);
+          drawChamomileCluster(760, 665, 1.18, localT, pageAlpha * 0.96);
+          drawChamomileCluster(215, 675, 0.92, localT, pageAlpha * 0.9);
+
+          const settleLulo = easeInOut(clamp(localT / 7.5));
+          drawLuloPuppet(lerp(420, 515, settleLulo), 642, 0.96, pageAlpha, localT, {
+            moving: localT < 7.5,
+            lookUp: 0.25,
+          });
+
+          const settleBf = easeInOut(clamp(localT / 10.5));
+          const bx = lerp(220, 748, settleBf) + Math.sin(localT * 1.1) * (1 - settleBf) * 35;
+          const by = lerp(175, 492, settleBf) + Math.cos(localT * 1.5) * (1 - settleBf * 0.85) * 20;
+          const flapSpeed = lerp(10.5, 2.2, settleBf);
+          drawButterflySprite(bx, by, 0.52, pageAlpha, localT * flapSpeed, 1, Math.sin(localT) * 0.08 * (1 - settleBf));
+
+          drawGoldenMotes(localT, 24, pageAlpha, "#FFE8A8");
+        }
+
+        ctx.restore();
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        const time = clamp(t, 0, TOTAL_DURATION);
+        ctx.fillStyle = "#FAF6EE";
+        ctx.fillRect(0, 0, W, H);
+
+        for (const win of pageWindows) {
+          if (time < win.start - 0.05 || time > win.end + 0.05) continue;
+          const localT = clamp(time - win.start, 0, win.duration);
+          let alpha = 1.0;
+          if (win.index > 0 && localT < XFADE) {
+            alpha = easeInOut(localT / XFADE);
+          }
+          drawLivingPage(win, localT, alpha);
+        }
+
+        if (time < 1.2) {
+          ctx.fillStyle = `rgba(250, 246, 238, ${1 - easeInOut(time / 1.2)})`;
+          ctx.fillRect(0, 0, W, H);
+        } else if (time > TOTAL_DURATION - 2.0) {
+          const out = easeInOut((time - (TOTAL_DURATION - 2.0)) / 2.0);
+          ctx.fillStyle = `rgba(250, 246, 238, ${out * 0.85})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      };
+
+      if (!window.location.search.includes("render=1")) {
+        let start = null;
+        const loop = (ts) => {
+          if (start === null) start = ts;
+          window.renderFrame(((ts - start) / 1000) % TOTAL_DURATION);
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      } else {
+        window.renderFrame(0);
+      }
+    </script>
+  </body>
+</html>

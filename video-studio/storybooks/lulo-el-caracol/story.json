@@ -1,0 +1,90 @@
+{
+  "id": "lulo-el-caracol",
+  "title": "Lulo, el caracol que escuchó la lluvia",
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-15%",
+  "mood": "rain",
+  "crossfadeSeconds": 1.0,
+  "pages": [
+    {
+      "image": "page-01.jpg",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.2, "text": "Lulo, el caracol que escuchó la lluvia." },
+        { "start": 6.0, "text": "Muy temprano en la mañana, cuando el sol tibio apenas se asoma sobre el jardín, despierta un pequeño caracol llamado Lulo." },
+        { "start": 16.0, "text": "Lulo estira sus antenitas despacito y saluda al nuevo día." }
+      ]
+    },
+    {
+      "image": "page-02.jpg",
+      "duration": 21,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "A Lulo le gusta caminar sin prisa por el caminito de piedras suaves y tréboles verdes." },
+        { "start": 9.8, "text": "En el camino encuentra a una pequeña mariquita descansando." },
+        { "start": 15.2, "text": "¿Ves la mariquita sobre la piedra?", "pitch": "+4Hz", "rate": "-10%" }
+      ]
+    },
+    {
+      "image": "page-03.jpg",
+      "duration": 21,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "Un poco más adelante, entre flores blancas de manzanilla, llega volando una mariposa de alas tibias." },
+        { "start": 10.5, "text": "La mariposa vuela muy rápido por el cielo, y Lulo la mira con una sonrisa tranquila." },
+        { "start": 17.0, "text": "Cada quien tiene su propio ritmo." }
+      ]
+    },
+    {
+      "image": "page-04.jpg",
+      "duration": 21,
+      "motion": "pan-left",
+      "cues": [
+        { "start": 1.5, "text": "De pronto, el cielo se llena de nubes suaves de color azul clarito." },
+        { "start": 8.0, "text": "El viento pasa despacio por las hojas y Lulo levanta sus antenitas para escuchar." },
+        { "start": 15.5, "text": "¿Qué crees que viene en esas nubes?", "pitch": "+4Hz", "rate": "-10%" }
+      ]
+    },
+    {
+      "image": "page-05.jpg",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.5, "text": "¡Plip! ¡Plop! Caen las primeras gotitas de lluvia sobre las hojas del jardín." },
+        { "start": 9.2, "text": "Una gotita brillante se detiene justo frente a Lulo, redondita y transparente." },
+        { "start": 16.0, "text": "Lulo la observa en silencio con mucha calma." }
+      ]
+    },
+    {
+      "image": "page-06.jpg",
+      "duration": 22,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "Lulo camina despacito hasta un honguito grande que sirve como un techo suave." },
+        { "start": 9.0, "text": "Allí se acurruca dentro de su casita en espiral, tibia y segura." },
+        { "start": 15.5, "text": "Cierra un poquito los ojos y escucha la música tranquila de la lluvia." }
+      ]
+    },
+    {
+      "image": "page-07.jpg",
+      "duration": 21,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "Poco a poco la lluvia descansa, y el sol vuelve a brillar sobre el jardín mojado." },
+        { "start": 9.2, "text": "Lulo asoma su cabecita y mira hacia el cielo: un arcoíris de colores suaves abraza las colinas." },
+        { "start": 17.2, "text": "¿Puedes ver el arcoíris?", "pitch": "+4Hz", "rate": "-10%" }
+      ]
+    },
+    {
+      "image": "page-08.jpg",
+      "duration": 22,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.5, "text": "Cuando llega la tarde dorada, Lulo descansa feliz junto a una flor tibia y su amiga la mariposa." },
+        { "start": 10.0, "text": "Todo en el jardín respira en paz." },
+        { "start": 14.5, "text": "Ahora tú: si quieres, dibuja a Lulo el caracol debajo de su honguito escuchando la lluvia." }
+      ]
+    }
+  ]
+}

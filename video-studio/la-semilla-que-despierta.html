@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miralú Video Studio — La semilla que despierta (60s)</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #faf6ee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        font-family: "Nunito", system-ui, -apple-system, sans-serif;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        object-fit: contain;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const W = 1280;
+      const H = 720;
+      const DURATION = 60;
+
+      const bgImg = new Image();
+      bgImg.src = "backgrounds/la-semilla-que-despierta-bg.jpg";
+      window.__miraluReady = new Promise((res) => {
+        if (bgImg.complete) res(true);
+        else { bgImg.onload = () => res(true); bgImg.onerror = () => res(true); }
+      });
+
+      const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * clamp(t);
+      const easeInOut = (t) => {
+        const x = clamp(t);
+        return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      };
+      const seg = (t, start, end) => easeInOut((t - start) / (end - start));
+
+      function drawCloud(x, y, scale, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#FFFDF9";
+        ctx.beginPath();
+        ctx.arc(-44, 12, 34, 0, Math.PI * 2);
+        ctx.arc(0, -4, 46, 0, Math.PI * 2);
+        ctx.arc(48, 12, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawButterfly(x, y, flap, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        const wingScaleY = 0.72 + Math.sin(flap) * 0.24;
+
+        ctx.save();
+        ctx.scale(1, wingScaleY);
+        ctx.fillStyle = "#E3905C";
+        ctx.beginPath();
+        ctx.ellipse(-18, -8, 22, 16, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(18, -8, 22, 16, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#EFA96E";
+        ctx.beginPath();
+        ctx.ellipse(-13, 12, 15, 11, 0.3, 0, Math.PI * 2);
+        ctx.ellipse(13, 12, 15, 11, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FBF1D6";
+        ctx.beginPath();
+        ctx.arc(-20, -10, 5, 0, Math.PI * 2);
+        ctx.arc(20, -10, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#244F44";
+        ctx.beginPath();
+        ctx.roundRect(-3.5, -16, 7, 34, 4);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCaption(text, alpha) {
+        if (!text || alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = "700 32px Nunito, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const metrics = ctx.measureText(text);
+        const padX = 36;
+        const boxW = Math.min(W - 120, metrics.width + padX * 2);
+        const boxH = 68;
+        const boxX = (W - boxW) / 2;
+        const boxY = H - 102;
+
+        ctx.fillStyle = "rgba(255, 253, 249, 0.9)";
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 34);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(36, 79, 68, 0.14)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#223029";
+        ctx.fillText(text, W / 2, boxY + boxH / 2 + 1);
+        ctx.restore();
+      }
+
+      function drawTitleCard(alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.88)";
+        ctx.beginPath();
+        ctx.roundRect(W / 2 - 340, 88, 680, 140, 32);
+        ctx.fill();
+        ctx.fillStyle = "#244F44";
+        ctx.font = "800 48px Nunito, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("La semilla que despierta", W / 2, 152);
+        ctx.fillStyle = "#6C7D74";
+        ctx.font = "700 24px Nunito, system-ui, sans-serif";
+        ctx.fillText("Miralú · Un minuto de calma", W / 2, 198);
+        ctx.restore();
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        const time = clamp(t, 0, DURATION);
+
+        // 1. Painterly watercolor garden background with subtle slow breathing drift
+        const rainMood = seg(time, 14, 18) * (1 - seg(time, 29, 34));
+        if (bgImg.complete && bgImg.naturalWidth > 0) {
+          const driftScale = lerp(1.0, 1.035, time / DURATION);
+          const drawW = W * driftScale;
+          const drawH = H * driftScale;
+          ctx.drawImage(bgImg, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+        } else {
+          ctx.fillStyle = "#FBF4E2";
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Soft atmospheric tint during gentle rain beat
+        if (rainMood > 0.01) {
+          ctx.fillStyle = `rgba(170, 200, 214, ${rainMood * 0.28})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // 2. Warm sun rising calmly and glowing brighter after rain
+        const sunY = lerp(190, 130, seg(time, 28, 42));
+        const sunGlow = lerp(0.35, 0.72, seg(time, 30, 44)) * (1 - rainMood * 0.55);
+        ctx.save();
+        ctx.fillStyle = `rgba(246, 212, 126, ${sunGlow * 0.42})`;
+        ctx.beginPath();
+        ctx.arc(1030, sunY, 118, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(242, 198, 98, ${0.58 + sunGlow * 0.35})`;
+        ctx.beginPath();
+        ctx.arc(1030, sunY, 60, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 3. Soft drifting clouds
+        const cloudDrift = time * 5.5;
+        drawCloud(180 + cloudDrift * 0.8, 125, 1.15, 0.78);
+        drawCloud(560 + cloudDrift * 0.65, 108, 1.35, 0.42 + rainMood * 0.48);
+        drawCloud(820 - cloudDrift * 0.35, 148, 1.05, 0.36 + rainMood * 0.46);
+
+        // 4. Soil horizon reference (painted organically in the watercolor backdrop)
+        const soilY = 508;
+
+        // 6. Gentle raindrops (15s to 30s)
+        const rainAlpha = seg(time, 15, 18) * (1 - seg(time, 28, 31));
+        if (rainAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = rainAlpha * 0.72;
+          ctx.fillStyle = "#6BA0BE";
+          for (let i = 0; i < 14; i += 1) {
+            const rx = 260 + ((i * 63) % 760);
+            const cycle = ((time * 0.42 + i * 0.19) % 1);
+            const ry = 145 + cycle * 355;
+            ctx.beginPath();
+            ctx.ellipse(rx, ry, 5, 11, 0.12, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 7. Roots growing gently underground (18s to 36s)
+        const rootGrow = seg(time, 18, 34);
+        if (rootGrow > 0.01) {
+          ctx.save();
+          ctx.strokeStyle = "#DFC7A4";
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(640, 586);
+          ctx.quadraticCurveTo(626, 586 + 26 * rootGrow, 610, 586 + 52 * rootGrow);
+          ctx.moveTo(640, 586);
+          ctx.quadraticCurveTo(654, 586 + 30 * rootGrow, 672, 586 + 54 * rootGrow);
+          ctx.moveTo(640, 588);
+          ctx.lineTo(640, 588 + 60 * rootGrow);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 8. Cozy seed resting underground
+        ctx.save();
+        ctx.translate(640, 574);
+        const seedScale = 1 + Math.sin(time * 0.8) * 0.025;
+        ctx.scale(seedScale, seedScale);
+        ctx.fillStyle = "#C97A4E";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 26, 18, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#E4A378";
+        ctx.beginPath();
+        ctx.ellipse(-6, -4, 9, 5, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 9. Stem rising slowly (29s to 46s)
+        const stemGrow = seg(time, 29, 46);
+        const stemTopY = lerp(560, 268, stemGrow);
+        if (stemGrow > 0.01) {
+          ctx.save();
+          ctx.strokeStyle = "#2E6251";
+          ctx.lineWidth = 10;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(640, 560);
+          ctx.quadraticCurveTo(632, (560 + stemTopY) / 2, 640, stemTopY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 10. Two soft leaves unfolding (34s to 45s)
+        const leafOpen = seg(time, 34, 44);
+        if (leafOpen > 0.01) {
+          // Left leaf
+          ctx.save();
+          ctx.translate(638, 422);
+          ctx.scale(leafOpen, leafOpen);
+          ctx.fillStyle = "#4F866F";
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(-86, -12, -104, -76);
+          ctx.quadraticCurveTo(-36, -78, 0, 0);
+          ctx.fill();
+          ctx.restore();
+
+          // Right leaf
+          ctx.save();
+          ctx.translate(642, 376);
+          ctx.scale(leafOpen, leafOpen);
+          ctx.fillStyle = "#6AA089";
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(86, -14, 102, -78);
+          ctx.quadraticCurveTo(36, -78, 0, 0);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 11. Warm flower blooming slowly (44s to 54s)
+        const bloom = seg(time, 44, 53);
+        if (bloom > 0.01) {
+          ctx.save();
+          ctx.translate(640, 266);
+          ctx.scale(bloom, bloom);
+          const petalColors = ["#DE7E5D", "#E8997B", "#DE7E5D", "#E8997B", "#DE7E5D", "#E8997B"];
+          for (let i = 0; i < 6; i += 1) {
+            const angle = (i * Math.PI * 2) / 6 - Math.PI / 2;
+            const px = Math.cos(angle) * 44;
+            const py = Math.sin(angle) * 44;
+            ctx.fillStyle = petalColors[i];
+            ctx.beginPath();
+            ctx.arc(px, py, 32, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = "#F5CE71";
+          ctx.beginPath();
+          ctx.arc(0, 0, 28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#DF9D45";
+          ctx.beginPath();
+          ctx.arc(0, 0, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 12. Gentle monarch butterfly gliding in (49s to 60s)
+        const bfProgress = seg(time, 49, 57);
+        if (bfProgress > 0.01) {
+          const bx = lerp(1180, 795, bfProgress);
+          const by = lerp(170, 232, bfProgress) + Math.sin(time * 2.2) * 10;
+          drawButterfly(bx, by, time * 4.5, seg(time, 49, 51));
+        }
+
+        // 13. Gentle title card (0.5s to 5.5s) and calm Spanish captions per beat
+        drawTitleCard(seg(time, 0.5, 2) * (1 - seg(time, 4.8, 6.2)));
+
+        if (time >= 6.5 && time < 15.5) {
+          drawCaption(
+            "Debajo de la tierra tibia, descansa una pequeña semilla.",
+            seg(time, 6.5, 8) * (1 - seg(time, 14, 15.5)),
+          );
+        } else if (time >= 16.5 && time < 29.5) {
+          drawCaption(
+            "Cae la lluvia suave... y la semilla bebe despacito.",
+            seg(time, 16.5, 18) * (1 - seg(time, 28, 29.5)),
+          );
+        } else if (time >= 31 && time < 44) {
+          drawCaption(
+            "Sale el sol tibio. ¿Ves sus dos hojitas verdes?",
+            seg(time, 31, 32.5) * (1 - seg(time, 42.5, 44)),
+          );
+        } else if (time >= 45.5 && time < 53.5) {
+          drawCaption(
+            "Con calma y paciencia, la flor despierta.",
+            seg(time, 45.5, 47) * (1 - seg(time, 52, 53.5)),
+          );
+        } else if (time >= 54) {
+          drawCaption(
+            "Ahora tú: dibuja una semillita y su flor.",
+            seg(time, 54, 55.5),
+          );
+        }
+      };
+
+      // Interactive browser preview when opened directly without headless renderer
+      if (!window.location.search.includes("render=1")) {
+        let start = null;
+        function loop(ts) {
+          if (start === null) start = ts;
+          const elapsed = ((ts - start) / 1000) % DURATION;
+          window.renderFrame(elapsed);
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      } else {
+        window.renderFrame(0);
+      }
+    </script>
+  </body>
+</html>

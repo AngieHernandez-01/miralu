@@ -1,39 +1,163 @@
-import paperGardenVideo from "./assets/paper-garden.mp4?no-inline";
-import colorShapesVideo from "./assets/color-shapes.mp4?no-inline";
+import luloStoryVideo from "./assets/lulo-el-caracol.mp4?no-inline";
+import seedAwakensVideo from "./assets/la-semilla-que-despierta.mp4?no-inline";
+import caterpillarVideo from "./assets/la-oruga-y-la-mariposa.mp4?no-inline";
+import woodenShapesVideo from "./assets/tres-formas-de-madera.mp4?no-inline";
+import gardenColorsVideo from "./assets/los-colores-del-jardin.mp4?no-inline";
+import cloudBreathVideo from "./assets/respira-como-las-nubes.mp4?no-inline";
+import luloStoryCover from "./assets/covers/lulo-el-caracol.jpg";
+import seedAwakensCover from "./assets/covers/la-semilla-que-despierta.jpg";
+import caterpillarCover from "./assets/covers/la-oruga-y-la-mariposa.jpg";
+import woodenShapesCover from "./assets/covers/tres-formas-de-madera.jpg";
+import gardenColorsCover from "./assets/covers/los-colores-del-jardin.jpg";
+import cloudBreathCover from "./assets/covers/respira-como-las-nubes.jpg";
 import type { ApprovalRepository } from "./approval-repository";
+import type {
+  AddVideoInput,
+  CatalogItem,
+  CatalogRepository,
+  UpdateVideoInput,
+  VideoCategoryOption,
+} from "./catalog-repository";
+import {
+  CatalogValidationError,
+  createMemoryCatalogRepository,
+  VIDEO_CATEGORIES,
+} from "./catalog-repository";
+import type {
+  AgeStage,
+  LocalProfile,
+  ProfileColor,
+  ProfileRepository,
+} from "./profile-repository";
+import {
+  createMemoryProfileRepository,
+  DEFAULT_LOCAL_PROFILES,
+  ProfileValidationError,
+} from "./profile-repository";
 
-export interface LocalProfile {
-  id: string;
-  label: string;
-}
-
-export interface SampleItem {
-  id: string;
-  title: string;
-  activityPrompt: string;
-  videoUrl?: string;
-}
+export type { AddVideoInput, CatalogItem, LocalProfile };
+export type SampleItem = CatalogItem;
 
 export type LibraryMode = "adult" | "child";
 type Feedback = { kind: "status" | "error"; message: string };
 
-export const LOCAL_PROFILES: readonly LocalProfile[] = [
-  { id: "sample-profile-1", label: "Fictional profile one" },
-  { id: "sample-profile-2", label: "Fictional profile two" },
-];
+export const LOCAL_PROFILES: readonly LocalProfile[] = DEFAULT_LOCAL_PROFILES;
 
 export const SAMPLE_CATALOG: readonly SampleItem[] = [
   {
-    id: "sample-item-1",
-    title: "Paper Garden",
-    activityPrompt: "Draw a leaf and a flower.",
-    videoUrl: paperGardenVideo,
+    id: "miralu-story-lulo",
+    title: "Lulo, el caracol que escuchó la lluvia",
+    activityPrompt: "Dibuja a Lulo el caracol debajo de su honguito escuchando las gotitas de lluvia.",
+    videoUrl: luloStoryVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "story",
+    coverImageUrl: luloStoryCover,
+    durationLabel: "2:45 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 1,
+    parentGuide: [
+      "¿Por qué le gustaba a Lulo caminar despacito en vez de correr?",
+      "¿Dónde se refugió Lulo cuando empezó la lluvia y qué apareció en el cielo después?",
+      "Pueden jugar a caminar muy despacito como caracoles y escuchar los sonidos suaves de la casa.",
+    ],
   },
   {
-    id: "sample-item-2",
-    title: "Color Shapes",
-    activityPrompt: "Sort three colored shapes.",
-    videoUrl: colorShapesVideo,
+    id: "miralu-seed-1",
+    title: "La semilla que despierta",
+    activityPrompt: "Dibuja una semillita debajo de la tierra tibia y la flor que creció arriba.",
+    videoUrl: seedAwakensVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "nature",
+    coverImageUrl: seedAwakensCover,
+    durationLabel: "1:00 · HD narrado",
+    category: "naturaleza",
+    seriesTitle: "Pequeño Jardín",
+    episodeNumber: 1,
+    parentGuide: [
+      "¿Qué necesitó la semilla para despertar? (tierra tibia, lluvia y sol).",
+      "Si tienen una planta o semilla en casa, mírenla juntos y toquen la tierra.",
+    ],
+  },
+  {
+    id: "miralu-butterfly-2",
+    title: "La oruga y la mariposa",
+    activityPrompt: "Dibuja la oruga antes y la mariposa después.",
+    videoUrl: caterpillarVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "nature",
+    coverImageUrl: caterpillarCover,
+    durationLabel: "1:00 · HD narrado",
+    category: "naturaleza",
+    seriesTitle: "Pequeño Jardín",
+    episodeNumber: 2,
+    parentGuide: [
+      "¿Cómo se movía la oruga al principio y cómo voló la mariposa al final?",
+      "Jueguen a enrollarse como una oruga dormida y luego abrir los brazos como alas.",
+    ],
+  },
+  {
+    id: "miralu-shapes-1",
+    title: "Tres formas de madera",
+    activityPrompt: "Busca en casa algo redondo como un círculo y algo con cuatro esquinas como un cuadrado.",
+    videoUrl: woodenShapesVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "shapes",
+    coverImageUrl: woodenShapesCover,
+    durationLabel: "1:00 · HD narrado",
+    category: "formas-colores",
+    seriesTitle: "Taller Montessori",
+    episodeNumber: 1,
+    parentGuide: [
+      "Pídele que trace un círculo y un triángulo con el dedo en el aire o sobre la mesa.",
+      "Busquen juntos un plato redondo y un libro o servilleta cuadrada.",
+    ],
+  },
+  {
+    id: "miralu-colors-2",
+    title: "Los colores del jardín",
+    activityPrompt: "Junta tres objetos de casa que tengan colores parecidos.",
+    videoUrl: gardenColorsVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "shapes",
+    coverImageUrl: gardenColorsCover,
+    durationLabel: "1:00 · HD narrado",
+    category: "formas-colores",
+    seriesTitle: "Taller Montessori",
+    episodeNumber: 2,
+    parentGuide: [
+      "¿Cuál de los tres colores le gustó más y qué otras cosas tienen ese color?",
+      "Hagan una pequeña búsqueda de 2 minutos de objetos verdes o amarillos en la sala.",
+    ],
+  },
+  {
+    id: "miralu-clouds-1",
+    title: "Respira como las nubes",
+    activityPrompt: "Acuéstate un momento y haz tres respiraciones suaves mirando el techo o las nubes.",
+    videoUrl: cloudBreathVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "sky",
+    coverImageUrl: cloudBreathCover,
+    durationLabel: "1:00 · HD narrado",
+    category: "calma",
+    seriesTitle: "Momentos de Calma",
+    episodeNumber: 1,
+    parentGuide: [
+      "Pongan una mano en la barriguita para sentir cómo sube y baja como la nube.",
+      "Recuérdale que pueden hacer la respiración de la nube cuando se sienta cansado o molesto.",
+    ],
   },
 ];
 
@@ -42,7 +166,9 @@ export interface LibrarySnapshot {
   selectedProfile: LocalProfile;
   profiles: readonly LocalProfile[];
   catalog: readonly SampleItem[];
+  categories: readonly VideoCategoryOption[];
   approvedItems: readonly SampleItem[];
+  approvedCountByProfile: Readonly<Record<string, number>>;
   readError: string | null;
   feedback: Feedback | null;
 }
@@ -51,32 +177,102 @@ export class LocalLibraryController {
   private mode: LibraryMode;
   private selectedProfileId: string;
   private feedback: Feedback | null = null;
+  private readonly profileRepository: ProfileRepository;
+  private readonly catalogRepository: CatalogRepository;
+  private readonly fallbackProfile: LocalProfile;
 
   constructor(
     private readonly repository: ApprovalRepository,
-    private readonly profiles: readonly LocalProfile[] = LOCAL_PROFILES,
-    private readonly catalog: readonly SampleItem[] = SAMPLE_CATALOG,
+    profilesOrRepo: readonly LocalProfile[] | ProfileRepository = LOCAL_PROFILES,
+    private readonly baseCatalog: readonly SampleItem[] = SAMPLE_CATALOG,
     initialMode: LibraryMode = "adult",
+    catalogRepository?: CatalogRepository,
   ) {
-    if (profiles.length === 0) throw new TypeError("At least one local profile is required.");
-    this.selectedProfileId = profiles[0].id;
+    if ("listProfiles" in profilesOrRepo) {
+      this.profileRepository = profilesOrRepo;
+      const initial = profilesOrRepo.listProfiles();
+      if (initial.length === 0) {
+        throw new TypeError("At least one local profile is required.");
+      }
+      this.fallbackProfile = initial[0];
+    } else {
+      if (profilesOrRepo.length === 0) {
+        throw new TypeError("At least one local profile is required.");
+      }
+      this.profileRepository = createMemoryProfileRepository(profilesOrRepo);
+      this.fallbackProfile = profilesOrRepo[0];
+    }
+    this.catalogRepository = catalogRepository ?? createMemoryCatalogRepository();
+    this.selectedProfileId = this.fallbackProfile.id;
     this.mode = initialMode;
   }
 
-  snapshot(): LibrarySnapshot {
-    const selectedProfile = this.profiles.find(
-      (profile) => profile.id === this.selectedProfileId,
-    )!;
+  private getFullCatalog(): readonly SampleItem[] {
     try {
-      const approved = new Set(
-        this.repository.listApprovedMediaIds(this.selectedProfileId),
-      );
+      const custom = this.catalogRepository.listCustomItems();
+      return [...this.baseCatalog, ...custom];
+    } catch {
+      return this.baseCatalog;
+    }
+  }
+
+  private getCategories(): readonly VideoCategoryOption[] {
+    try {
+      return this.catalogRepository.listCategories();
+    } catch {
+      return VIDEO_CATEGORIES;
+    }
+  }
+
+  snapshot(): LibrarySnapshot {
+    const catalog = this.getFullCatalog();
+    const categories = this.getCategories();
+    let profiles: readonly LocalProfile[];
+    try {
+      profiles = this.profileRepository.listProfiles();
+    } catch {
+      return {
+        mode: this.mode,
+        selectedProfile: this.fallbackProfile,
+        profiles: [this.fallbackProfile],
+        catalog,
+        categories,
+        approvedItems: [],
+        approvedCountByProfile: {},
+        readError: "No se pudieron leer los perfiles locales. No se muestran videos.",
+        feedback: null,
+      };
+    }
+
+    const selectedProfile =
+      profiles.find((profile) => profile.id === this.selectedProfileId) ??
+      profiles[0] ??
+      this.fallbackProfile;
+    this.selectedProfileId = selectedProfile.id;
+
+    try {
+      const approvedCountByProfile: Record<string, number> = {};
+      const catalogIds = new Set(catalog.map((item) => item.id));
+      let selectedApprovedIds = new Set<string>();
+
+      for (const profile of profiles) {
+        const ids = this.repository
+          .listApprovedMediaIds(profile.id)
+          .filter((id) => catalogIds.has(id));
+        approvedCountByProfile[profile.id] = ids.length;
+        if (profile.id === selectedProfile.id) {
+          selectedApprovedIds = new Set(ids);
+        }
+      }
+
       return {
         mode: this.mode,
         selectedProfile,
-        profiles: this.profiles,
-        catalog: this.catalog,
-        approvedItems: this.catalog.filter((item) => approved.has(item.id)),
+        profiles,
+        catalog,
+        categories,
+        approvedItems: catalog.filter((item) => selectedApprovedIds.has(item.id)),
+        approvedCountByProfile,
         readError: null,
         feedback: this.feedback,
       };
@@ -84,19 +280,291 @@ export class LocalLibraryController {
       return {
         mode: this.mode,
         selectedProfile,
-        profiles: this.profiles,
-        catalog: this.catalog,
+        profiles,
+        catalog,
+        categories,
         approvedItems: [],
-        readError: "Local approvals could not be read. No items are shown.",
+        approvedCountByProfile: {},
+        readError: "No se pudieron leer las aprobaciones locales. No se muestran videos.",
         feedback: null,
       };
     }
   }
 
   selectProfile(profileId: string): void {
-    if (this.profiles.some((profile) => profile.id === profileId)) {
-      this.selectedProfileId = profileId;
-      this.feedback = null;
+    try {
+      const profiles = this.profileRepository.listProfiles();
+      if (profiles.some((profile) => profile.id === profileId)) {
+        this.selectedProfileId = profileId;
+        this.feedback = null;
+      }
+    } catch {
+      this.feedback = {
+        kind: "error",
+        message: "No se pudieron leer los perfiles locales.",
+      };
+    }
+  }
+
+  createProfile(displayName: string, color?: ProfileColor): boolean {
+    try {
+      const created = this.profileRepository.createProfile(displayName, color);
+      this.selectedProfileId = created.id;
+      this.feedback = {
+        kind: "status",
+        message: `Perfil "${created.label}" creado en este dispositivo.`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof ProfileValidationError
+          ? error.message
+          : "No se pudo crear el perfil en este dispositivo.",
+      };
+      return false;
+    }
+  }
+
+  setProfileColor(profileId: string, color: ProfileColor): boolean {
+    try {
+      const updated = this.profileRepository.setProfileColor(profileId, color);
+      this.feedback = {
+        kind: "status",
+        message: `Color actualizado para "${updated.label}".`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof ProfileValidationError
+          ? error.message
+          : "No se pudo guardar el color del perfil.",
+      };
+      return false;
+    }
+  }
+
+  updateProfileSettings(
+    profileId: string,
+    settings: { montessoriEnabled?: boolean; ageStage?: AgeStage },
+  ): boolean {
+    try {
+      const updated = this.profileRepository.updateProfileSettings(profileId, settings);
+      this.feedback = {
+        kind: "status",
+        message: `Preferencias actualizadas para "${updated.label}".`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof ProfileValidationError
+          ? error.message
+          : "No se pudieron guardar las preferencias del perfil.",
+      };
+      return false;
+    }
+  }
+
+  renameProfile(profileId: string, displayName: string): boolean {
+    try {
+      const updated = this.profileRepository.renameProfile(profileId, displayName);
+      this.feedback = {
+        kind: "status",
+        message: `Perfil renombrado a "${updated.label}".`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof ProfileValidationError
+          ? error.message
+          : "No se pudo guardar el nuevo nombre del perfil.",
+      };
+      return false;
+    }
+  }
+
+  deleteProfile(profileId: string): boolean {
+    try {
+      const target = this.profileRepository.listProfiles().find((p) => p.id === profileId);
+      const deleted = this.profileRepository.deleteProfile(profileId);
+      if (!deleted) return false;
+      // Clean up approvals for the removed profile
+      try {
+        const ids = this.repository.listApprovedMediaIds(profileId);
+        for (const mediaId of ids) {
+          this.repository.remove(profileId, mediaId);
+        }
+      } catch {
+        // Ignore cleanup failure
+      }
+      const remaining = this.profileRepository.listProfiles();
+      if (this.selectedProfileId === profileId && remaining.length > 0) {
+        this.selectedProfileId = remaining[0].id;
+      }
+      this.feedback = {
+        kind: "status",
+        message: `Perfil "${target?.label ?? ""}" eliminado de este dispositivo.`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof ProfileValidationError
+          ? error.message
+          : "No se pudo eliminar el perfil.",
+      };
+      return false;
+    }
+  }
+
+  addVideo(input: AddVideoInput, approveForSelectedProfile = false): boolean {
+    try {
+      const created = this.catalogRepository.addItem(input);
+      if (approveForSelectedProfile) {
+        this.repository.approve(this.selectedProfileId, created.id);
+      }
+      this.feedback = {
+        kind: "status",
+        message: approveForSelectedProfile
+          ? `"${created.title}" agregado al catálogo y aprobado para el perfil activo.`
+          : `"${created.title}" agregado al catálogo local.`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof CatalogValidationError
+          ? error.message
+          : "No se pudo guardar el video en este dispositivo.",
+      };
+      return false;
+    }
+  }
+
+  updateVideo(itemId: string, input: UpdateVideoInput): boolean {
+    const customItem = this.catalogRepository
+      .listCustomItems()
+      .find((entry) => entry.id === itemId);
+    if (!customItem) {
+      this.feedback = {
+        kind: "error",
+        message: "Solo se pueden editar los videos que agregaste desde tu familia.",
+      };
+      return false;
+    }
+    try {
+      const updated = this.catalogRepository.updateItem(itemId, input);
+      this.feedback = {
+        kind: "status",
+        message: `"${updated.title}" actualizado en el catálogo local.`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof CatalogValidationError
+          ? error.message
+          : "No se pudo actualizar el video en este dispositivo.",
+      };
+      return false;
+    }
+  }
+
+  deleteVideo(itemId: string): boolean {
+    const customItem = this.catalogRepository
+      .listCustomItems()
+      .find((entry) => entry.id === itemId);
+    if (!customItem) {
+      this.feedback = {
+        kind: "error",
+        message: "Solo se pueden eliminar los videos que agregaste desde tu familia.",
+      };
+      return false;
+    }
+    try {
+      const deleted = this.catalogRepository.deleteItem(itemId);
+      if (!deleted) return false;
+      const profiles = this.profileRepository.listProfiles();
+      for (const profile of profiles) {
+        try {
+          this.repository.remove(profile.id, itemId);
+        } catch {
+          // Ignore individual cleanup failure; snapshot also filters by catalogIds.
+        }
+      }
+      this.feedback = {
+        kind: "status",
+        message: `"${customItem.title}" eliminado del catálogo local.`,
+      };
+      return true;
+    } catch {
+      this.feedback = {
+        kind: "error",
+        message: "No se pudo eliminar el video en este dispositivo.",
+      };
+      return false;
+    }
+  }
+
+  addCategory(label: string): VideoCategoryOption | null {
+    try {
+      const created = this.catalogRepository.addCategory(label);
+      this.feedback = {
+        kind: "status",
+        message: `Categoría "${created.label}" creada.`,
+      };
+      return created;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof CatalogValidationError
+          ? error.message
+          : "No se pudo crear la categoría.",
+      };
+      return null;
+    }
+  }
+
+  renameCategory(categoryId: string, newLabel: string): boolean {
+    try {
+      const updated = this.catalogRepository.renameCategory(categoryId, newLabel);
+      this.feedback = {
+        kind: "status",
+        message: `Categoría renombrada a "${updated.label}".`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof CatalogValidationError
+          ? error.message
+          : "No se pudo renombrar la categoría.",
+      };
+      return false;
+    }
+  }
+
+  deleteCategory(categoryId: string): boolean {
+    try {
+      const target = this.getCategories().find((c) => c.id === categoryId);
+      const deleted = this.catalogRepository.deleteCategory(categoryId);
+      if (!deleted) return false;
+      this.feedback = {
+        kind: "status",
+        message: `Categoría "${target?.label ?? ""}" eliminada. Sus videos pasaron a "De la familia".`,
+      };
+      return true;
+    } catch (error) {
+      this.feedback = {
+        kind: "error",
+        message: error instanceof CatalogValidationError
+          ? error.message
+          : "No se pudo eliminar la categoría.",
+      };
+      return false;
     }
   }
 
@@ -113,8 +581,38 @@ export class LocalLibraryController {
     this.changeApproval(itemId, "remove");
   }
 
+  setSeriesApproval(seriesTitle: string, approved: boolean): boolean {
+    const matching = this.getFullCatalog().filter(
+      (item) => item.seriesTitle === seriesTitle,
+    );
+    if (matching.length === 0) return false;
+
+    try {
+      for (const item of matching) {
+        if (approved) {
+          this.repository.approve(this.selectedProfileId, item.id);
+        } else {
+          this.repository.remove(this.selectedProfileId, item.id);
+        }
+      }
+      this.feedback = {
+        kind: "status",
+        message: approved
+          ? `Serie "${seriesTitle}" (${matching.length} capítulos) aprobada para el perfil activo.`
+          : `Se quitó la aprobación de la serie "${seriesTitle}".`,
+      };
+      return true;
+    } catch {
+      this.feedback = {
+        kind: "error",
+        message: "No se pudo actualizar la aprobación de la serie.",
+      };
+      return false;
+    }
+  }
+
   private changeApproval(itemId: string, operation: "approve" | "remove"): void {
-    const item = this.catalog.find((candidate) => candidate.id === itemId);
+    const item = this.getFullCatalog().find((candidate) => candidate.id === itemId);
     if (!item) return;
 
     try {
@@ -125,12 +623,14 @@ export class LocalLibraryController {
       }
       this.feedback = {
         kind: "status",
-        message: operation === "approve" ? "Approval saved locally." : "Approval removed locally.",
+        message: operation === "approve"
+          ? "Aprobación guardada en este dispositivo."
+          : "Aprobación retirada en este dispositivo.",
       };
     } catch {
       this.feedback = {
         kind: "error",
-        message: "Local change could not be saved; saved approvals were not changed.",
+        message: "No se pudo guardar el cambio local; las aprobaciones guardadas no cambiaron.",
       };
     }
   }
@@ -139,6 +639,14 @@ export class LocalLibraryController {
 export function createLocalLibraryController(
   repository: ApprovalRepository,
   initialMode: LibraryMode = "adult",
+  profileRepository?: ProfileRepository,
+  catalogRepository?: CatalogRepository,
 ): LocalLibraryController {
-  return new LocalLibraryController(repository, LOCAL_PROFILES, SAMPLE_CATALOG, initialMode);
+  return new LocalLibraryController(
+    repository,
+    profileRepository ?? LOCAL_PROFILES,
+    SAMPLE_CATALOG,
+    initialMode,
+    catalogRepository,
+  );
 }

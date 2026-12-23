@@ -1,0 +1,435 @@
+import { lazy, Suspense, useState } from "react";
+import {
+  Basket,
+  BellSimple,
+  BookOpenText,
+  Brain,
+  Calculator,
+  Cards,
+  CheckCircle,
+  Cloud,
+  HouseLine,
+  LinkSimple,
+  ListChecks,
+  PaintBrush,
+  Palette,
+  PencilLine,
+  PencilSimple,
+  Plant,
+  Play,
+  PuzzlePiece,
+  Shapes,
+  Stack,
+  Swatches,
+  TextAa,
+  Trash,
+} from "@phosphor-icons/react";
+import type { CatalogItem } from "../catalog-repository";
+import {
+  MONTESSORI_GAME_CATALOG,
+  type BuiltinGameId,
+  type FamilyGame,
+  type FamilyGameKind,
+  type SaveFamilyGameInput,
+} from "../games-repository";
+import type { LocalProfile } from "../profile-repository";
+import { CalmModal } from "./CalmModal";
+import { HorizontalShelf } from "./HorizontalShelf";
+import { ProfileSwitcherBar } from "./ProfileSwitcherBar";
+
+const FamilyGameCreator = lazy(() =>
+  import("./FamilyGameCreator").then((m) => ({ default: m.FamilyGameCreator })),
+);
+
+const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
+  "calm-canvas": PaintBrush,
+  "three-period-lesson": BookOpenText,
+  "nature-cycles": Plant,
+  "color-grading": Swatches,
+  "montessori-bells": BellSimple,
+  "calm-breathing": Cloud,
+  "pink-tower": Stack,
+  "sandpaper-trace": PencilLine,
+  "practical-life": HouseLine,
+  "counting-seeds": Calculator,
+  "phonics-letters": TextAa,
+  "pattern-sequence": Brain,
+  "memory-pairs": Cards,
+  "wooden-puzzle": PuzzlePiece,
+  "shape-inset": Shapes,
+  "color-sorting": Palette,
+};
+
+const KIND_LABELS: Record<FamilyGameKind, string> = {
+  quiz: "Preguntas",
+  pairs: "Unir parejas",
+  baskets: "2 canastas",
+};
+
+function countLabel(game: FamilyGame): string {
+  if (game.kind === "quiz") {
+    return `${game.questions.length} ${game.questions.length === 1 ? "pregunta" : "preguntas"}`;
+  }
+  if (game.kind === "pairs") {
+    return `${game.pairs.length} parejas`;
+  }
+  return `${game.items.length} fichas`;
+}
+
+export interface AdultGamesCatalogProps {
+  profiles: readonly LocalProfile[];
+  selectedProfile: LocalProfile;
+  videos: readonly CatalogItem[];
+  familyGames: readonly FamilyGame[];
+  enabledBuiltinIds: readonly BuiltinGameId[];
+  onSelectProfile(profileId: string): void;
+  onToggleBuiltinGame(gameId: BuiltinGameId, enabled: boolean): void;
+  onToggleFamilyGameApproval(gameId: string, approved: boolean): void;
+  onSaveFamilyGame(input: SaveFamilyGameInput): void;
+  onDeleteFamilyGame(gameId: string): void;
+  onPreviewFamilyGame(game: FamilyGame): void;
+  onPreviewBuiltinGame(gameId: BuiltinGameId): void;
+}
+
+export function AdultGamesCatalog({
+  profiles,
+  selectedProfile,
+  videos,
+  familyGames,
+  enabledBuiltinIds,
+  onSelectProfile,
+  onToggleBuiltinGame,
+  onToggleFamilyGameApproval,
+  onSaveFamilyGame,
+  onDeleteFamilyGame,
+  onPreviewFamilyGame,
+  onPreviewBuiltinGame,
+}: AdultGamesCatalogProps) {
+  const [creatorKind, setCreatorKind] = useState<FamilyGameKind | null>(null);
+  const [editingGame, setEditingGame] = useState<FamilyGame | null>(null);
+  const [gameToDelete, setGameToDelete] = useState<FamilyGame | null>(null);
+
+  const enabledSet = new Set(enabledBuiltinIds);
+  const approvedFamilyCount = familyGames.filter((g) =>
+    g.profileIds.includes(selectedProfile.id),
+  ).length;
+
+  const videoTitleMap = new Map(videos.map((v) => [v.id, v.title]));
+
+  function openNewCreator(kind: FamilyGameKind) {
+    setEditingGame(null);
+    setCreatorKind(kind);
+  }
+
+  function openEditCreator(game: FamilyGame) {
+    setEditingGame(game);
+    setCreatorKind(game.kind);
+  }
+
+  function closeCreator() {
+    setCreatorKind(null);
+    setEditingGame(null);
+  }
+
+  return (
+    <section className="adult-page" aria-labelledby="games-page-title">
+      <div className="page-header">
+        <p className="page-kicker">Juegos y actividades</p>
+        <h2 id="games-page-title">Juegos para {selectedProfile.label}</h2>
+        <p className="page-lead">
+          Aquí puedes crear tus propios juegos de preguntas, parejas o canastas, y probar o elegir
+          qué actividades Montessori verá {selectedProfile.label} en el modo niño.
+        </p>
+      </div>
+
+      {/* Clear "Seleccionar perfil" section */}
+      <ProfileSwitcherBar
+        profiles={profiles}
+        selectedProfileId={selectedProfile.id}
+        title="Seleccionar perfil"
+        subtitle="Elige qué niño o niña verá los juegos que actives abajo."
+        summary={`${approvedFamilyCount} familiares · ${enabledBuiltinIds.length} Montessori activos`}
+        onSelectProfile={onSelectProfile}
+      />
+
+      {/* SECTION 1: CREATE YOUR OWN GAME */}
+      <div className="games-section-block">
+        <div className="games-section-head">
+          <div>
+            <h3>Crea un juego para tu familia</h3>
+            <p className="games-section-desc">
+              Elige una plantilla, llena unas pocas tarjetas y Miralú arma el juego listo para
+              jugar en el modo niño.
+            </p>
+          </div>
+        </div>
+
+        <HorizontalShelf ariaLabel="Plantillas para crear juegos">
+          <div className="create-templates-grid shelf-list">
+          <button
+            type="button"
+            className="create-template-card"
+            onClick={() => openNewCreator("quiz")}
+          >
+            <span className="create-template-icon create-template-icon--honey" aria-hidden="true">
+              <ListChecks size={26} weight="duotone" />
+            </span>
+            <strong>Juego de preguntas</strong>
+            <p>
+              Escribe preguntas sobre un video o tema de casa, agrega respuestas con íconos y marca
+              la correcta.
+            </p>
+            <span className="create-template-cta">Crear preguntas →</span>
+          </button>
+
+          <button
+            type="button"
+            className="create-template-card"
+            onClick={() => openNewCreator("pairs")}
+          >
+            <span className="create-template-icon create-template-icon--sage" aria-hidden="true">
+              <LinkSimple size={26} weight="duotone" />
+            </span>
+            <strong>Unir parejas</strong>
+            <p>
+              Crea parejas que van juntas (ej. Abeja ↔ Flor, Vaca ↔ Muuu o palabras en inglés).
+            </p>
+            <span className="create-template-cta">Crear parejas →</span>
+          </button>
+
+          <button
+            type="button"
+            className="create-template-card"
+            onClick={() => openNewCreator("baskets")}
+          >
+            <span className="create-template-icon create-template-icon--sky" aria-hidden="true">
+              <Basket size={26} weight="duotone" />
+            </span>
+            <strong>Clasificar en 2 canastas</strong>
+            <p>
+              Nombra 2 grupos (ej. Día y Noche, o Frutas y Animales) para que tu hijo ordene cada
+              ficha.
+            </p>
+            <span className="create-template-cta">Crear canastas →</span>
+          </button>
+          </div>
+        </HorizontalShelf>
+      </div>
+
+      {/* Inline creator when opened */}
+      {creatorKind && (
+        <Suspense fallback={<p className="empty-state">Cargando taller de juegos...</p>}>
+          <FamilyGameCreator
+            initialKind={creatorKind}
+            editingGame={editingGame}
+            profiles={profiles}
+            defaultProfileId={selectedProfile.id}
+            videos={videos}
+            onSave={(input) => {
+              onSaveFamilyGame(input);
+              closeCreator();
+            }}
+            onCancel={closeCreator}
+          />
+        </Suspense>
+      )}
+
+      {/* SECTION 2: FAMILY GAMES LIST */}
+      <div className="games-section-block">
+        <div className="games-section-head">
+          <div>
+            <h3>Juegos creados ({familyGames.length})</h3>
+            <p className="games-section-desc">
+              Pruébalos como si fueras tu hijo, edítalos cuando quieras o actívalos para{" "}
+              {selectedProfile.label}.
+            </p>
+          </div>
+        </div>
+
+        <HorizontalShelf ariaLabel="Juegos creados por la familia">
+          <ul className="family-games-grid shelf-list">
+          {familyGames.map((game) => {
+            const approved = game.profileIds.includes(selectedProfile.id);
+            const linkedTitle = game.relatedVideoId
+              ? videoTitleMap.get(game.relatedVideoId)
+              : undefined;
+
+            return (
+              <li
+                key={game.id}
+                className={`family-game-card${approved ? " family-game-card--approved" : ""}`}
+              >
+                <div className="family-game-card-top">
+                  <div className="family-game-badges">
+                    <span className="game-kind-pill">{KIND_LABELS[game.kind]}</span>
+                    <span className="game-count-tag">{countLabel(game)}</span>
+                  </div>
+                  <div className="family-game-icon-actions">
+                    <button
+                      type="button"
+                      className="icon-action-btn"
+                      aria-label={`Editar ${game.title}`}
+                      title="Editar"
+                      onClick={() => openEditCreator(game)}
+                    >
+                      <PencilSimple size={17} weight="duotone" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-action-btn icon-action-btn--danger"
+                      aria-label={`Eliminar ${game.title}`}
+                      title="Eliminar"
+                      onClick={() => setGameToDelete(game)}
+                    >
+                      <Trash size={17} weight="duotone" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                <h4>{game.title}</h4>
+                {game.description && (
+                  <p className="family-game-desc">{game.description}</p>
+                )}
+                {linkedTitle && (
+                  <p className="family-game-linked">Relacionado con: {linkedTitle}</p>
+                )}
+
+                <div className="family-game-footer">
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => onPreviewFamilyGame(game)}
+                  >
+                    <Play size={15} weight="fill" aria-hidden="true" />
+                    Probar
+                  </button>
+                  <button
+                    type="button"
+                    className={approved ? "btn-approved btn-sm" : "btn-primary btn-sm"}
+                    aria-pressed={approved}
+                    onClick={() => onToggleFamilyGameApproval(game.id, !approved)}
+                  >
+                    <CheckCircle
+                      size={16}
+                      weight={approved ? "fill" : "duotone"}
+                      aria-hidden="true"
+                    />
+                    {approved ? "Activo" : "Activar"}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+          </ul>
+        </HorizontalShelf>
+      </div>
+
+      {/* SECTION 3: BUILT-IN MONTESSORI ACTIVITIES WITH PREVIEW */}
+      <div className="games-section-block">
+        <div className="games-section-head">
+          <div>
+            <h3>Actividades Montessori incluidas ({MONTESSORI_GAME_CATALOG.length})</h3>
+            <p className="games-section-desc">
+              Son juegos educativos tranquilos que ya vienen listos en Miralú (sin anuncios ni
+              puntajes). Toca «Probar» en cualquiera para ver de qué se trata, y usa el interruptor
+              para mostrarlo u ocultarlo a {selectedProfile.label}.
+            </p>
+          </div>
+        </div>
+
+        <HorizontalShelf ariaLabel="Actividades Montessori incluidas">
+          <ul className="builtin-games-grid shelf-list">
+          {MONTESSORI_GAME_CATALOG.map((game) => {
+            const enabled = enabledSet.has(game.id);
+            const Icon = BUILTIN_ICONS[game.id];
+            return (
+              <li
+                key={game.id}
+                className={`builtin-game-card${enabled ? "" : " builtin-game-card--paused"}`}
+              >
+                <div className="builtin-game-card-top">
+                  <span
+                    className={`builtin-game-icon builtin-game-icon--${game.tone}`}
+                    aria-hidden="true"
+                  >
+                    <Icon size={26} weight="duotone" />
+                  </span>
+                  <div className="builtin-game-meta">
+                    <span className="builtin-game-area">{game.area}</span>
+                    <h4>{game.title}</h4>
+                  </div>
+                </div>
+
+                <p className="builtin-game-desc">{game.subtitle}</p>
+                <span className="builtin-game-badge">{game.badge}</span>
+
+                <div className="builtin-game-footer">
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => onPreviewBuiltinGame(game.id)}
+                  >
+                    <Play size={15} weight="fill" aria-hidden="true" />
+                    Probar juego
+                  </button>
+
+                  <div className="builtin-game-switch-wrap">
+                    <span className="builtin-game-status">
+                      {enabled ? "Visible" : "Oculto"}
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={enabled}
+                      aria-label={`${enabled ? "Ocultar" : "Mostrar"} ${game.title} para ${selectedProfile.label}`}
+                      className={`calm-switch${enabled ? " calm-switch--on" : ""}`}
+                      onClick={() => onToggleBuiltinGame(game.id, !enabled)}
+                    >
+                      <span className="calm-switch-thumb" />
+                    </button>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+          </ul>
+        </HorizontalShelf>
+      </div>
+
+      {gameToDelete && (
+        <CalmModal
+          kicker="Eliminar juego familiar"
+          title={gameToDelete.title}
+          titleId="delete-game-modal-title"
+          onClose={() => setGameToDelete(null)}
+        >
+          <div className="delete-modal-body">
+            <p className="section-subtitle">
+              Este juego se quitará del taller familiar y dejará de aparecer en el modo niño.
+            </p>
+            <div className="delete-modal-actions">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setGameToDelete(null)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="btn-danger-solid"
+                onClick={() => {
+                  onDeleteFamilyGame(gameToDelete.id);
+                  setGameToDelete(null);
+                }}
+              >
+                <Trash size={17} weight="duotone" aria-hidden="true" />
+                Sí, eliminar juego
+              </button>
+            </div>
+          </div>
+        </CalmModal>
+      )}
+    </section>
+  );
+}

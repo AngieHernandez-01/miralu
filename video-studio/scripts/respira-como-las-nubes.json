@@ -1,0 +1,15 @@
+{
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-15%",
+  "duration": 60,
+  "cues": [
+    { "start": 1.0, "text": "Respira como las nubes." },
+    { "start": 7.0, "text": "Mira esta nube blanca y suave en el cielo." },
+    { "start": 15.0, "text": "Toma aire despacito, mientras la nube crece." },
+    { "start": 23.0, "text": "Y suelta el aire muy suave." },
+    { "start": 31.0, "text": "Otra vez. Inhala profundo como la nube." },
+    { "start": 39.0, "text": "Y exhala despacio, sintiendo mucha calma." },
+    { "start": 47.0, "text": "¿Sientes tu cuerpo más tranquilo?", "pitch": "+4Hz", "rate": "-10%" },
+    { "start": 53.5, "text": "Ahora tú: haz tres respiraciones suaves." }
+  ]
+}

@@ -1,0 +1,15 @@
+Copyright (c) 2026 Angie Hernández. All rights reserved.
+
+Miralú — Source-Available Notice
+
+This repository is made publicly visible for portfolio showcase, technical
+review, and personal educational reference.
+
+Permission is NOT granted to copy, fork for redistribution, modify, publish,
+sublicense, or use this source code, the "Miralú" brand and visual assets, or
+the original narrated videos/storybooks for commercial or non-commercial
+redistribution without prior written permission from the copyright holder.
+
+Third-party open-source dependencies (such as React, Vite, Vitest, Nunito
+fonts, and Phosphor Icons) remain subject to their respective open-source
+licenses.

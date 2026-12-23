@@ -1,0 +1,13 @@
+{
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-14%",
+  "duration": 60,
+  "cues": [
+    { "start": 1.0, "text": "Tres formas de madera." },
+    { "start": 7.0, "text": "Mira el círculo: es redondito y rueda con suavidad." },
+    { "start": 19.5, "text": "Ahora llega el triángulo, con tres lados firmes como una montaña." },
+    { "start": 33.5, "text": "Y aquí descansa el cuadrado, con cuatro esquinas iguales." },
+    { "start": 43.0, "text": "¿Puedes señalar el círculo?", "pitch": "+4Hz", "rate": "-10%" },
+    { "start": 53.0, "text": "Ahora tú: busca algo redondo y algo cuadrado en casa." }
+  ]
+}

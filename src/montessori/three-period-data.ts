@@ -1,0 +1,214 @@
+export interface ThreePeriodCard {
+  id: string;
+  label: string;
+  article: "el" | "la";
+  spokenIntro: string;
+  emoji: string;
+  bgTint: string;
+  accent: string;
+}
+
+export interface ThreePeriodCollection {
+  id: string;
+  title: string;
+  subtitle: string;
+  cards: readonly ThreePeriodCard[];
+}
+
+export interface ThreePeriodState {
+  collectionId: string;
+  period: 1 | 2 | 3 | "done";
+  heardCardIds: readonly string[];
+  targetIndex: number;
+  revealedInPeriodThree: boolean;
+}
+
+export const THREE_PERIOD_COLLECTIONS: readonly ThreePeriodCollection[] = [
+  {
+    id: "botanica",
+    title: "Jardín y botánica",
+    subtitle: "Semilla, hoja y flor",
+    cards: [
+      {
+        id: "semilla",
+        label: "Semilla",
+        article: "la",
+        spokenIntro: "Esta es la semilla.",
+        emoji: "🌱",
+        bgTint: "#EAF3EC",
+        accent: "#5D876E",
+      },
+      {
+        id: "hoja",
+        label: "Hoja",
+        article: "la",
+        spokenIntro: "Esta es la hoja.",
+        emoji: "🍃",
+        bgTint: "#E6F1E8",
+        accent: "#4E7B60",
+      },
+      {
+        id: "flor",
+        label: "Flor",
+        article: "la",
+        spokenIntro: "Esta es la flor.",
+        emoji: "🌸",
+        bgTint: "#FBECE6",
+        accent: "#CE785B",
+      },
+    ],
+  },
+  {
+    id: "frutas",
+    title: "Frutas reales",
+    subtitle: "Manzana, banano y fresa",
+    cards: [
+      {
+        id: "manzana",
+        label: "Manzana",
+        article: "la",
+        spokenIntro: "Esta es la manzana.",
+        emoji: "🍎",
+        bgTint: "#FCECE8",
+        accent: "#C6634B",
+      },
+      {
+        id: "banano",
+        label: "Banano",
+        article: "el",
+        spokenIntro: "Este es el banano.",
+        emoji: "🍌",
+        bgTint: "#FBF3DA",
+        accent: "#C89B3C",
+      },
+      {
+        id: "fresa",
+        label: "Fresa",
+        article: "la",
+        spokenIntro: "Esta es la fresa.",
+        emoji: "🍓",
+        bgTint: "#F9E9EA",
+        accent: "#C65F68",
+      },
+    ],
+  },
+  {
+    id: "animales",
+    title: "Animales amigos",
+    subtitle: "Caracol, mariposa y tortuga",
+    cards: [
+      {
+        id: "caracol",
+        label: "Caracol",
+        article: "el",
+        spokenIntro: "Este es el caracol.",
+        emoji: "🐌",
+        bgTint: "#F6EFE2",
+        accent: "#A87B51",
+      },
+      {
+        id: "mariposa",
+        label: "Mariposa",
+        article: "la",
+        spokenIntro: "Esta es la mariposa.",
+        emoji: "🦋",
+        bgTint: "#E7F0F6",
+        accent: "#5C89A6",
+      },
+      {
+        id: "tortuga",
+        label: "Tortuga",
+        article: "la",
+        spokenIntro: "Esta es la tortuga.",
+        emoji: "🐢",
+        bgTint: "#E9F2EA",
+        accent: "#5A8465",
+      },
+    ],
+  },
+  {
+    id: "casa",
+    title: "Objetos de casa",
+    subtitle: "Cuchara, libro y vaso",
+    cards: [
+      {
+        id: "cuchara",
+        label: "Cuchara",
+        article: "la",
+        spokenIntro: "Esta es la cuchara.",
+        emoji: "🥄",
+        bgTint: "#F2EFE9",
+        accent: "#8A7E6E",
+      },
+      {
+        id: "libro",
+        label: "Libro",
+        article: "el",
+        spokenIntro: "Este es el libro.",
+        emoji: "📖",
+        bgTint: "#F7EFE2",
+        accent: "#B0824E",
+      },
+      {
+        id: "vaso",
+        label: "Vaso",
+        article: "el",
+        spokenIntro: "Este es el vaso.",
+        emoji: "🥛",
+        bgTint: "#E9F1F6",
+        accent: "#6C90A6",
+      },
+    ],
+  },
+];
+
+export function createThreePeriodState(collectionId: string): ThreePeriodState {
+  return {
+    collectionId,
+    period: 1,
+    heardCardIds: [],
+    targetIndex: 0,
+    revealedInPeriodThree: false,
+  };
+}
+
+export function advancePeriodTwoSelection(
+  state: ThreePeriodState,
+  tappedCardId: string,
+  collection: ThreePeriodCollection,
+): { matched: boolean; gentleMessage: string; nextState: ThreePeriodState } {
+  const target = collection.cards[state.targetIndex];
+  const tapped = collection.cards.find((c) => c.id === tappedCardId);
+  if (!target || !tapped) {
+    return { matched: false, gentleMessage: "", nextState: state };
+  }
+
+  if (tapped.id !== target.id) {
+    // Montessori control of error: gently name what was touched and invite trying again
+    const gentleMessage = `Esa es ${tapped.article} ${tapped.label}. Busquemos ${target.article} ${target.label}.`;
+    return { matched: false, gentleMessage, nextState: state };
+  }
+
+  const nextIndex = state.targetIndex + 1;
+  if (nextIndex >= collection.cards.length) {
+    return {
+      matched: true,
+      gentleMessage: `¡Muy bien! Encontraste ${target.article} ${target.label}. Ahora pasemos al Tiempo 3.`,
+      nextState: {
+        ...state,
+        period: 3,
+        targetIndex: 0,
+        revealedInPeriodThree: false,
+      },
+    };
+  }
+
+  return {
+    matched: true,
+    gentleMessage: `¡Sí! Es ${target.article} ${target.label}.`,
+    nextState: {
+      ...state,
+      targetIndex: nextIndex,
+    },
+  };
+}

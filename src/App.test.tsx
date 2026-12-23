@@ -21,7 +21,7 @@ function memoryRepository(readError?: Error, approvedIds: string[] = []) {
 }
 
 describe("local approval library UI", () => {
-  it("shows the active fictional profile and each adult approval status", () => {
+  it("shows the active fictional profile and each adult approval status in Spanish", () => {
     const [firstItem, secondItem] = SAMPLE_CATALOG;
     const markup = renderToStaticMarkup(
       createElement(App, {
@@ -29,10 +29,10 @@ describe("local approval library UI", () => {
       }),
     );
 
-    expect(markup).toContain(`Active profile: ${LOCAL_PROFILES[0].label}`);
-    expect(markup).toContain(`1 approved item for ${LOCAL_PROFILES[0].label}`);
-    expect(markup).toContain(`Approved for ${LOCAL_PROFILES[0].label}`);
-    expect(markup).toContain(`Not approved for ${LOCAL_PROFILES[0].label}`);
+    expect(markup).toContain(`Perfil activo: ${LOCAL_PROFILES[0].label}`);
+    expect(markup).toContain(`1 video aprobado para ${LOCAL_PROFILES[0].label}`);
+    expect(markup).toContain(`Aprobado para ${LOCAL_PROFILES[0].label}`);
+    expect(markup).toContain(`No aprobado para ${LOCAL_PROFILES[0].label}`);
     expect(markup).toContain(firstItem.title);
     expect(markup).toContain(secondItem.title);
   });
@@ -42,9 +42,10 @@ describe("local approval library UI", () => {
       createElement(App, { repository: memoryRepository() }),
     );
 
-    expect(markup).toContain(`0 approved items for ${LOCAL_PROFILES[0].label}`);
-    expect(markup).toContain(`Approve ${SAMPLE_CATALOG[0].title} for ${LOCAL_PROFILES[0].label}`);
-    expect(markup).toContain(`Preview video for ${SAMPLE_CATALOG[0].title}`);
+    expect(markup).toContain(`0 videos aprobados para ${LOCAL_PROFILES[0].label}`);
+    expect(markup).toContain(`aria-label="Aprobar ${SAMPLE_CATALOG[0].title} para ${LOCAL_PROFILES[0].label}"`);
+    expect(markup).toContain(">Aprobar</button>");
+    expect(markup).toContain(`Ver vista previa de ${SAMPLE_CATALOG[0].title}`);
     expect(markup).toContain('aria-expanded="false"');
     expect(markup).not.toMatch(/<video\b/i);
     expect(markup).not.toContain(SAMPLE_CATALOG[0].activityPrompt);
@@ -57,9 +58,9 @@ describe("local approval library UI", () => {
       }),
     );
 
-    expect(markup).toContain("Approval count unavailable");
-    expect(markup).not.toContain("0 approved items");
-    expect(markup).toContain("Approval status unavailable");
+    expect(markup).toContain("Conteo de aprobaciones no disponible");
+    expect(markup).not.toContain("0 videos aprobados");
+    expect(markup).toContain("Estado de aprobación no disponible");
     expect(markup.match(/role="alert"/g)).toHaveLength(1);
     expect(markup).toMatch(/<button[^>]*disabled/);
     expect(markup).not.toMatch(/<video\b/i);
@@ -79,8 +80,10 @@ describe("local approval library UI", () => {
     expect(childRegion).toContain(firstItem.title);
     expect(childRegion).toContain(secondItem.title);
     expect(childRegion.match(/<button\b/g)).toHaveLength(2);
+    expect(childRegion).toContain(`data-cover="${firstItem.id}"`);
+    expect(childRegion).toContain(`data-cover="${secondItem.id}"`);
     expect(childRegion).not.toMatch(/<(?:video|source)\b/i);
-    expect(childRegion).toContain("Open video");
+    expect(childRegion).toContain("Ver video");
     expect(childRegion).not.toMatch(/<(?:a|input|select|iframe)\b/i);
   });
 
@@ -89,7 +92,7 @@ describe("local approval library UI", () => {
       createElement(App, { repository: memoryRepository(), initialMode: "child" }),
     );
 
-    expect(markup).toContain("No approved videos are available for this profile.");
+    expect(markup).toContain("No hay videos aprobados para este perfil.");
     expect(markup).not.toMatch(/<(?:video|source)\b/i);
   });
 
@@ -101,7 +104,7 @@ describe("local approval library UI", () => {
       }),
     );
 
-    expect(markup).toContain("Local approvals could not be read. No items are shown.");
+    expect(markup).toContain("No se pudieron leer las aprobaciones locales. No se muestran videos.");
     expect(markup).not.toContain(SAMPLE_CATALOG[0].title);
     expect(markup).not.toMatch(/<(?:video|source)\b/i);
   });
@@ -116,16 +119,74 @@ describe("local approval library UI", () => {
     );
 
     expect(markup).toContain(firstItem.title);
-    expect(markup).toContain("Open video");
+    expect(markup).toContain("Ver video");
     expect(markup).not.toContain(SAMPLE_CATALOG[1].title);
     expect(markup).not.toMatch(/<(?:video|source)\b/i);
   });
 
-  it("assigns two distinct local clip URLs to the sample catalog", () => {
-    const [paperGarden, colorShapes] = SAMPLE_CATALOG;
+  it("assigns distinct local clip URLs across the 6 original Miralú videos", () => {
+    expect(SAMPLE_CATALOG).toHaveLength(6);
+    const urls = new Set(SAMPLE_CATALOG.map((item) => item.videoUrl));
+    expect(urls.size).toBe(6);
+    expect(SAMPLE_CATALOG[0].title).toBe("Lulo, el caracol que escuchó la lluvia");
+  });
 
-    expect(paperGarden.videoUrl).toBeTruthy();
-    expect(colorShapes.videoUrl).toBeTruthy();
-    expect(colorShapes.videoUrl).not.toBe(paperGarden.videoUrl);
+  it("renders Videos and Perfiles sections in adult mode with create and rename controls", () => {
+    const markup = renderToStaticMarkup(
+      createElement(App, {
+        repository: memoryRepository(),
+        initialAdultSection: "profiles",
+      }),
+    );
+
+    expect(markup).toContain("Catálogo");
+    expect(markup).toContain("Agregar video");
+    expect(markup).toContain("Perfiles");
+    expect(markup).toContain("Crear perfil");
+    expect(markup).toContain("Renombrar");
+    expect(markup).toContain(LOCAL_PROFILES[0].label);
+  });
+
+  it("renders the simplified Agregar video form supporting YouTube and direct URLs", () => {
+    const markup = renderToStaticMarkup(
+      createElement(App, {
+        repository: memoryRepository(),
+        initialAdultSection: "add",
+      }),
+    );
+
+    expect(markup).toContain("Agregar video");
+    expect(markup).toContain("Pega el enlace del video");
+    expect(markup).toContain("YouTube");
+    expect(markup).toContain("Actividad al terminar");
+  });
+
+  it("keeps child mode completely separated from adult navigation chrome", () => {
+    const [firstItem] = SAMPLE_CATALOG;
+    const markup = renderToStaticMarkup(
+      createElement(App, {
+        repository: memoryRepository(undefined, [firstItem.id]),
+        initialMode: "child",
+      }),
+    );
+
+    expect(markup).not.toContain("Agregar video");
+    expect(markup).not.toContain("Espacio adulto");
+    expect(markup).toContain(firstItem.title);
+    expect(markup).toContain("Salir");
+  });
+
+  it("renders the Dispositivos section in adult mode with pairing code and revocation controls", () => {
+    const markup = renderToStaticMarkup(
+      createElement(App, {
+        repository: memoryRepository(),
+        initialAdultSection: "devices",
+      }),
+    );
+
+    expect(markup).toContain("Dispositivos");
+    expect(markup).toContain("Generar código");
+    expect(markup).toContain("Vincular dispositivo");
+    expect(markup).toContain("Dispositivos vinculados");
   });
 });

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miralú Video Studio — La oruga y la mariposa (60s)</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; background: #faf6ee; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+      canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const ctx = document.getElementById("stage").getContext("2d");
+      const W = 1280, H = 720, DURATION = 60;
+      const bgImg = new Image();
+      bgImg.src = "backgrounds/la-oruga-y-la-mariposa-bg.jpg";
+      window.__miraluReady = new Promise((res) => {
+        if (bgImg.complete) res(true);
+        else { bgImg.onload = () => res(true); bgImg.onerror = () => res(true); }
+      });
+      const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * clamp(t);
+      const ease = (t) => { const x = clamp(t); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+      const seg = (t, s, e) => ease((t - s) / (e - s));
+
+      function drawCaption(text, alpha) {
+        if (!text || alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = "700 32px Nunito, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const boxW = Math.min(W - 120, ctx.measureText(text).width + 72);
+        ctx.fillStyle = "rgba(255, 253, 249, 0.92)";
+        ctx.beginPath();
+        ctx.roundRect((W - boxW) / 2, H - 102, boxW, 68, 34);
+        ctx.fill();
+        ctx.fillStyle = "#223029";
+        ctx.fillText(text, W / 2, H - 67);
+        ctx.restore();
+      }
+
+      function drawTitle(title, sub, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.9)";
+        ctx.beginPath();
+        ctx.roundRect(W / 2 - 340, 84, 680, 140, 32);
+        ctx.fill();
+        ctx.fillStyle = "#244F44";
+        ctx.font = "800 46px Nunito, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(title, W / 2, 148);
+        ctx.fillStyle = "#6C7D74";
+        ctx.font = "700 24px Nunito, system-ui, sans-serif";
+        ctx.fillText(sub, W / 2, 194);
+        ctx.restore();
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        const time = clamp(t, 0, DURATION);
+        if (bgImg.complete && bgImg.naturalWidth > 0) {
+          const driftScale = lerp(1.0, 1.035, time / DURATION);
+          const drawW = W * driftScale;
+          const drawH = H * driftScale;
+          ctx.drawImage(bgImg, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+        } else {
+          ctx.fillStyle = "#FCF5E5";
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Subtle warm golden sun glow
+        ctx.fillStyle = "rgba(244, 206, 114, 0.22)";
+        ctx.beginPath(); ctx.arc(1050, 130, 108, 0, Math.PI * 2); ctx.fill();
+
+        // Gentle botanical branch across middle-left
+        ctx.strokeStyle = "#7D5E44";
+        ctx.lineWidth = 14;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 320);
+        ctx.quadraticCurveTo(360, 350, 740, 290);
+        ctx.stroke();
+
+        // Big sage leaf
+        ctx.fillStyle = "#5D927C";
+        ctx.beginPath();
+        ctx.moveTo(220, 336);
+        ctx.quadraticCurveTo(380, 220, 560, 300);
+        ctx.quadraticCurveTo(410, 415, 220, 336);
+        ctx.fill();
+
+        // Caterpillar crawling along leaf (0s - 18s)
+        const catAlpha = 1 - seg(time, 17, 20);
+        if (catAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = catAlpha;
+          const cx = lerp(280, 465, seg(time, 5, 17));
+          const cy = 308;
+          for (let i = 0; i < 5; i += 1) {
+            const bx = cx - i * 24;
+            const by = cy + Math.sin(time * 2.4 + i * 0.9) * 5;
+            ctx.fillStyle = i === 0 ? "#477D67" : i % 2 === 0 ? "#77AD93" : "#96C4AC";
+            ctx.beginPath(); ctx.arc(bx, by, i === 0 ? 18 : 15, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = "#223029";
+          ctx.beginPath(); ctx.arc(cx + 6, cy - 4, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // Cozy chrysalis hanging from branch (18s - 43s)
+        const chrysAlpha = seg(time, 18, 22) * (1 - seg(time, 41, 45));
+        if (chrysAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = chrysAlpha;
+          const sway = Math.sin(time * 1.1) * 0.04;
+          ctx.translate(610, 304);
+          ctx.rotate(sway);
+          ctx.strokeStyle = "#7D5E44"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 26); ctx.stroke();
+          ctx.fillStyle = "#D8B979";
+          ctx.beginPath(); ctx.ellipse(0, 66, 26, 44, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#EAD19B";
+          ctx.beginPath(); ctx.ellipse(-6, 56, 8, 22, -0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // Butterfly emerging and flying calmly toward sun (40s - 60s)
+        const bfAppear = seg(time, 40, 44);
+        if (bfAppear > 0.01) {
+          const fly = seg(time, 43, 56);
+          const bx = lerp(610, 880, fly);
+          const by = lerp(370, 240, fly) + Math.sin(time * 2.5) * 14;
+          const scale = lerp(0.55, 1.35, seg(time, 40, 47));
+          const wingY = 0.68 + Math.sin(time * 4.2) * 0.26;
+          ctx.save();
+          ctx.globalAlpha = bfAppear;
+          ctx.translate(bx, by);
+          ctx.scale(scale, scale);
+          ctx.save();
+          ctx.scale(1, wingY);
+          ctx.fillStyle = "#E28858";
+          ctx.beginPath();
+          ctx.ellipse(-28, -12, 34, 24, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(28, -12, 34, 24, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#EDA96E";
+          ctx.beginPath();
+          ctx.ellipse(-20, 18, 24, 18, 0.3, 0, Math.PI * 2);
+          ctx.ellipse(20, 18, 24, 18, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#FBF1D6";
+          ctx.beginPath();
+          ctx.arc(-30, -14, 8, 0, Math.PI * 2);
+          ctx.arc(30, -14, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          ctx.fillStyle = "#244F44";
+          ctx.beginPath(); ctx.roundRect(-5, -24, 10, 52, 5); ctx.fill();
+          ctx.restore();
+        }
+
+        drawTitle("La oruga y la mariposa", "Pequeño Jardín · Capítulo 2", seg(time, 0.5, 2) * (1 - seg(time, 4.8, 6.2)));
+        if (time >= 6.5 && time < 16.5) drawCaption("Sobre una hoja verde y suave, camina una pequeña oruga.", seg(time, 6.5, 8) * (1 - seg(time, 15, 16.5)));
+        else if (time >= 17.5 && time < 28) drawCaption("Luego construye una casita tibia para descansar.", seg(time, 17.5, 19) * (1 - seg(time, 26.5, 28)));
+        else if (time >= 29 && time < 40) drawCaption("Pasan los días en silencio... ¿Qué saldrá de la casita?", seg(time, 29, 30.5) * (1 - seg(time, 38.5, 40)));
+        else if (time >= 41.5 && time < 52) drawCaption("¡Una mariposa abre sus alas despacio y vuela hacia el sol!", seg(time, 41.5, 43) * (1 - seg(time, 50.5, 52)));
+        else if (time >= 53) drawCaption("Ahora tú: dibuja la oruga y la mariposa.", seg(time, 53, 54.5));
+      };
+
+      if (!window.location.search.includes("render=1")) {
+        let start = null;
+        const loop = (ts) => { if (start === null) start = ts; window.renderFrame(((ts - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+      } else { window.renderFrame(0); }
+    </script>
+  </body>
+</html>

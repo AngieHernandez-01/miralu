@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miralú Video Studio — Respira como las nubes (60s)</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; background: #dceaf2; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+      canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const ctx = document.getElementById("stage").getContext("2d");
+      const W = 1280, H = 720, DURATION = 60;
+      const bgImg = new Image();
+      bgImg.src = "backgrounds/respira-como-las-nubes-bg.jpg";
+      window.__miraluReady = new Promise((res) => {
+        if (bgImg.complete) res(true);
+        else { bgImg.onload = () => res(true); bgImg.onerror = () => res(true); }
+      });
+      const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * clamp(t);
+      const ease = (t) => { const x = clamp(t); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+      const seg = (t, s, e) => ease((t - s) / (e - s));
+
+      function drawCloud(x, y, scale, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#FFFDF9";
+        ctx.beginPath();
+        ctx.arc(-62, 16, 46, 0, Math.PI * 2);
+        ctx.arc(0, -10, 66, 0, Math.PI * 2);
+        ctx.arc(68, 16, 48, 0, Math.PI * 2);
+        ctx.arc(-18, 26, 44, 0, Math.PI * 2);
+        ctx.arc(28, 26, 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCaption(text, alpha) {
+        if (!text || alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = "700 32px Nunito, system-ui, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const boxW = Math.min(W - 120, ctx.measureText(text).width + 72);
+        ctx.fillStyle = "rgba(255, 253, 249, 0.9)";
+        ctx.beginPath(); ctx.roundRect((W - boxW) / 2, H - 102, boxW, 68, 34); ctx.fill();
+        ctx.fillStyle = "#223029";
+        ctx.fillText(text, W / 2, H - 67);
+        ctx.restore();
+      }
+
+      function drawTitle(title, sub, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.9)";
+        ctx.beginPath(); ctx.roundRect(W / 2 - 340, 84, 680, 140, 32); ctx.fill();
+        ctx.fillStyle = "#244F44"; ctx.font = "800 46px Nunito, system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(title, W / 2, 148);
+        ctx.fillStyle = "#6C7D74"; ctx.font = "700 24px Nunito, system-ui, sans-serif";
+        ctx.fillText(sub, W / 2, 194);
+        ctx.restore();
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        const time = clamp(t, 0, DURATION);
+        if (bgImg.complete && bgImg.naturalWidth > 0) {
+          const driftScale = lerp(1.0, 1.035, time / DURATION);
+          const drawW = W * driftScale;
+          const drawH = H * driftScale;
+          ctx.drawImage(bgImg, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+        } else {
+          ctx.fillStyle = "#D5E7F1";
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Soft background clouds drifting
+        drawCloud(220 + time * 4, 180, 0.65, 0.55);
+        drawCloud(1060 - time * 3.5, 210, 0.58, 0.5);
+
+        // Calm breathing cloud in center: expands slowly on inhale (15-21, 31-37), contracts softly on exhale (23-29, 39-45)
+        const inhale1 = seg(time, 15, 21) * (1 - seg(time, 23, 29));
+        const inhale2 = seg(time, 31, 37) * (1 - seg(time, 39, 45));
+        const breath = Math.max(inhale1, inhale2);
+        const cloudScale = lerp(1.15, 1.62, breath);
+        const haloRadius = lerp(135, 225, breath);
+
+        ctx.save();
+        ctx.fillStyle = `rgba(244, 206, 114, ${0.18 + breath * 0.22})`;
+        ctx.beginPath(); ctx.arc(W / 2, 340, haloRadius, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        drawCloud(W / 2, 340 + Math.sin(time * 0.9) * 8, cloudScale, 0.96);
+
+        drawTitle("Respira como las nubes", "Momentos de Calma · Capítulo 1", seg(time, 0.5, 2) * (1 - seg(time, 4.8, 6.2)));
+        if (time >= 6.5 && time < 14) drawCaption("Mira esta nube blanca y suave en el cielo.", seg(time, 6.5, 8) * (1 - seg(time, 12.5, 14)));
+        else if (time >= 15 && time < 22.5) drawCaption("Toma aire despacito... mientras la nube crece.", seg(time, 15, 16.5) * (1 - seg(time, 21.2, 22.5)));
+        else if (time >= 23 && time < 30.2) drawCaption("Y suelta el aire muy suave.", seg(time, 23, 24.2) * (1 - seg(time, 29, 30.2)));
+        else if (time >= 31 && time < 38.5) drawCaption("Otra vez: inhala profundo como la nube.", seg(time, 31, 32.5) * (1 - seg(time, 37.2, 38.5)));
+        else if (time >= 39 && time < 46.2) drawCaption("Y exhala despacio, sintiendo mucha calma.", seg(time, 39, 40.2) * (1 - seg(time, 45, 46.2)));
+        else if (time >= 46.8 && time < 52.8) drawCaption("¿Sientes tu cuerpo más tranquilo?", seg(time, 46.8, 48) * (1 - seg(time, 51.5, 52.8)));
+        else if (time >= 53.5) drawCaption("Ahora tú: haz tres respiraciones suaves.", seg(time, 53.5, 55));
+      };
+
+      if (!window.location.search.includes("render=1")) {
+        let start = null;
+        const loop = (ts) => { if (start === null) start = ts; window.renderFrame(((ts - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+      } else { window.renderFrame(0); }
+    </script>
+  </body>
+</html>
