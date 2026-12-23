@@ -1,5 +1,6 @@
 import {
   Baby,
+  CloudCheck,
   Compass,
   Devices,
   House,
@@ -7,6 +8,7 @@ import {
   PlusCircle,
   PuzzlePiece,
   ShieldCheck,
+  SignOut,
   Sun,
   UsersThree,
 } from "@phosphor-icons/react";
@@ -34,6 +36,7 @@ export interface AdultNavigationProps {
   onChangeSection(section: AdultSection): void;
   onToggleAdultTheme(): void;
   onLaunchChildMode(): void;
+  onSignOut?: () => void;
 }
 
 export function AdultSidebar({
@@ -42,6 +45,7 @@ export function AdultSidebar({
   onChangeSection,
   onToggleAdultTheme,
   onLaunchChildMode,
+  onSignOut,
 }: AdultNavigationProps) {
   return (
     <aside className="adult-sidebar" aria-label="Navegación principal">
@@ -103,9 +107,29 @@ export function AdultSidebar({
           <span>Abrir modo niño</span>
         </button>
 
+        {onSignOut && (
+          <button
+            type="button"
+            className="sidebar-theme-toggle"
+            onClick={onSignOut}
+          >
+            <SignOut size={18} weight="duotone" aria-hidden="true" />
+            <span>Cerrar sesión</span>
+          </button>
+        )}
+
         <p className="sidebar-local-note">
-          <ShieldCheck size={15} weight="duotone" aria-hidden="true" />
-          Guardado en este dispositivo
+          {onSignOut ? (
+            <>
+              <CloudCheck size={15} weight="duotone" aria-hidden="true" />
+              Sincronizado en la nube
+            </>
+          ) : (
+            <>
+              <ShieldCheck size={15} weight="duotone" aria-hidden="true" />
+              Guardado en este dispositivo
+            </>
+          )}
         </p>
       </div>
     </aside>
@@ -116,7 +140,11 @@ export function MobileTopbar({
   adultTheme,
   onToggleAdultTheme,
   onLaunchChildMode,
-}: Pick<AdultNavigationProps, "adultTheme" | "onToggleAdultTheme" | "onLaunchChildMode">) {
+  onSignOut,
+}: Pick<
+  AdultNavigationProps,
+  "adultTheme" | "onToggleAdultTheme" | "onLaunchChildMode" | "onSignOut"
+>) {
   return (
     <header className="mobile-topbar">
       <div className="sidebar-brand">
@@ -138,6 +166,17 @@ export function MobileTopbar({
             <Moon size={19} weight="duotone" aria-hidden="true" />
           )}
         </button>
+        {onSignOut && (
+          <button
+            type="button"
+            className="icon-theme-btn"
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+            onClick={onSignOut}
+          >
+            <SignOut size={19} weight="duotone" aria-hidden="true" />
+          </button>
+        )}
         <button type="button" className="btn-warm btn-sm" onClick={onLaunchChildMode}>
           <Baby size={18} weight="duotone" aria-hidden="true" />
           Modo niño

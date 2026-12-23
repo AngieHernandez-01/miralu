@@ -179,7 +179,7 @@ export function FamilyAccountCard({
               onClick={handleSignOut}
             >
               <SignOut size={16} weight="duotone" aria-hidden="true" />
-              Salir
+              Cerrar sesión
             </button>
           </div>
         </div>

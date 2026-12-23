@@ -243,7 +243,7 @@ export function App({
       }
     });
 
-    const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = client.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
         const summary = toSummary(session.user);
         setAuthUser(summary);
@@ -257,13 +257,34 @@ export function App({
         setAuthUser(null);
         setSyncStatus("idle");
         setSyncError(null);
+        if (event === "SIGNED_OUT" && initialView === "landing") {
+          setView("landing");
+        }
       }
     });
 
     return () => {
       sub.subscription.unsubscribe();
     };
-  }, [syncWithCloud]);
+  }, [initialView, syncWithCloud]);
+
+  const handleSignedOut = useCallback(() => {
+    hasHydratedCloud.current = false;
+    setAuthUser(null);
+    setSyncStatus("idle");
+    setSyncError(null);
+    if (initialView === "landing") {
+      setView("landing");
+    }
+  }, [initialView]);
+
+  const handleRequestSignOut = useCallback(async () => {
+    const client = getSupabaseClient();
+    if (client) {
+      await client.auth.signOut();
+    }
+    handleSignedOut();
+  }, [handleSignedOut]);
 
   // Debounced auto-push whenever local state changes while signed in
   useEffect(() => {
@@ -547,6 +568,7 @@ export function App({
         onChangeSection={setAdultSection}
         onToggleAdultTheme={toggleAdultTheme}
         onLaunchChildMode={() => launchChildMode()}
+        onSignOut={authUser ? () => void handleRequestSignOut() : undefined}
       />
 
       <div className="adult-workspace">
@@ -554,6 +576,7 @@ export function App({
           adultTheme={theme.adultTheme}
           onToggleAdultTheme={toggleAdultTheme}
           onLaunchChildMode={() => launchChildMode()}
+          onSignOut={authUser ? () => void handleRequestSignOut() : undefined}
         />
 
         <main className="app-content" aria-labelledby="app-title">
@@ -578,11 +601,7 @@ export function App({
               onSyncNow={() => {
                 if (authUser) void syncWithCloud(authUser.id, "push");
               }}
-              onSignedOut={() => {
-                hasHydratedCloud.current = false;
-                setAuthUser(null);
-                setSyncStatus("idle");
-              }}
+              onSignedOut={handleSignedOut}
               recentDiaryEntries={diaryRepo.listRecentEntries(state.selectedProfile.id)}
               onClearDiary={(profileId) => {
                 diaryRepo.clearProfileEntries(profileId);
@@ -709,11 +728,7 @@ export function App({
               onSyncNow={() => {
                 if (authUser) void syncWithCloud(authUser.id, "push");
               }}
-              onSignedOut={() => {
-                hasHydratedCloud.current = false;
-                setAuthUser(null);
-                setSyncStatus("idle");
-              }}
+              onSignedOut={handleSignedOut}
               theme={theme}
               routinePreset={routinePreset}
               customMinutes={customMinutes}
