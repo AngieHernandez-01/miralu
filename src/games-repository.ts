@@ -37,7 +37,13 @@ export type BuiltinGameId =
   | "photosynthesis-lab"
   | "metamorphosis-journey"
   | "animal-coverings"
-  | "earth-treasures";
+  | "earth-treasures"
+  | "human-body"
+  | "five-senses"
+  | "healthy-plate"
+  | "rhyming-words"
+  | "symmetry-art"
+  | "day-routine";
 
 export type BuiltinAreaGroup =
   | "math-logic"
@@ -83,7 +89,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Lenguaje · Montessori",
     title: "Tarjetas en 3 pasos",
     subtitle: "Aprende vocabulario real al estilo Montessori: nombrar, reconocer y recordar",
-    badge: "10 colecciones · 3 pasos",
+    badge: "12 colecciones · 3 pasos",
     tone: "plum",
   },
   {
@@ -391,6 +397,60 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     subtitle: "Explora montañas, ríos, nubes y bosques de nuestro planeta",
     badge: "4 esferas · 8 tesoros",
     tone: "sky",
+  },
+  {
+    id: "human-body",
+    areaGroup: "science",
+    area: "Biología · Cuerpo",
+    title: "Nuestro cuerpo",
+    subtitle: "Descubre qué hacen los ojos, los oídos, las manos, la nariz y el corazón",
+    badge: "5 partes · Cuidado",
+    tone: "terracotta",
+  },
+  {
+    id: "five-senses",
+    areaGroup: "sensorial",
+    area: "Sensorial · 5 sentidos",
+    title: "Los cinco sentidos",
+    subtitle: "Relaciona vista, oído, olfato, gusto y tacto con experiencias reales",
+    badge: "5 sentidos · Exploración",
+    tone: "honey",
+  },
+  {
+    id: "healthy-plate",
+    areaGroup: "calm-life",
+    area: "Vida práctica · Nutrición",
+    title: "Mi plato de colores",
+    subtitle: "Arma una merienda equilibrada con fruta, verdura, cereal y agua fresca",
+    badge: "4 grupos · Salud",
+    tone: "sage",
+  },
+  {
+    id: "rhyming-words",
+    areaGroup: "literacy",
+    area: "Lenguaje · Rimas",
+    title: "Palabras que riman",
+    subtitle: "Escucha el sonido final y une rimas suaves como gato-pato o sol-caracol",
+    badge: "4 rimas · Fonética",
+    tone: "plum",
+  },
+  {
+    id: "symmetry-art",
+    areaGroup: "art",
+    area: "Arte · Geometría",
+    title: "Simetría en la naturaleza",
+    subtitle: "Completa formas espejo observando mariposas, flores, hojas y estrellas",
+    badge: "4 espejos · Simetría",
+    tone: "sky",
+  },
+  {
+    id: "day-routine",
+    areaGroup: "calm-life",
+    area: "Vida práctica · Ritmo",
+    title: "Mi día en orden",
+    subtitle: "Ordena los momentos tranquilos del día desde despertar hasta dormir",
+    badge: "4 momentos · Rutina",
+    tone: "honey",
   },
 ];
 
@@ -883,6 +943,102 @@ export const SAMPLE_FAMILY_GAMES: readonly FamilyGame[] = [
       { id: "ske-4", label: "Montaña", emoji: "⛰️", basket: "B" },
       { id: "ske-5", label: "Estrella", emoji: "⭐", basket: "A" },
       { id: "ske-6", label: "Flor", emoji: "🌸", basket: "B" },
+    ],
+  },
+  {
+    id: "sample-quiz-senses",
+    kind: "quiz",
+    title: "Los cinco sentidos en casa",
+    description: "Descubre qué sentido usamos al oler flores, escuchar música o mirar colores.",
+    relatedVideoId: "miralu-bells-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 16,
+    questions: [
+      {
+        id: "ss-1",
+        prompt: "¿Con qué sentido escuchamos el canto de un pajarito?",
+        options: [
+          { id: "ss-1a", label: "El oído", emoji: "👂" },
+          { id: "ss-1b", label: "El olfato", emoji: "👃" },
+        ],
+        correctOptionId: "ss-1a",
+      },
+      {
+        id: "ss-2",
+        prompt: "¿Con qué sentido sentimos si una hoja está suave?",
+        options: [
+          { id: "ss-2a", label: "El tacto", emoji: "✋" },
+          { id: "ss-2b", label: "El oído", emoji: "👂" },
+        ],
+        correctOptionId: "ss-2a",
+      },
+    ],
+  },
+  {
+    id: "sample-pairs-rhymes",
+    kind: "pairs",
+    title: "Parejas que riman",
+    description: "Une palabras suaves que terminan con el mismo sonido.",
+    relatedVideoId: "miralu-story-lulo",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 17,
+    pairs: [
+      { id: "srp-1", leftLabel: "Gato", leftEmoji: "🐱", rightLabel: "Pato", rightEmoji: "🦆" },
+      { id: "srp-2", leftLabel: "Sol", leftEmoji: "☀️", rightLabel: "Caracol", rightEmoji: "🐌" },
+      { id: "srp-3", leftLabel: "Flor", leftEmoji: "🌸", rightLabel: "Tambor", rightEmoji: "🥁" },
+      { id: "srp-4", leftLabel: "Mano", leftEmoji: "✋", rightLabel: "Banano", rightEmoji: "🍌" },
+    ],
+  },
+  {
+    id: "sample-baskets-garden-food",
+    kind: "baskets",
+    title: "¿Fruta o verdura del huerto?",
+    description: "Ordena alimentos reales entre la canasta de frutas y la de verduras.",
+    relatedVideoId: "miralu-seed-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 18,
+    basketA: { label: "Frutas", emoji: "🍓" },
+    basketB: { label: "Verduras", emoji: "🥕" },
+    items: [
+      { id: "sgf-1", label: "Manzana", emoji: "🍎", basket: "A" },
+      { id: "sgf-2", label: "Zanahoria", emoji: "🥕", basket: "B" },
+      { id: "sgf-3", label: "Banano", emoji: "🍌", basket: "A" },
+      { id: "sgf-4", label: "Maíz", emoji: "🌽", basket: "B" },
+      { id: "sgf-5", label: "Fresa", emoji: "🍓", basket: "A" },
+      { id: "sgf-6", label: "Tomate", emoji: "🍅", basket: "B" },
+    ],
+  },
+  {
+    id: "sample-quiz-routine",
+    kind: "quiz",
+    title: "Mi rutina tranquila del día",
+    description: "Pequeñas preguntas para acompañar los hábitos diarios en casa.",
+    relatedVideoId: "miralu-stars-2",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 19,
+    questions: [
+      {
+        id: "srt-1",
+        prompt: "¿Qué hacemos después de desayunar para cuidar nuestros dientes?",
+        options: [
+          { id: "srt-1a", label: "Cepillarnos los dientes", emoji: "🪥" },
+          { id: "srt-1b", label: "Ir a dormir", emoji: "🛏️" },
+        ],
+        correctOptionId: "srt-1a",
+      },
+      {
+        id: "srt-2",
+        prompt: "¿Qué momento tranquilo ayuda antes de dormir en la noche?",
+        options: [
+          { id: "srt-2a", label: "Leer un cuento suave", emoji: "📖" },
+          { id: "srt-2b", label: "Correr rápido", emoji: "🏃" },
+        ],
+        correctOptionId: "srt-2a",
+      },
     ],
   },
 ];

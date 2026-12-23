@@ -4,18 +4,23 @@ import {
   Basket,
   BellSimple,
   BookOpenText,
+  BowlFood,
   Brain,
   Butterfly,
   Calculator,
   Cards,
+  ClockAfternoon,
   Cloud,
   Drop,
   Ear,
+  Eye,
   EyeClosed,
   Feather,
+  FlipHorizontal,
   FlowerLotus,
   ForkKnife,
   GlobeHemisphereWest,
+  Heart,
   HouseLine,
   Leaf,
   LinkSimple,
@@ -25,6 +30,7 @@ import {
   Moon,
   MoonStars,
   Mountains,
+  MusicNotes,
   PaintBrush,
   Palette,
   PawPrint,
@@ -163,6 +169,24 @@ const AnimalCoveringsGame = lazy(() =>
 const EarthTreasuresGame = lazy(() =>
   import("./montessori/EarthTreasuresGame").then((m) => ({ default: m.EarthTreasuresGame })),
 );
+const HumanBodyGame = lazy(() =>
+  import("./montessori/HumanBodyGame").then((m) => ({ default: m.HumanBodyGame })),
+);
+const FiveSensesGame = lazy(() =>
+  import("./montessori/FiveSensesGame").then((m) => ({ default: m.FiveSensesGame })),
+);
+const HealthyPlateGame = lazy(() =>
+  import("./montessori/HealthyPlateGame").then((m) => ({ default: m.HealthyPlateGame })),
+);
+const RhymingWordsGame = lazy(() =>
+  import("./montessori/RhymingWordsGame").then((m) => ({ default: m.RhymingWordsGame })),
+);
+const SymmetryArtGame = lazy(() =>
+  import("./montessori/SymmetryArtGame").then((m) => ({ default: m.SymmetryArtGame })),
+);
+const DayRoutineGame = lazy(() =>
+  import("./montessori/DayRoutineGame").then((m) => ({ default: m.DayRoutineGame })),
+);
 
 type AreaFilterId = "all" | BuiltinAreaGroup;
 
@@ -205,6 +229,12 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "metamorphosis-journey": Butterfly,
   "animal-coverings": Feather,
   "earth-treasures": Mountains,
+  "human-body": Heart,
+  "five-senses": Eye,
+  "healthy-plate": BowlFood,
+  "rhyming-words": MusicNotes,
+  "symmetry-art": FlipHorizontal,
+  "day-routine": ClockAfternoon,
 };
 
 export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId }) {
@@ -246,6 +276,12 @@ export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId })
       {gameId === "metamorphosis-journey" && <MetamorphosisGame />}
       {gameId === "animal-coverings" && <AnimalCoveringsGame />}
       {gameId === "earth-treasures" && <EarthTreasuresGame />}
+      {gameId === "human-body" && <HumanBodyGame />}
+      {gameId === "five-senses" && <FiveSensesGame />}
+      {gameId === "healthy-plate" && <HealthyPlateGame />}
+      {gameId === "rhyming-words" && <RhymingWordsGame />}
+      {gameId === "symmetry-art" && <SymmetryArtGame />}
+      {gameId === "day-routine" && <DayRoutineGame />}
     </Suspense>
   );
 }
