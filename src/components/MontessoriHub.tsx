@@ -42,6 +42,7 @@ import {
   TextColumns,
 } from "@phosphor-icons/react";
 import {
+  BUILTIN_AREA_FILTERS,
   MONTESSORI_GAME_CATALOG,
   type BuiltinAreaGroup,
   type BuiltinGameId,
@@ -165,13 +166,7 @@ const EarthTreasuresGame = lazy(() =>
 
 type AreaFilterId = "all" | BuiltinAreaGroup;
 
-const AREA_FILTERS: readonly { id: AreaFilterId; label: string }[] = [
-  { id: "all", label: "Todas" },
-  { id: "sensorial", label: "Sensorial" },
-  { id: "nature", label: "Naturaleza y calma" },
-  { id: "literacy", label: "Letras y números" },
-  { id: "art", label: "Arte y espacio" },
-];
+const AREA_FILTERS = BUILTIN_AREA_FILTERS;
 
 const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "calm-canvas": PaintBrush,

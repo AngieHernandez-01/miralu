@@ -39,7 +39,23 @@ export type BuiltinGameId =
   | "animal-coverings"
   | "earth-treasures";
 
-export type BuiltinAreaGroup = "sensorial" | "nature" | "literacy" | "art";
+export type BuiltinAreaGroup =
+  | "math-logic"
+  | "literacy"
+  | "science"
+  | "sensorial"
+  | "calm-life"
+  | "art";
+
+export const BUILTIN_AREA_FILTERS: readonly { id: "all" | BuiltinAreaGroup; label: string }[] = [
+  { id: "all", label: "Todas" },
+  { id: "math-logic", label: "Matemáticas y lógica" },
+  { id: "literacy", label: "Lenguaje y letras" },
+  { id: "science", label: "Ciencia y astronomía" },
+  { id: "sensorial", label: "Sensorial y memoria" },
+  { id: "calm-life", label: "Vida práctica y calma" },
+  { id: "art", label: "Arte y espacio" },
+];
 
 export interface BuiltinGameMetadata {
   id: BuiltinGameId;
@@ -72,7 +88,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "nature-cycles",
-    areaGroup: "nature",
+    areaGroup: "science",
     area: "Ciencia y naturaleza",
     title: "Ciclos de la naturaleza",
     subtitle: "Ordena cómo crecen las plantas, las mariposas y el agua",
@@ -99,7 +115,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "calm-breathing",
-    areaGroup: "nature",
+    areaGroup: "calm-life",
     area: "Calma y respiración",
     title: "Respira con la nube",
     subtitle: "Acompaña a una nube suave con tres respiraciones a tu ritmo",
@@ -126,7 +142,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "practical-life",
-    areaGroup: "nature",
+    areaGroup: "calm-life",
     area: "Vida práctica",
     title: "¿Dónde va cada cosa?",
     subtitle: "Ordena objetos cotidianos entre cocina, jardín y habitación",
@@ -135,7 +151,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "counting-seeds",
-    areaGroup: "literacy",
+    areaGroup: "math-logic",
     area: "Matemáticas",
     title: "Contar con semillas",
     subtitle: "Asocia números con cantidades reales y haz primeras sumas",
@@ -153,7 +169,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "pattern-sequence",
-    areaGroup: "literacy",
+    areaGroup: "math-logic",
     area: "Lógica",
     title: "Secuencias y patrones",
     subtitle: "Descubre el orden que se repite y completa la serie",
@@ -162,7 +178,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "memory-pairs",
-    areaGroup: "nature",
+    areaGroup: "sensorial",
     area: "Memoria",
     title: "Memorama de naturaleza",
     subtitle: "Encuentra los pares iguales de tarjetas de madera",
@@ -198,7 +214,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "float-sink",
-    areaGroup: "sensorial",
+    areaGroup: "science",
     area: "Ciencia sensorial",
     title: "¿Flota o se hunde?",
     subtitle: "Observa con calma qué objetos flotan sobre el agua y cuáles bajan al fondo",
@@ -207,7 +223,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "land-water-air",
-    areaGroup: "nature",
+    areaGroup: "science",
     area: "Geografía · Montessori",
     title: "Tierra, agua o aire",
     subtitle: "Clasifica animales y transportes en las tres bandejas clásicas",
@@ -216,7 +232,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "living-nonliving",
-    areaGroup: "nature",
+    areaGroup: "science",
     area: "Botánica y zoología",
     title: "¿Vivo o no vivo?",
     subtitle: "Distingue seres vivos que crecen de objetos cotidianos",
@@ -234,7 +250,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "table-setting",
-    areaGroup: "art",
+    areaGroup: "calm-life",
     area: "Vida práctica",
     title: "Ponemos la mesa",
     subtitle: "Coloca plato, vaso, cubiertos y servilleta sobre el mantel Montessori",
@@ -243,7 +259,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "seasons-wheel",
-    areaGroup: "nature",
+    areaGroup: "science",
     area: "Cultura y naturaleza",
     title: "Las cuatro estaciones",
     subtitle: "Descubre flores, sol, hojas doradas y lluvia en cada estación del año",
@@ -252,7 +268,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "more-less-equal",
-    areaGroup: "literacy",
+    areaGroup: "math-logic",
     area: "Matemáticas · Comparación",
     title: "Más, menos o igual",
     subtitle: "Compara dos bandejas de madera y descubre dónde hay mayor cantidad",
@@ -261,7 +277,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "gentle-subtraction",
-    areaGroup: "literacy",
+    areaGroup: "math-logic",
     area: "Matemáticas · Restas",
     title: "Quitar y contar",
     subtitle: "Resuelve primeras restas visuales con frutas y hojas del jardín",
@@ -270,7 +286,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "odd-one-out",
-    areaGroup: "literacy",
+    areaGroup: "math-logic",
     area: "Lógica · Atributos",
     title: "¿Cuál es diferente?",
     subtitle: "Observa cuatro tarjetas y encuentra cuál pertenece a otro grupo",
@@ -297,7 +313,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "plant-parts",
-    areaGroup: "nature",
+    areaGroup: "science",
     area: "Biología · Botánica",
     title: "Partes de la planta",
     subtitle: "Descubre qué hacen la raíz, el tallo, la hoja y la flor",
@@ -306,7 +322,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "animal-homes",
-    areaGroup: "nature",
+    areaGroup: "science",
     area: "Biología · Zoología",
     title: "¿Dónde vive cada animal?",
     subtitle: "Acompaña a cada animal a su hogar: bosque, mar, granja o nido",
@@ -324,7 +340,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "solar-system",
-    areaGroup: "nature",
+    areaGroup: "science",
     area: "Astronomía",
     title: "El sistema solar",
     subtitle: "Descubre el Sol, la Tierra, la Luna, Saturno y las estrellas",
@@ -333,7 +349,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "moon-phases",
-    areaGroup: "nature",
+    areaGroup: "science",
     area: "Astronomía · Cielo",
     title: "Las fases de la luna",
     subtitle: "Ordena el ciclo lunar desde luna nueva hasta cuarto menguante",
@@ -342,7 +358,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "photosynthesis-lab",
-    areaGroup: "nature",
+    areaGroup: "science",
     area: "Biología · Fotosíntesis",
     title: "¿Cómo come una planta?",
     subtitle: "Combina agua, luz del sol y aire limpio para ver florecer una planta",
@@ -351,7 +367,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "metamorphosis-journey",
-    areaGroup: "nature",
+    areaGroup: "science",
     area: "Biología · Metamorfosis",
     title: "Metamorfosis: rana y mariposa",
     subtitle: "Ordena las cuatro etapas de transformación de la mariposa y la rana",
@@ -360,7 +376,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "animal-coverings",
-    areaGroup: "nature",
+    areaGroup: "science",
     area: "Zoología · Montessori",
     title: "Pelo, plumas o escamas",
     subtitle: "Clasifica animales reales según cómo está protegido su cuerpo",
@@ -369,7 +385,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "earth-treasures",
-    areaGroup: "nature",
+    areaGroup: "science",
     area: "Ciencias de la Tierra",
     title: "Tesoros de la Tierra",
     subtitle: "Explora montañas, ríos, nubes y bosques de nuestro planeta",

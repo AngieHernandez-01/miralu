@@ -26,8 +26,10 @@ describe("MontessoriHub UI", () => {
     expect(markup).toContain("Campanas Montessori");
     expect(markup).toContain("Respira con la nube");
     expect(markup).toContain("Todas");
-    expect(markup).toContain("Sensorial");
-    expect(markup).toContain("Naturaleza y calma");
+    expect(markup).toContain("Matemáticas y lógica");
+    expect(markup).toContain("Ciencia y astronomía");
+    expect(markup).toContain("Sensorial y memoria");
+    expect(markup).toContain("Vida práctica y calma");
     expect(markup).not.toMatch(/<a\b/i);
     expect(markup).not.toMatch(/puntos|racha|tiempo/i);
   });
