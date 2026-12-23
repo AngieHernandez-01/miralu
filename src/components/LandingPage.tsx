@@ -6,12 +6,11 @@ import {
   FilmStrip,
   Heart,
   LockSimple,
-  PlayCircle,
   Shapes,
   ShieldCheck,
+  SignIn,
   SlidersHorizontal,
   UserPlus,
-  SignIn,
 } from "@phosphor-icons/react";
 import { MiraluLogo } from "./MiraluLogo";
 import luloCover from "../assets/covers/lulo-el-caracol.jpg";
@@ -23,7 +22,6 @@ export type LandingAuthMode = "signin" | "signup";
 export interface LandingPageProps {
   theme?: "light" | "dark";
   onOpenAuth(mode: LandingAuthMode): void;
-  onTryDemo(): void;
 }
 
 const VALUE_PILLARS = [
@@ -60,7 +58,6 @@ const VALUE_PILLARS = [
 export function LandingPage({
   theme = "light",
   onOpenAuth,
-  onTryDemo,
 }: LandingPageProps) {
   return (
     <div className="landing-page" data-theme={theme}>
@@ -121,10 +118,10 @@ export function LandingPage({
                 <button
                   type="button"
                   className="btn-secondary btn-lg"
-                  onClick={onTryDemo}
+                  onClick={() => onOpenAuth("signin")}
                 >
-                  <PlayCircle size={19} weight="duotone" aria-hidden="true" />
-                  Probar demo sin cuenta
+                  <SignIn size={19} weight="duotone" aria-hidden="true" />
+                  Ya tengo cuenta
                 </button>
               </div>
 
@@ -277,8 +274,8 @@ export function LandingPage({
                 <p className="landing-kicker">Listo para explorar</p>
                 <h2 id="landing-cta-title">Empieza hoy con tu biblioteca tranquila</h2>
                 <p className="landing-cta-copy">
-                  Puedes crear tu cuenta familiar para sincronizar en la nube o probar la experiencia
-                  completa de inmediato en modo local.
+                  Crea tu cuenta familiar con Google o correo electrónico para guardar perfiles,
+                  videos aprobados y actividades en todos tus dispositivos.
                 </p>
               </div>
               <div className="landing-hero-ctas">
@@ -293,10 +290,10 @@ export function LandingPage({
                 <button
                   type="button"
                   className="btn-secondary btn-lg"
-                  onClick={onTryDemo}
+                  onClick={() => onOpenAuth("signin")}
                 >
-                  <PlayCircle size={19} weight="duotone" aria-hidden="true" />
-                  Probar demo sin cuenta
+                  <SignIn size={19} weight="duotone" aria-hidden="true" />
+                  Iniciar sesión
                 </button>
               </div>
             </div>

@@ -15,18 +15,16 @@ function createTestApprovalRepository() {
 }
 
 describe("LandingPage", () => {
-  it("explains Miralú clearly and provides top-right auth actions plus demo access", () => {
+  it("explains Miralú clearly and gates access behind sign-in and registration", () => {
     const html = renderToStaticMarkup(
-      <LandingPage
-        onOpenAuth={() => {}}
-        onTryDemo={() => {}}
-      />,
+      <LandingPage onOpenAuth={() => {}} />,
     );
 
     expect(html).toContain("Miralú");
     expect(html).toContain("Iniciar sesión");
     expect(html).toContain("Registrarse");
-    expect(html).toContain("Probar demo sin cuenta");
+    expect(html).toContain("Crear cuenta gratis");
+    expect(html).not.toContain("Probar demo sin cuenta");
     expect(html).toContain("Actividades Montessori + taller propio");
     expect(html).not.toContain("16 actividades");
     expect(html).not.toContain("6 cuentos");
@@ -46,6 +44,6 @@ describe("LandingPage", () => {
 
     expect(html).toContain("Iniciar sesión");
     expect(html).toContain("Registrarse");
-    expect(html).toContain("Probar demo sin cuenta");
+    expect(html).toContain("Crear cuenta gratis");
   });
 });

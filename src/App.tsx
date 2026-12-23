@@ -42,7 +42,7 @@ import {
   createMemoryThemeRepository,
   type ThemeRepository,
 } from "./theme-repository";
-import { getSupabaseClient } from "./supabase-client";
+import { getSupabaseClient, isSupabaseConfigured } from "./supabase-client";
 import { ProfileAvatar } from "./VideoCover";
 import type { AuthUserSummary, CloudSyncStatus } from "./components/FamilyAccountCard";
 import { FamilyAccountCard } from "./components/FamilyAccountCard";
@@ -286,12 +286,12 @@ export function App({
   );
 
   if (view === "landing" && state.mode !== "child") {
+    const cloudReady = isSupabaseConfigured();
     return (
       <>
         <LandingPage
           theme={theme.adultTheme}
           onOpenAuth={(mode) => setLandingAuthModal(mode)}
-          onTryDemo={() => setView("app")}
         />
 
         {landingAuthModal && (
@@ -321,19 +321,21 @@ export function App({
                   setSyncError(null);
                 }}
               />
-              <div className="landing-auth-modal-note">
-                <span>¿Solo quieres conocer la aplicación primero?</span>
-                <button
-                  type="button"
-                  className="text-link-btn"
-                  onClick={() => {
-                    setLandingAuthModal(null);
-                    setView("app");
-                  }}
-                >
-                  Entrar al demo sin cuenta
-                </button>
-              </div>
+              {!cloudReady && (
+                <div className="landing-auth-modal-note">
+                  <span>Entorno local sin variables de Supabase configuradas.</span>
+                  <button
+                    type="button"
+                    className="text-link-btn"
+                    onClick={() => {
+                      setLandingAuthModal(null);
+                      setView("app");
+                    }}
+                  >
+                    Abrir panel local
+                  </button>
+                </div>
+              )}
             </div>
           </CalmModal>
         )}
