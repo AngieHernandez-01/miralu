@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miralú Video Studio — Contamos del uno al cinco (60s)</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; background: #f6efe2; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+      canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const ctx = document.getElementById("stage").getContext("2d");
+      const W = 1280, H = 720, DURATION = 60;
+      const bgImg = new Image();
+      bgImg.src = "backgrounds/contamos-del-uno-al-cinco-bg.jpg";
+      window.__miraluReady = new Promise((res) => {
+        if (bgImg.complete) res(true);
+        else { bgImg.onload = () => res(true); bgImg.onerror = () => res(true); }
+      });
+      const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * clamp(t);
+      const ease = (t) => { const x = clamp(t); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+      const seg = (t, s, e) => ease((t - s) / (e - s));
+
+      function drawNumberBadge(num, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.94)";
+        ctx.beginPath(); ctx.roundRect(W / 2 - 64, 90, 128, 128, 34); ctx.fill();
+        ctx.strokeStyle = "#244F44"; ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.fillStyle = "#244F44";
+        ctx.font = "800 72px Nunito, system-ui, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(String(num), W / 2, 156);
+        ctx.restore();
+      }
+
+      function drawItem(kind, x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        if (kind === "sun") {
+          ctx.fillStyle = "rgba(244,204,114,0.32)";
+          ctx.beginPath(); ctx.arc(0, 0, 82, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#F4CC72";
+          ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === "leaf") {
+          ctx.fillStyle = "#6B9B7E";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 56, 32, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#E5EFEA"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(-42, 16); ctx.lineTo(42, -16); ctx.stroke();
+        } else if (kind === "stone") {
+          ctx.fillStyle = "#B8A99A";
+          ctx.beginPath(); ctx.ellipse(0, 0, 54, 38, 0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255,253,249,0.28)";
+          ctx.beginPath(); ctx.ellipse(-14, -10, 18, 10, -0.2, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === "flower") {
+          for (let i = 0; i < 5; i++) {
+            ctx.save(); ctx.rotate((i * Math.PI * 2) / 5);
+            ctx.fillStyle = "#E59877";
+            ctx.beginPath(); ctx.ellipse(0, -28, 16, 22, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+          ctx.fillStyle = "#F4CC72";
+          ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === "seed") {
+          ctx.fillStyle = "#A97B50";
+          ctx.beginPath(); ctx.ellipse(0, 0, 34, 46, 0.15, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#D4B08C";
+          ctx.beginPath(); ctx.ellipse(-8, -10, 10, 16, 0.15, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawRow(kind, count, alpha) {
+        if (alpha <= 0.01) return;
+        const spacing = count <= 3 ? 190 : 165;
+        const startX = W / 2 - ((count - 1) * spacing) / 2;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        for (let i = 0; i < count; i++) {
+          drawItem(kind, startX + i * spacing, 395, lerp(0.82, 1.0, alpha));
+        }
+        ctx.restore();
+      }
+
+      function drawCaption(text, alpha) {
+        if (!text || alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = "700 32px Nunito, system-ui, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const boxW = Math.min(W - 120, ctx.measureText(text).width + 72);
+        ctx.fillStyle = "rgba(255, 253, 249, 0.92)";
+        ctx.beginPath(); ctx.roundRect((W - boxW) / 2, H - 102, boxW, 68, 34); ctx.fill();
+        ctx.fillStyle = "#223029";
+        ctx.fillText(text, W / 2, H - 67);
+        ctx.restore();
+      }
+
+      function drawTitle(title, sub, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.92)";
+        ctx.beginPath(); ctx.roundRect(W / 2 - 360, 84, 720, 140, 32); ctx.fill();
+        ctx.fillStyle = "#244F44"; ctx.font = "800 44px Nunito, system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(title, W / 2, 148);
+        ctx.fillStyle = "#6C7D74"; ctx.font = "700 24px Nunito, system-ui, sans-serif";
+        ctx.fillText(sub, W / 2, 194);
+        ctx.restore();
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        const time = clamp(t, 0, DURATION);
+        if (bgImg.complete && bgImg.naturalWidth > 0) {
+          const drift = lerp(1.0, 1.03, time / DURATION);
+          ctx.drawImage(bgImg, (W - W * drift) / 2, (H - H * drift) / 2, W * drift, H * drift);
+        } else {
+          const wallGrad = ctx.createLinearGradient(0, 0, 0, H);
+          wallGrad.addColorStop(0, "#FAF6EE");
+          wallGrad.addColorStop(0.66, "#F3EBDC");
+          wallGrad.addColorStop(0.67, "#E3CFAF");
+          wallGrad.addColorStop(1, "#D2B68E");
+          ctx.fillStyle = wallGrad;
+          ctx.fillRect(0, 0, W, H);
+          // Warm sunlit glow on Montessori wall
+          const sunGlow = ctx.createRadialGradient(W * 0.5, 180, 40, W * 0.5, 240, 520);
+          sunGlow.addColorStop(0, "rgba(246, 210, 139, 0.28)");
+          sunGlow.addColorStop(1, "rgba(246, 210, 139, 0)");
+          ctx.fillStyle = sunGlow;
+          ctx.fillRect(0, 0, W, H);
+          // Soft botanical corner leaves framing the wooden table
+          ctx.fillStyle = "rgba(133, 173, 148, 0.42)";
+          ctx.beginPath(); ctx.ellipse(90, 120, 110, 46, 0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(1190, 130, 110, 46, -0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(181, 145, 107, 0.28)";
+          ctx.fillRect(0, H * 0.665, W, 6);
+        }
+
+        const stages = [
+          { n: 1, kind: "sun", s: 13.5, e: 20.5, text: "1 · Un sol tibio y dorado." },
+          { n: 2, kind: "leaf", s: 21.0, e: 28.5, text: "2 · Dos hojitas verdes." },
+          { n: 3, kind: "stone", s: 29.0, e: 37.0, text: "3 · Tres piedritas de río." },
+          { n: 4, kind: "flower", s: 37.5, e: 45.5, text: "4 · Cuatro flores suaves." },
+          { n: 5, kind: "seed", s: 46.0, e: 53.0, text: "5 · Cinco semillas de madera." },
+        ];
+
+        for (const st of stages) {
+          if (time >= st.s && time < st.e) {
+            const a = seg(time, st.s, st.s + 1.2) * (1 - seg(time, st.e - 1.0, st.e));
+            drawNumberBadge(st.n, a);
+            drawRow(st.kind, st.n, a);
+            drawCaption(st.text, a);
+          }
+        }
+
+        drawTitle("Contamos del uno al cinco", "Taller Montessori · Capítulo 3", seg(time, 0.5, 2) * (1 - seg(time, 4.8, 6.2)));
+        if (time >= 6.5 && time < 13) drawCaption("Vamos a contar despacito con tesoros de la naturaleza.", seg(time, 6.5, 8) * (1 - seg(time, 11.8, 13)));
+        else if (time >= 53.5) {
+          drawRow("seed", 5, seg(time, 53.5, 55));
+          drawCaption("¿Puedes contar cinco deditos en tu mano?", seg(time, 53.5, 55));
+        }
+      };
+
+      if (!window.location.search.includes("render=1")) {
+        let start = null;
+        const loop = (ts) => { if (start === null) start = ts; window.renderFrame(((ts - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+      } else { window.renderFrame(0); }
+    </script>
+  </body>
+</html>

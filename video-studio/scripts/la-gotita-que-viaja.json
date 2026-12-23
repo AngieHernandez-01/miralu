@@ -1,0 +1,15 @@
+{
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-15%",
+  "duration": 60,
+  "cues": [
+    { "start": 1.0, "text": "La gotita que viaja." },
+    { "start": 6.5, "text": "Arriba en el cielo descansa una nube suave llena de agua." },
+    { "start": 14.0, "text": "Una pequeña gotita cae despacito sobre el jardín." },
+    { "start": 22.0, "text": "Al llegar a la flor, le regala agua fresca para crecer." },
+    { "start": 30.5, "text": "Luego la gotita sigue su camino por el arroyo tranquilo." },
+    { "start": 39.0, "text": "Cuando sale el sol tibio, la gotita sube ligera como vapor hacia el cielo." },
+    { "start": 47.5, "text": "¿Viste cómo el agua siempre vuelve a viajar?", "pitch": "+4Hz", "rate": "-10%" },
+    { "start": 53.5, "text": "Ahora tú: observa el agua cuando te lavas las manos." }
+  ]
+}

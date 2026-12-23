@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miralú Video Studio — Buenas noches, lunita (60s)</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; background: #1d2b36; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+      canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const ctx = document.getElementById("stage").getContext("2d");
+      const W = 1280, H = 720, DURATION = 60;
+      const bgImg = new Image();
+      bgImg.src = "backgrounds/buenas-noches-lunita-bg.jpg";
+      window.__miraluReady = new Promise((res) => {
+        if (bgImg.complete) res(true);
+        else { bgImg.onload = () => res(true); bgImg.onerror = () => res(true); }
+      });
+      const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * clamp(t);
+      const ease = (t) => { const x = clamp(t); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+      const seg = (t, s, e) => ease((t - s) / (e - s));
+
+      function drawCrescentMoon(x, y, r, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(246, 210, 139, 0.16)";
+        ctx.beginPath(); ctx.arc(x, y, r * 1.65, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#F6D88F";
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.restore();
+        // Clean crescent overlay matching night sky
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(246, 210, 139, 0.22)";
+        ctx.beginPath(); ctx.arc(x, y, r * 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#F7DC94";
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0.35, Math.PI * 1.65, false);
+        ctx.quadraticCurveTo(x - r * 0.15, y, x + r * Math.cos(0.35), y + r * Math.sin(0.35));
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCaption(text, alpha) {
+        if (!text || alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = "700 32px Nunito, system-ui, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const boxW = Math.min(W - 120, ctx.measureText(text).width + 72);
+        ctx.fillStyle = "rgba(26, 39, 46, 0.86)";
+        ctx.beginPath(); ctx.roundRect((W - boxW) / 2, H - 102, boxW, 68, 34); ctx.fill();
+        ctx.fillStyle = "#FAF6EE";
+        ctx.fillText(text, W / 2, H - 67);
+        ctx.restore();
+      }
+
+      function drawTitle(title, sub, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(26, 39, 46, 0.86)";
+        ctx.beginPath(); ctx.roundRect(W / 2 - 340, 84, 680, 140, 32); ctx.fill();
+        ctx.fillStyle = "#F7DC94"; ctx.font = "800 46px Nunito, system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(title, W / 2, 148);
+        ctx.fillStyle = "#D6E2E0"; ctx.font = "700 24px Nunito, system-ui, sans-serif";
+        ctx.fillText(sub, W / 2, 194);
+        ctx.restore();
+      }
+
+      const FIREFLIES = [
+        { x: 260, y: 470, p: 0.2 },
+        { x: 430, y: 510, p: 1.4 },
+        { x: 640, y: 460, p: 2.3 },
+        { x: 840, y: 520, p: 0.9 },
+        { x: 1010, y: 480, p: 1.9 },
+      ];
+
+      window.renderFrame = function renderFrame(t) {
+        const time = clamp(t, 0, DURATION);
+        if (bgImg.complete && bgImg.naturalWidth > 0) {
+          const drift = lerp(1.0, 1.035, time / DURATION);
+          ctx.drawImage(bgImg, (W - W * drift) / 2, (H - H * drift) / 2, W * drift, H * drift);
+        } else {
+          const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+          skyGrad.addColorStop(0, "#172531");
+          skyGrad.addColorStop(0.58, "#263B47");
+          skyGrad.addColorStop(1, "#2A433D");
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(0, 0, W, H);
+          // Distant soft stars
+          const stars = [[180,110],[320,165],[490,95],[790,120],[960,170],[1120,105],[260,250],[1030,245]];
+          for (const [sx, sy] of stars) {
+            ctx.fillStyle = `rgba(247, 220, 148, ${0.4 + 0.35 * Math.sin(time * 0.9 + sx)})`;
+            ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+          // Soft layered twilight hills
+          ctx.fillStyle = "#223934";
+          ctx.beginPath(); ctx.moveTo(0, 520); ctx.quadraticCurveTo(340, 410, 720, 495); ctx.quadraticCurveTo(1040, 555, W, 455); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#1A2E2A";
+          ctx.beginPath(); ctx.moveTo(0, 585); ctx.quadraticCurveTo(420, 515, 860, 575); ctx.quadraticCurveTo(1100, 605, W, 540); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+        }
+
+        // Gentle rising crescent moon
+        const moonAlpha = seg(time, 13, 18);
+        drawCrescentMoon(W / 2, lerp(290, 210, moonAlpha) + Math.sin(time * 0.5) * 6, 72, moonAlpha);
+
+        // Soft glowing fireflies drifting calmly from 30s
+        const flyAlpha = seg(time, 30, 35);
+        if (flyAlpha > 0.01) {
+          for (const f of FIREFLIES) {
+            const fx = f.x + Math.sin(time * 0.6 + f.p) * 28;
+            const fy = f.y + Math.cos(time * 0.5 + f.p) * 18;
+            const pulse = 0.45 + 0.55 * Math.sin(time * 1.4 + f.p);
+            ctx.save();
+            ctx.globalAlpha = flyAlpha * pulse;
+            ctx.fillStyle = "rgba(246, 216, 143, 0.35)";
+            ctx.beginPath(); ctx.arc(fx, fy, 18, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#FFF4C4";
+            ctx.beginPath(); ctx.arc(fx, fy, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        drawTitle("Buenas noches, lunita", "Momentos de Calma · Capítulo 2", seg(time, 0.5, 2) * (1 - seg(time, 4.8, 6.2)));
+        if (time >= 7 && time < 14.5) drawCaption("El sol ya descansó detrás de las colinas.", seg(time, 7, 8.5) * (1 - seg(time, 13.2, 14.5)));
+        else if (time >= 15 && time < 23) drawCaption("En el cielo tranquilo aparece una lunita dorada.", seg(time, 15, 16.5) * (1 - seg(time, 21.8, 23)));
+        else if (time >= 23.5 && time < 31.5) drawCaption("Las flores cierran sus pétalos para dormir.", seg(time, 23.5, 25) * (1 - seg(time, 30.2, 31.5)));
+        else if (time >= 32 && time < 40) drawCaption("Pequeñas luciérnagas bailan muy despacito.", seg(time, 32, 33.5) * (1 - seg(time, 38.8, 40)));
+        else if (time >= 40.5 && time < 47.5) drawCaption("Todo el bosque respira en silencio y en paz.", seg(time, 40.5, 42) * (1 - seg(time, 46.2, 47.5)));
+        else if (time >= 48 && time < 53.5) drawCaption("¿Escuchas qué tranquila está la noche?", seg(time, 48, 49.2) * (1 - seg(time, 52.2, 53.5)));
+        else if (time >= 54) drawCaption("Buenas noches, lunita. Es hora de descansar.", seg(time, 54, 55.5));
+      };
+
+      if (!window.location.search.includes("render=1")) {
+        let start = null;
+        const loop = (ts) => { if (start === null) start = ts; window.renderFrame(((ts - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+      } else { window.renderFrame(0); }
+    </script>
+  </body>
+</html>

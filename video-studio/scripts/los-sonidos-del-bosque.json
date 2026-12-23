@@ -1,0 +1,15 @@
+{
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-15%",
+  "duration": 60,
+  "cues": [
+    { "start": 1.0, "text": "Los sonidos del bosque." },
+    { "start": 6.5, "text": "Abramos bien los oídos para escuchar con calma." },
+    { "start": 14.0, "text": "Primero, el viento suave que mueve las hojas de los árboles." },
+    { "start": 23.0, "text": "Después, las gotitas de lluvia tocando las piedras del río." },
+    { "start": 32.0, "text": "Más arriba, un pajarito canta una melodía cortita." },
+    { "start": 41.0, "text": "Y entre cada sonido, también podemos escuchar el silencio." },
+    { "start": 48.5, "text": "¿Qué sonidos tranquilos escuchas hoy en tu casa?", "pitch": "+4Hz", "rate": "-10%" },
+    { "start": 54.5, "text": "Cierra un segundo los ojos y escucha con calma." }
+  ]
+}
