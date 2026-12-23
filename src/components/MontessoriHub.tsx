@@ -10,22 +10,30 @@ import {
   Cloud,
   Drop,
   Ear,
+  EyeClosed,
+  FlowerLotus,
   ForkKnife,
   GlobeHemisphereWest,
   HouseLine,
   Leaf,
   LinkSimple,
   ListChecks,
+  MagnifyingGlass,
+  MinusCircle,
+  Moon,
   PaintBrush,
   Palette,
+  PawPrint,
   PencilLine,
   Plant,
   PuzzlePiece,
+  Scales,
   Shapes,
   Stack,
   SunHorizon,
   Swatches,
   TextAa,
+  TextColumns,
 } from "@phosphor-icons/react";
 import {
   MONTESSORI_GAME_CATALOG,
@@ -106,6 +114,30 @@ const TableSettingGame = lazy(() =>
 const SeasonsWheelGame = lazy(() =>
   import("./montessori/SeasonsWheelGame").then((m) => ({ default: m.SeasonsWheelGame })),
 );
+const MoreLessEqualGame = lazy(() =>
+  import("./montessori/MoreLessEqualGame").then((m) => ({ default: m.MoreLessEqualGame })),
+);
+const GentleSubtractionGame = lazy(() =>
+  import("./montessori/GentleSubtractionGame").then((m) => ({ default: m.GentleSubtractionGame })),
+);
+const OddOneOutGame = lazy(() =>
+  import("./montessori/OddOneOutGame").then((m) => ({ default: m.OddOneOutGame })),
+);
+const TrayMemoryGame = lazy(() =>
+  import("./montessori/TrayMemoryGame").then((m) => ({ default: m.TrayMemoryGame })),
+);
+const MovableAlphabetGame = lazy(() =>
+  import("./montessori/MovableAlphabetGame").then((m) => ({ default: m.MovableAlphabetGame })),
+);
+const PlantPartsGame = lazy(() =>
+  import("./montessori/PlantPartsGame").then((m) => ({ default: m.PlantPartsGame })),
+);
+const AnimalHomesGame = lazy(() =>
+  import("./montessori/AnimalHomesGame").then((m) => ({ default: m.AnimalHomesGame })),
+);
+const ShadowMatchGame = lazy(() =>
+  import("./montessori/ShadowMatchGame").then((m) => ({ default: m.ShadowMatchGame })),
+);
 
 type AreaFilterId = "all" | BuiltinAreaGroup;
 
@@ -140,6 +172,14 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "nature-sounds": Ear,
   "table-setting": ForkKnife,
   "seasons-wheel": SunHorizon,
+  "more-less-equal": Scales,
+  "gentle-subtraction": MinusCircle,
+  "odd-one-out": MagnifyingGlass,
+  "tray-memory": EyeClosed,
+  "movable-alphabet": TextColumns,
+  "plant-parts": FlowerLotus,
+  "animal-homes": PawPrint,
+  "shadow-match": Moon,
 };
 
 export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId }) {
@@ -167,6 +207,14 @@ export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId })
       {gameId === "nature-sounds" && <NatureSoundsGame />}
       {gameId === "table-setting" && <TableSettingGame />}
       {gameId === "seasons-wheel" && <SeasonsWheelGame />}
+      {gameId === "more-less-equal" && <MoreLessEqualGame />}
+      {gameId === "gentle-subtraction" && <GentleSubtractionGame />}
+      {gameId === "odd-one-out" && <OddOneOutGame />}
+      {gameId === "tray-memory" && <TrayMemoryGame />}
+      {gameId === "movable-alphabet" && <MovableAlphabetGame />}
+      {gameId === "plant-parts" && <PlantPartsGame />}
+      {gameId === "animal-homes" && <AnimalHomesGame />}
+      {gameId === "shadow-match" && <ShadowMatchGame />}
     </Suspense>
   );
 }

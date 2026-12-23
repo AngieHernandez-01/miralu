@@ -23,7 +23,15 @@ export type BuiltinGameId =
   | "living-nonliving"
   | "nature-sounds"
   | "table-setting"
-  | "seasons-wheel";
+  | "seasons-wheel"
+  | "more-less-equal"
+  | "gentle-subtraction"
+  | "odd-one-out"
+  | "tray-memory"
+  | "movable-alphabet"
+  | "plant-parts"
+  | "animal-homes"
+  | "shadow-match";
 
 export type BuiltinAreaGroup = "sensorial" | "nature" | "literacy" | "art";
 
@@ -53,7 +61,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Lenguaje · Montessori",
     title: "Tarjetas en 3 pasos",
     subtitle: "Aprende vocabulario real al estilo Montessori: nombrar, reconocer y recordar",
-    badge: "6 colecciones · 3 pasos",
+    badge: "8 colecciones · 3 pasos",
     tone: "plum",
   },
   {
@@ -235,6 +243,78 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     subtitle: "Descubre flores, sol, hojas doradas y lluvia en cada estación del año",
     badge: "4 estaciones · 8 tarjetas",
     tone: "plum",
+  },
+  {
+    id: "more-less-equal",
+    areaGroup: "literacy",
+    area: "Matemáticas · Comparación",
+    title: "Más, menos o igual",
+    subtitle: "Compara dos bandejas de madera y descubre dónde hay mayor cantidad",
+    badge: "5 rondas · Sentido numérico",
+    tone: "sage",
+  },
+  {
+    id: "gentle-subtraction",
+    areaGroup: "literacy",
+    area: "Matemáticas · Restas",
+    title: "Quitar y contar",
+    subtitle: "Resuelve primeras restas visuales con frutas y hojas del jardín",
+    badge: "4 historias · Restas suaves",
+    tone: "honey",
+  },
+  {
+    id: "odd-one-out",
+    areaGroup: "literacy",
+    area: "Lógica · Atributos",
+    title: "¿Cuál es diferente?",
+    subtitle: "Observa cuatro tarjetas y encuentra cuál pertenece a otro grupo",
+    badge: "4 grupos · Razonamiento",
+    tone: "sky",
+  },
+  {
+    id: "tray-memory",
+    areaGroup: "sensorial",
+    area: "Memoria visual",
+    title: "¿Qué falta en la bandeja?",
+    subtitle: "Observa los objetos Montessori, cubre la bandeja y recuerda cuál falta",
+    badge: "3 bandejas · Atención",
+    tone: "plum",
+  },
+  {
+    id: "movable-alphabet",
+    areaGroup: "literacy",
+    area: "Lenguaje · Montessori",
+    title: "Alfabeto móvil",
+    subtitle: "Forma palabras reales con vocales azules y consonantes terracota",
+    badge: "6 palabras · Fonética",
+    tone: "terracotta",
+  },
+  {
+    id: "plant-parts",
+    areaGroup: "nature",
+    area: "Biología · Botánica",
+    title: "Partes de la planta",
+    subtitle: "Descubre qué hacen la raíz, el tallo, la hoja y la flor",
+    badge: "4 partes · Botánica",
+    tone: "sage",
+  },
+  {
+    id: "animal-homes",
+    areaGroup: "nature",
+    area: "Biología · Zoología",
+    title: "¿Dónde vive cada animal?",
+    subtitle: "Acompaña a cada animal a su hogar: bosque, mar, granja o nido",
+    badge: "8 animales · 4 hábitats",
+    tone: "sky",
+  },
+  {
+    id: "shadow-match",
+    areaGroup: "art",
+    area: "Visoespacial",
+    title: "Sombras y siluetas",
+    subtitle: "Observa el contorno de la sombra y encuentra la figura exacta",
+    badge: "6 siluetas · Percepción",
+    tone: "honey",
   },
 ];
 
@@ -535,6 +615,102 @@ export const SAMPLE_FAMILY_GAMES: readonly FamilyGame[] = [
       { id: "sbf-4", label: "Gatito", emoji: "🐱", basket: "B" },
       { id: "sbf-5", label: "Fresa", emoji: "🍓", basket: "A" },
       { id: "sbf-6", label: "Rana", emoji: "🐸", basket: "B" },
+    ],
+  },
+  {
+    id: "sample-quiz-math",
+    kind: "quiz",
+    title: "Primeras cuentas en casa",
+    description: "Pequeños retos tranquilos de conteo y suma visual.",
+    relatedVideoId: "miralu-numbers-3",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 8,
+    questions: [
+      {
+        id: "sm-1",
+        prompt: "Si tienes 2 manzanas y mamá te regala 1 más, ¿cuántas tienes?",
+        options: [
+          { id: "sm-1a", label: "3 manzanas", emoji: "🍎" },
+          { id: "sm-1b", label: "1 manzana", emoji: "🍏" },
+        ],
+        correctOptionId: "sm-1a",
+      },
+      {
+        id: "sm-2",
+        prompt: "¿Cuántas puntas tiene un triángulo de madera?",
+        options: [
+          { id: "sm-2a", label: "3 puntas", emoji: "🔺" },
+          { id: "sm-2b", label: "5 puntas", emoji: "⭐" },
+        ],
+        correctOptionId: "sm-2a",
+      },
+    ],
+  },
+  {
+    id: "sample-quiz-feelings",
+    kind: "quiz",
+    title: "Emociones tranquilas",
+    description: "Conversa con calma sobre cómo cuidar el cuerpo cuando sentimos emociones grandes.",
+    relatedVideoId: "miralu-stars-2",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 9,
+    questions: [
+      {
+        id: "sem-1",
+        prompt: "Cuando te sientes cansado o molesto, ¿qué ayuda a calmar el cuerpo?",
+        options: [
+          { id: "sem-1a", label: "Respirar despacito", emoji: "☁️" },
+          { id: "sem-1b", label: "Gritar muy fuerte", emoji: "📢" },
+        ],
+        correctOptionId: "sem-1a",
+      },
+      {
+        id: "sem-2",
+        prompt: "Antes de dormir, ¿qué ambiente nos ayuda a descansar mejor?",
+        options: [
+          { id: "sem-2a", label: "Luz suave y silencio", emoji: "🌙" },
+          { id: "sem-2b", label: "Mucho ruido", emoji: "🥁" },
+        ],
+        correctOptionId: "sem-2a",
+      },
+    ],
+  },
+  {
+    id: "sample-baskets-biology",
+    kind: "baskets",
+    title: "Biología: ¿tierra o mar?",
+    description: "Clasifica animales terrestres y marinos en su bandeja natural.",
+    relatedVideoId: "miralu-rain-3",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 10,
+    basketA: { label: "En la tierra", emoji: "🌿" },
+    basketB: { label: "En el mar", emoji: "🌊" },
+    items: [
+      { id: "sbb-1", label: "Conejo", emoji: "🐇", basket: "A" },
+      { id: "sbb-2", label: "Ballena", emoji: "🐋", basket: "B" },
+      { id: "sbb-3", label: "Caracol", emoji: "🐌", basket: "A" },
+      { id: "sbb-4", label: "Pulpo", emoji: "🐙", basket: "B" },
+      { id: "sbb-5", label: "Zorro", emoji: "🦊", basket: "A" },
+      { id: "sbb-6", label: "Pez", emoji: "🐟", basket: "B" },
+    ],
+  },
+  {
+    id: "sample-pairs-opposites",
+    kind: "pairs",
+    title: "Lógica: opuestos naturales",
+    description: "Une cada idea con su opuesto para entrenar el pensamiento lógico.",
+    relatedVideoId: "miralu-shapes-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 11,
+    pairs: [
+      { id: "so-1", leftLabel: "Día", leftEmoji: "☀️", rightLabel: "Noche", rightEmoji: "🌙" },
+      { id: "so-2", leftLabel: "Grande", leftEmoji: "🐋", rightLabel: "Pequeño", rightEmoji: "🐌" },
+      { id: "so-3", leftLabel: "Caliente", leftEmoji: "🔥", rightLabel: "Frío", rightEmoji: "❄️" },
+      { id: "so-4", leftLabel: "Arriba", leftEmoji: "☁️", rightLabel: "Abajo", rightEmoji: "🌱" },
     ],
   },
 ];
