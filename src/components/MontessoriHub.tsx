@@ -4,24 +4,51 @@ import {
   Basket,
   BellSimple,
   BookOpenText,
+  BowlFood,
   Brain,
+  Butterfly,
   Calculator,
   Cards,
+  ClockAfternoon,
   Cloud,
+  Drop,
+  Ear,
+  Eye,
+  EyeClosed,
+  Feather,
+  FlipHorizontal,
+  FlowerLotus,
+  ForkKnife,
+  GlobeHemisphereWest,
+  Heart,
   HouseLine,
+  Leaf,
   LinkSimple,
   ListChecks,
+  MagnifyingGlass,
+  MinusCircle,
+  Moon,
+  MoonStars,
+  Mountains,
+  MusicNotes,
   PaintBrush,
   Palette,
+  PawPrint,
   PencilLine,
+  Planet,
   Plant,
   PuzzlePiece,
+  Scales,
   Shapes,
   Stack,
+  Sun,
+  SunHorizon,
   Swatches,
   TextAa,
+  TextColumns,
 } from "@phosphor-icons/react";
 import {
+  BUILTIN_AREA_FILTERS,
   MONTESSORI_GAME_CATALOG,
   type BuiltinAreaGroup,
   type BuiltinGameId,
@@ -82,16 +109,88 @@ const ThreePeriodLessonGame = lazy(() =>
 const WoodenPuzzleGame = lazy(() =>
   import("./montessori/WoodenPuzzleGame").then((m) => ({ default: m.WoodenPuzzleGame })),
 );
+const FloatSinkGame = lazy(() =>
+  import("./montessori/FloatSinkGame").then((m) => ({ default: m.FloatSinkGame })),
+);
+const LandWaterAirGame = lazy(() =>
+  import("./montessori/LandWaterAirGame").then((m) => ({ default: m.LandWaterAirGame })),
+);
+const LivingNonlivingGame = lazy(() =>
+  import("./montessori/LivingNonlivingGame").then((m) => ({ default: m.LivingNonlivingGame })),
+);
+const NatureSoundsGame = lazy(() =>
+  import("./montessori/NatureSoundsGame").then((m) => ({ default: m.NatureSoundsGame })),
+);
+const TableSettingGame = lazy(() =>
+  import("./montessori/TableSettingGame").then((m) => ({ default: m.TableSettingGame })),
+);
+const SeasonsWheelGame = lazy(() =>
+  import("./montessori/SeasonsWheelGame").then((m) => ({ default: m.SeasonsWheelGame })),
+);
+const MoreLessEqualGame = lazy(() =>
+  import("./montessori/MoreLessEqualGame").then((m) => ({ default: m.MoreLessEqualGame })),
+);
+const GentleSubtractionGame = lazy(() =>
+  import("./montessori/GentleSubtractionGame").then((m) => ({ default: m.GentleSubtractionGame })),
+);
+const OddOneOutGame = lazy(() =>
+  import("./montessori/OddOneOutGame").then((m) => ({ default: m.OddOneOutGame })),
+);
+const TrayMemoryGame = lazy(() =>
+  import("./montessori/TrayMemoryGame").then((m) => ({ default: m.TrayMemoryGame })),
+);
+const MovableAlphabetGame = lazy(() =>
+  import("./montessori/MovableAlphabetGame").then((m) => ({ default: m.MovableAlphabetGame })),
+);
+const PlantPartsGame = lazy(() =>
+  import("./montessori/PlantPartsGame").then((m) => ({ default: m.PlantPartsGame })),
+);
+const AnimalHomesGame = lazy(() =>
+  import("./montessori/AnimalHomesGame").then((m) => ({ default: m.AnimalHomesGame })),
+);
+const ShadowMatchGame = lazy(() =>
+  import("./montessori/ShadowMatchGame").then((m) => ({ default: m.ShadowMatchGame })),
+);
+const SolarSystemGame = lazy(() =>
+  import("./montessori/SolarSystemGame").then((m) => ({ default: m.SolarSystemGame })),
+);
+const MoonPhasesGame = lazy(() =>
+  import("./montessori/MoonPhasesGame").then((m) => ({ default: m.MoonPhasesGame })),
+);
+const PhotosynthesisGame = lazy(() =>
+  import("./montessori/PhotosynthesisGame").then((m) => ({ default: m.PhotosynthesisGame })),
+);
+const MetamorphosisGame = lazy(() =>
+  import("./montessori/MetamorphosisGame").then((m) => ({ default: m.MetamorphosisGame })),
+);
+const AnimalCoveringsGame = lazy(() =>
+  import("./montessori/AnimalCoveringsGame").then((m) => ({ default: m.AnimalCoveringsGame })),
+);
+const EarthTreasuresGame = lazy(() =>
+  import("./montessori/EarthTreasuresGame").then((m) => ({ default: m.EarthTreasuresGame })),
+);
+const HumanBodyGame = lazy(() =>
+  import("./montessori/HumanBodyGame").then((m) => ({ default: m.HumanBodyGame })),
+);
+const FiveSensesGame = lazy(() =>
+  import("./montessori/FiveSensesGame").then((m) => ({ default: m.FiveSensesGame })),
+);
+const HealthyPlateGame = lazy(() =>
+  import("./montessori/HealthyPlateGame").then((m) => ({ default: m.HealthyPlateGame })),
+);
+const RhymingWordsGame = lazy(() =>
+  import("./montessori/RhymingWordsGame").then((m) => ({ default: m.RhymingWordsGame })),
+);
+const SymmetryArtGame = lazy(() =>
+  import("./montessori/SymmetryArtGame").then((m) => ({ default: m.SymmetryArtGame })),
+);
+const DayRoutineGame = lazy(() =>
+  import("./montessori/DayRoutineGame").then((m) => ({ default: m.DayRoutineGame })),
+);
 
 type AreaFilterId = "all" | BuiltinAreaGroup;
 
-const AREA_FILTERS: readonly { id: AreaFilterId; label: string }[] = [
-  { id: "all", label: "Todas" },
-  { id: "sensorial", label: "Sensorial" },
-  { id: "nature", label: "Naturaleza y calma" },
-  { id: "literacy", label: "Letras y números" },
-  { id: "art", label: "Arte y espacio" },
-];
+const AREA_FILTERS = BUILTIN_AREA_FILTERS;
 
 const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "calm-canvas": PaintBrush,
@@ -110,6 +209,32 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "wooden-puzzle": PuzzlePiece,
   "shape-inset": Shapes,
   "color-sorting": Palette,
+  "float-sink": Drop,
+  "land-water-air": GlobeHemisphereWest,
+  "living-nonliving": Leaf,
+  "nature-sounds": Ear,
+  "table-setting": ForkKnife,
+  "seasons-wheel": SunHorizon,
+  "more-less-equal": Scales,
+  "gentle-subtraction": MinusCircle,
+  "odd-one-out": MagnifyingGlass,
+  "tray-memory": EyeClosed,
+  "movable-alphabet": TextColumns,
+  "plant-parts": FlowerLotus,
+  "animal-homes": PawPrint,
+  "shadow-match": Moon,
+  "solar-system": Planet,
+  "moon-phases": MoonStars,
+  "photosynthesis-lab": Sun,
+  "metamorphosis-journey": Butterfly,
+  "animal-coverings": Feather,
+  "earth-treasures": Mountains,
+  "human-body": Heart,
+  "five-senses": Eye,
+  "healthy-plate": BowlFood,
+  "rhyming-words": MusicNotes,
+  "symmetry-art": FlipHorizontal,
+  "day-routine": ClockAfternoon,
 };
 
 export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId }) {
@@ -131,6 +256,32 @@ export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId })
       {gameId === "wooden-puzzle" && <WoodenPuzzleGame />}
       {gameId === "shape-inset" && <ShapeInsetGame />}
       {gameId === "color-sorting" && <ColorSortingGame />}
+      {gameId === "float-sink" && <FloatSinkGame />}
+      {gameId === "land-water-air" && <LandWaterAirGame />}
+      {gameId === "living-nonliving" && <LivingNonlivingGame />}
+      {gameId === "nature-sounds" && <NatureSoundsGame />}
+      {gameId === "table-setting" && <TableSettingGame />}
+      {gameId === "seasons-wheel" && <SeasonsWheelGame />}
+      {gameId === "more-less-equal" && <MoreLessEqualGame />}
+      {gameId === "gentle-subtraction" && <GentleSubtractionGame />}
+      {gameId === "odd-one-out" && <OddOneOutGame />}
+      {gameId === "tray-memory" && <TrayMemoryGame />}
+      {gameId === "movable-alphabet" && <MovableAlphabetGame />}
+      {gameId === "plant-parts" && <PlantPartsGame />}
+      {gameId === "animal-homes" && <AnimalHomesGame />}
+      {gameId === "shadow-match" && <ShadowMatchGame />}
+      {gameId === "solar-system" && <SolarSystemGame />}
+      {gameId === "moon-phases" && <MoonPhasesGame />}
+      {gameId === "photosynthesis-lab" && <PhotosynthesisGame />}
+      {gameId === "metamorphosis-journey" && <MetamorphosisGame />}
+      {gameId === "animal-coverings" && <AnimalCoveringsGame />}
+      {gameId === "earth-treasures" && <EarthTreasuresGame />}
+      {gameId === "human-body" && <HumanBodyGame />}
+      {gameId === "five-senses" && <FiveSensesGame />}
+      {gameId === "healthy-plate" && <HealthyPlateGame />}
+      {gameId === "rhyming-words" && <RhymingWordsGame />}
+      {gameId === "symmetry-art" && <SymmetryArtGame />}
+      {gameId === "day-routine" && <DayRoutineGame />}
     </Suspense>
   );
 }

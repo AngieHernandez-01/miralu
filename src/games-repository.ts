@@ -17,9 +17,51 @@ export type BuiltinGameId =
   | "memory-pairs"
   | "shape-inset"
   | "color-sorting"
-  | "wooden-puzzle";
+  | "wooden-puzzle"
+  | "float-sink"
+  | "land-water-air"
+  | "living-nonliving"
+  | "nature-sounds"
+  | "table-setting"
+  | "seasons-wheel"
+  | "more-less-equal"
+  | "gentle-subtraction"
+  | "odd-one-out"
+  | "tray-memory"
+  | "movable-alphabet"
+  | "plant-parts"
+  | "animal-homes"
+  | "shadow-match"
+  | "solar-system"
+  | "moon-phases"
+  | "photosynthesis-lab"
+  | "metamorphosis-journey"
+  | "animal-coverings"
+  | "earth-treasures"
+  | "human-body"
+  | "five-senses"
+  | "healthy-plate"
+  | "rhyming-words"
+  | "symmetry-art"
+  | "day-routine";
 
-export type BuiltinAreaGroup = "sensorial" | "nature" | "literacy" | "art";
+export type BuiltinAreaGroup =
+  | "math-logic"
+  | "literacy"
+  | "science"
+  | "sensorial"
+  | "calm-life"
+  | "art";
+
+export const BUILTIN_AREA_FILTERS: readonly { id: "all" | BuiltinAreaGroup; label: string }[] = [
+  { id: "all", label: "Todas" },
+  { id: "math-logic", label: "Matemáticas y lógica" },
+  { id: "literacy", label: "Lenguaje y letras" },
+  { id: "science", label: "Ciencia y astronomía" },
+  { id: "sensorial", label: "Sensorial y memoria" },
+  { id: "calm-life", label: "Vida práctica y calma" },
+  { id: "art", label: "Arte y espacio" },
+];
 
 export interface BuiltinGameMetadata {
   id: BuiltinGameId;
@@ -47,12 +89,12 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Lenguaje · Montessori",
     title: "Tarjetas en 3 pasos",
     subtitle: "Aprende vocabulario real al estilo Montessori: nombrar, reconocer y recordar",
-    badge: "4 colecciones · 3 pasos",
+    badge: "12 colecciones · 3 pasos",
     tone: "plum",
   },
   {
     id: "nature-cycles",
-    areaGroup: "nature",
+    areaGroup: "science",
     area: "Ciencia y naturaleza",
     title: "Ciclos de la naturaleza",
     subtitle: "Ordena cómo crecen las plantas, las mariposas y el agua",
@@ -79,7 +121,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "calm-breathing",
-    areaGroup: "nature",
+    areaGroup: "calm-life",
     area: "Calma y respiración",
     title: "Respira con la nube",
     subtitle: "Acompaña a una nube suave con tres respiraciones a tu ritmo",
@@ -106,7 +148,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "practical-life",
-    areaGroup: "nature",
+    areaGroup: "calm-life",
     area: "Vida práctica",
     title: "¿Dónde va cada cosa?",
     subtitle: "Ordena objetos cotidianos entre cocina, jardín y habitación",
@@ -115,7 +157,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "counting-seeds",
-    areaGroup: "literacy",
+    areaGroup: "math-logic",
     area: "Matemáticas",
     title: "Contar con semillas",
     subtitle: "Asocia números con cantidades reales y haz primeras sumas",
@@ -133,7 +175,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "pattern-sequence",
-    areaGroup: "literacy",
+    areaGroup: "math-logic",
     area: "Lógica",
     title: "Secuencias y patrones",
     subtitle: "Descubre el orden que se repite y completa la serie",
@@ -142,7 +184,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
   },
   {
     id: "memory-pairs",
-    areaGroup: "nature",
+    areaGroup: "sensorial",
     area: "Memoria",
     title: "Memorama de naturaleza",
     subtitle: "Encuentra los pares iguales de tarjetas de madera",
@@ -175,6 +217,240 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     subtitle: "Arrastra cada ficha hacia su cuenco de color",
     badge: "3 y 5 colores",
     tone: "terracotta",
+  },
+  {
+    id: "float-sink",
+    areaGroup: "science",
+    area: "Ciencia sensorial",
+    title: "¿Flota o se hunde?",
+    subtitle: "Observa con calma qué objetos flotan sobre el agua y cuáles bajan al fondo",
+    badge: "6 objetos · Agua",
+    tone: "sky",
+  },
+  {
+    id: "land-water-air",
+    areaGroup: "science",
+    area: "Geografía · Montessori",
+    title: "Tierra, agua o aire",
+    subtitle: "Clasifica animales y transportes en las tres bandejas clásicas",
+    badge: "9 tarjetas · 3 medios",
+    tone: "sage",
+  },
+  {
+    id: "living-nonliving",
+    areaGroup: "science",
+    area: "Botánica y zoología",
+    title: "¿Vivo o no vivo?",
+    subtitle: "Distingue seres vivos que crecen de objetos cotidianos",
+    badge: "8 tarjetas · Observación",
+    tone: "sage",
+  },
+  {
+    id: "nature-sounds",
+    areaGroup: "sensorial",
+    area: "Escucha atenta",
+    title: "Sonidos de la naturaleza",
+    subtitle: "Escucha pistas suaves y descubre la lluvia, el viento o el pajarito",
+    badge: "5 sonidos tranquilos",
+    tone: "honey",
+  },
+  {
+    id: "table-setting",
+    areaGroup: "calm-life",
+    area: "Vida práctica",
+    title: "Ponemos la mesa",
+    subtitle: "Coloca plato, vaso, cubiertos y servilleta sobre el mantel Montessori",
+    badge: "5 utensilios · Autonomía",
+    tone: "terracotta",
+  },
+  {
+    id: "seasons-wheel",
+    areaGroup: "science",
+    area: "Cultura y naturaleza",
+    title: "Las cuatro estaciones",
+    subtitle: "Descubre flores, sol, hojas doradas y lluvia en cada estación del año",
+    badge: "4 estaciones · 8 tarjetas",
+    tone: "plum",
+  },
+  {
+    id: "more-less-equal",
+    areaGroup: "math-logic",
+    area: "Matemáticas · Comparación",
+    title: "Más, menos o igual",
+    subtitle: "Compara dos bandejas de madera y descubre dónde hay mayor cantidad",
+    badge: "5 rondas · Sentido numérico",
+    tone: "sage",
+  },
+  {
+    id: "gentle-subtraction",
+    areaGroup: "math-logic",
+    area: "Matemáticas · Restas",
+    title: "Quitar y contar",
+    subtitle: "Resuelve primeras restas visuales con frutas y hojas del jardín",
+    badge: "4 historias · Restas suaves",
+    tone: "honey",
+  },
+  {
+    id: "odd-one-out",
+    areaGroup: "math-logic",
+    area: "Lógica · Atributos",
+    title: "¿Cuál es diferente?",
+    subtitle: "Observa cuatro tarjetas y encuentra cuál pertenece a otro grupo",
+    badge: "4 grupos · Razonamiento",
+    tone: "sky",
+  },
+  {
+    id: "tray-memory",
+    areaGroup: "sensorial",
+    area: "Memoria visual",
+    title: "¿Qué falta en la bandeja?",
+    subtitle: "Observa los objetos Montessori, cubre la bandeja y recuerda cuál falta",
+    badge: "3 bandejas · Atención",
+    tone: "plum",
+  },
+  {
+    id: "movable-alphabet",
+    areaGroup: "literacy",
+    area: "Lenguaje · Montessori",
+    title: "Alfabeto móvil",
+    subtitle: "Forma palabras reales con vocales azules y consonantes terracota",
+    badge: "6 palabras · Fonética",
+    tone: "terracotta",
+  },
+  {
+    id: "plant-parts",
+    areaGroup: "science",
+    area: "Biología · Botánica",
+    title: "Partes de la planta",
+    subtitle: "Descubre qué hacen la raíz, el tallo, la hoja y la flor",
+    badge: "4 partes · Botánica",
+    tone: "sage",
+  },
+  {
+    id: "animal-homes",
+    areaGroup: "science",
+    area: "Biología · Zoología",
+    title: "¿Dónde vive cada animal?",
+    subtitle: "Acompaña a cada animal a su hogar: bosque, mar, granja o nido",
+    badge: "8 animales · 4 hábitats",
+    tone: "sky",
+  },
+  {
+    id: "shadow-match",
+    areaGroup: "art",
+    area: "Visoespacial",
+    title: "Sombras y siluetas",
+    subtitle: "Observa el contorno de la sombra y encuentra la figura exacta",
+    badge: "6 siluetas · Percepción",
+    tone: "honey",
+  },
+  {
+    id: "solar-system",
+    areaGroup: "science",
+    area: "Astronomía",
+    title: "El sistema solar",
+    subtitle: "Descubre el Sol, la Tierra, la Luna, Saturno y las estrellas",
+    badge: "5 astros · Espacio",
+    tone: "sky",
+  },
+  {
+    id: "moon-phases",
+    areaGroup: "science",
+    area: "Astronomía · Cielo",
+    title: "Las fases de la luna",
+    subtitle: "Ordena el ciclo lunar desde luna nueva hasta cuarto menguante",
+    badge: "4 fases · Ciclo lunar",
+    tone: "plum",
+  },
+  {
+    id: "photosynthesis-lab",
+    areaGroup: "science",
+    area: "Biología · Fotosíntesis",
+    title: "¿Cómo come una planta?",
+    subtitle: "Combina agua, luz del sol y aire limpio para ver florecer una planta",
+    badge: "3 elementos · Fotosíntesis",
+    tone: "sage",
+  },
+  {
+    id: "metamorphosis-journey",
+    areaGroup: "science",
+    area: "Biología · Metamorfosis",
+    title: "Metamorfosis: rana y mariposa",
+    subtitle: "Ordena las cuatro etapas de transformación de la mariposa y la rana",
+    badge: "2 ciclos · 4 etapas",
+    tone: "terracotta",
+  },
+  {
+    id: "animal-coverings",
+    areaGroup: "science",
+    area: "Zoología · Montessori",
+    title: "Pelo, plumas o escamas",
+    subtitle: "Clasifica animales reales según cómo está protegido su cuerpo",
+    badge: "9 animales · 3 grupos",
+    tone: "honey",
+  },
+  {
+    id: "earth-treasures",
+    areaGroup: "science",
+    area: "Ciencias de la Tierra",
+    title: "Tesoros de la Tierra",
+    subtitle: "Explora montañas, ríos, nubes y bosques de nuestro planeta",
+    badge: "4 esferas · 8 tesoros",
+    tone: "sky",
+  },
+  {
+    id: "human-body",
+    areaGroup: "science",
+    area: "Biología · Cuerpo",
+    title: "Nuestro cuerpo",
+    subtitle: "Descubre qué hacen los ojos, los oídos, las manos, la nariz y el corazón",
+    badge: "5 partes · Cuidado",
+    tone: "terracotta",
+  },
+  {
+    id: "five-senses",
+    areaGroup: "sensorial",
+    area: "Sensorial · 5 sentidos",
+    title: "Los cinco sentidos",
+    subtitle: "Relaciona vista, oído, olfato, gusto y tacto con experiencias reales",
+    badge: "5 sentidos · Exploración",
+    tone: "honey",
+  },
+  {
+    id: "healthy-plate",
+    areaGroup: "calm-life",
+    area: "Vida práctica · Nutrición",
+    title: "Mi plato de colores",
+    subtitle: "Arma una merienda equilibrada con fruta, verdura, cereal y agua fresca",
+    badge: "4 grupos · Salud",
+    tone: "sage",
+  },
+  {
+    id: "rhyming-words",
+    areaGroup: "literacy",
+    area: "Lenguaje · Rimas",
+    title: "Palabras que riman",
+    subtitle: "Escucha el sonido final y une rimas suaves como gato-pato o sol-caracol",
+    badge: "4 rimas · Fonética",
+    tone: "plum",
+  },
+  {
+    id: "symmetry-art",
+    areaGroup: "art",
+    area: "Arte · Geometría",
+    title: "Simetría en la naturaleza",
+    subtitle: "Completa formas espejo observando mariposas, flores, hojas y estrellas",
+    badge: "4 espejos · Simetría",
+    tone: "sky",
+  },
+  {
+    id: "day-routine",
+    areaGroup: "calm-life",
+    area: "Vida práctica · Ritmo",
+    title: "Mi día en orden",
+    subtitle: "Ordena los momentos tranquilos del día desde despertar hasta dormir",
+    badge: "4 momentos · Rutina",
+    tone: "honey",
   },
 ];
 
@@ -370,6 +646,399 @@ export const SAMPLE_FAMILY_GAMES: readonly FamilyGame[] = [
       { id: "sb-4", label: "Luna", emoji: "🌙", basket: "B" },
       { id: "sb-5", label: "Flor", emoji: "🌸", basket: "A" },
       { id: "sb-6", label: "Dormir", emoji: "🛏️", basket: "B" },
+    ],
+  },
+  {
+    id: "sample-quiz-rain",
+    kind: "quiz",
+    title: "El viaje de la gotita",
+    description: "Preguntas suaves para conversar después de ver La gotita que viaja.",
+    relatedVideoId: "miralu-rain-3",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 4,
+    questions: [
+      {
+        id: "sr-1",
+        prompt: "¿Desde dónde cayó la pequeña gotita de agua?",
+        options: [
+          { id: "sr-1a", label: "Desde una nube", emoji: "☁️" },
+          { id: "sr-1b", label: "Desde un libro", emoji: "📚" },
+        ],
+        correctOptionId: "sr-1a",
+      },
+      {
+        id: "sr-2",
+        prompt: "¿Quién recibió el agua fresca en el jardín?",
+        options: [
+          { id: "sr-2a", label: "Una flor", emoji: "🌸" },
+          { id: "sr-2b", label: "Una cuchara", emoji: "🥄" },
+        ],
+        correctOptionId: "sr-2a",
+      },
+      {
+        id: "sr-3",
+        prompt: "¿Quién ayudó a la gotita a subir otra vez al cielo?",
+        options: [
+          { id: "sr-3a", label: "El sol tibio", emoji: "☀️" },
+          { id: "sr-3b", label: "Un tambor", emoji: "🥁" },
+        ],
+        correctOptionId: "sr-3a",
+      },
+    ],
+  },
+  {
+    id: "sample-quiz-forest",
+    kind: "quiz",
+    title: "¿Qué escuchamos en el bosque?",
+    description: "Recuerda los sonidos tranquilos del video Los sonidos del bosque.",
+    relatedVideoId: "miralu-bells-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 5,
+    questions: [
+      {
+        id: "sf-1",
+        prompt: "¿Qué movía suavemente las hojas de los árboles?",
+        options: [
+          { id: "sf-1a", label: "El viento suave", emoji: "🍃" },
+          { id: "sf-1b", label: "Un carro", emoji: "🚗" },
+        ],
+        correctOptionId: "sf-1a",
+      },
+      {
+        id: "sf-2",
+        prompt: "¿Quién cantó una melodía cortita en la rama?",
+        options: [
+          { id: "sf-2a", label: "Un pajarito", emoji: "🐦" },
+          { id: "sf-2b", label: "Una piedra", emoji: "🪨" },
+        ],
+        correctOptionId: "sf-2a",
+      },
+    ],
+  },
+  {
+    id: "sample-pairs-animals",
+    kind: "pairs",
+    title: "Animales y su comida",
+    description: "Une cada animal amigo con lo que le gusta comer.",
+    relatedVideoId: "miralu-colors-2",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 6,
+    pairs: [
+      { id: "sa-1", leftLabel: "Conejo", leftEmoji: "🐇", rightLabel: "Zanahoria", rightEmoji: "🥕" },
+      { id: "sa-2", leftLabel: "Abeja", leftEmoji: "🐝", rightLabel: "Flor", rightEmoji: "🌸" },
+      { id: "sa-3", leftLabel: "Vaca", leftEmoji: "🐄", rightLabel: "Pasto", rightEmoji: "🌱" },
+      { id: "sa-4", leftLabel: "Pajarito", leftEmoji: "🐦", rightLabel: "Semilla", rightEmoji: "🌰" },
+    ],
+  },
+  {
+    id: "sample-baskets-fruits",
+    kind: "baskets",
+    title: "¿Fruta o animal?",
+    description: "Separa cada tarjeta entre la canasta de frutas y la de animales.",
+    relatedVideoId: "miralu-numbers-3",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 7,
+    basketA: { label: "Frutas", emoji: "🍎" },
+    basketB: { label: "Animales", emoji: "🐢" },
+    items: [
+      { id: "sbf-1", label: "Manzana", emoji: "🍎", basket: "A" },
+      { id: "sbf-2", label: "Tortuga", emoji: "🐢", basket: "B" },
+      { id: "sbf-3", label: "Banano", emoji: "🍌", basket: "A" },
+      { id: "sbf-4", label: "Gatito", emoji: "🐱", basket: "B" },
+      { id: "sbf-5", label: "Fresa", emoji: "🍓", basket: "A" },
+      { id: "sbf-6", label: "Rana", emoji: "🐸", basket: "B" },
+    ],
+  },
+  {
+    id: "sample-quiz-math",
+    kind: "quiz",
+    title: "Primeras cuentas en casa",
+    description: "Pequeños retos tranquilos de conteo y suma visual.",
+    relatedVideoId: "miralu-numbers-3",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 8,
+    questions: [
+      {
+        id: "sm-1",
+        prompt: "Si tienes 2 manzanas y mamá te regala 1 más, ¿cuántas tienes?",
+        options: [
+          { id: "sm-1a", label: "3 manzanas", emoji: "🍎" },
+          { id: "sm-1b", label: "1 manzana", emoji: "🍏" },
+        ],
+        correctOptionId: "sm-1a",
+      },
+      {
+        id: "sm-2",
+        prompt: "¿Cuántas puntas tiene un triángulo de madera?",
+        options: [
+          { id: "sm-2a", label: "3 puntas", emoji: "🔺" },
+          { id: "sm-2b", label: "5 puntas", emoji: "⭐" },
+        ],
+        correctOptionId: "sm-2a",
+      },
+    ],
+  },
+  {
+    id: "sample-quiz-feelings",
+    kind: "quiz",
+    title: "Emociones tranquilas",
+    description: "Conversa con calma sobre cómo cuidar el cuerpo cuando sentimos emociones grandes.",
+    relatedVideoId: "miralu-stars-2",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 9,
+    questions: [
+      {
+        id: "sem-1",
+        prompt: "Cuando te sientes cansado o molesto, ¿qué ayuda a calmar el cuerpo?",
+        options: [
+          { id: "sem-1a", label: "Respirar despacito", emoji: "☁️" },
+          { id: "sem-1b", label: "Gritar muy fuerte", emoji: "📢" },
+        ],
+        correctOptionId: "sem-1a",
+      },
+      {
+        id: "sem-2",
+        prompt: "Antes de dormir, ¿qué ambiente nos ayuda a descansar mejor?",
+        options: [
+          { id: "sem-2a", label: "Luz suave y silencio", emoji: "🌙" },
+          { id: "sem-2b", label: "Mucho ruido", emoji: "🥁" },
+        ],
+        correctOptionId: "sem-2a",
+      },
+    ],
+  },
+  {
+    id: "sample-baskets-biology",
+    kind: "baskets",
+    title: "Biología: ¿tierra o mar?",
+    description: "Clasifica animales terrestres y marinos en su bandeja natural.",
+    relatedVideoId: "miralu-rain-3",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 10,
+    basketA: { label: "En la tierra", emoji: "🌿" },
+    basketB: { label: "En el mar", emoji: "🌊" },
+    items: [
+      { id: "sbb-1", label: "Conejo", emoji: "🐇", basket: "A" },
+      { id: "sbb-2", label: "Ballena", emoji: "🐋", basket: "B" },
+      { id: "sbb-3", label: "Caracol", emoji: "🐌", basket: "A" },
+      { id: "sbb-4", label: "Pulpo", emoji: "🐙", basket: "B" },
+      { id: "sbb-5", label: "Zorro", emoji: "🦊", basket: "A" },
+      { id: "sbb-6", label: "Pez", emoji: "🐟", basket: "B" },
+    ],
+  },
+  {
+    id: "sample-pairs-opposites",
+    kind: "pairs",
+    title: "Lógica: opuestos naturales",
+    description: "Une cada idea con su opuesto para entrenar el pensamiento lógico.",
+    relatedVideoId: "miralu-shapes-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 11,
+    pairs: [
+      { id: "so-1", leftLabel: "Día", leftEmoji: "☀️", rightLabel: "Noche", rightEmoji: "🌙" },
+      { id: "so-2", leftLabel: "Grande", leftEmoji: "🐋", rightLabel: "Pequeño", rightEmoji: "🐌" },
+      { id: "so-3", leftLabel: "Caliente", leftEmoji: "🔥", rightLabel: "Frío", rightEmoji: "❄️" },
+      { id: "so-4", leftLabel: "Arriba", leftEmoji: "☁️", rightLabel: "Abajo", rightEmoji: "🌱" },
+    ],
+  },
+  {
+    id: "sample-quiz-astronomy",
+    kind: "quiz",
+    title: "Viaje al sistema solar",
+    description: "Preguntas suaves de astronomía para descubrir el Sol, la Tierra y Saturno.",
+    relatedVideoId: "miralu-stars-2",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 12,
+    questions: [
+      {
+        id: "sas-1",
+        prompt: "¿Qué planeta tiene anillos hermosos a su alrededor?",
+        options: [
+          { id: "sas-1a", label: "Saturno", emoji: "🪐" },
+          { id: "sas-1b", label: "La Luna", emoji: "🌙" },
+        ],
+        correctOptionId: "sas-1a",
+      },
+      {
+        id: "sas-2",
+        prompt: "¿Cuál es la estrella tibia que nos da luz cada día?",
+        options: [
+          { id: "sas-2a", label: "El Sol", emoji: "☀️" },
+          { id: "sas-2b", label: "Una nube", emoji: "☁️" },
+        ],
+        correctOptionId: "sas-2a",
+      },
+    ],
+  },
+  {
+    id: "sample-quiz-photosynthesis",
+    kind: "quiz",
+    title: "El secreto de la fotosíntesis",
+    description: "Recuerda qué necesitan las plantas para preparar su alimento y florecer.",
+    relatedVideoId: "miralu-seed-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 13,
+    questions: [
+      {
+        id: "sph-1",
+        prompt: "¿Qué parte de la planta bebe el agua debajo de la tierra?",
+        options: [
+          { id: "sph-1a", label: "La raíz", emoji: "🌱" },
+          { id: "sph-1b", label: "Una piedra", emoji: "🪨" },
+        ],
+        correctOptionId: "sph-1a",
+      },
+      {
+        id: "sph-2",
+        prompt: "¿Qué luz atrapan las hojas verdes durante la fotosíntesis?",
+        options: [
+          { id: "sph-2a", label: "La luz del sol", emoji: "☀️" },
+          { id: "sph-2b", label: "Un zapato", emoji: "👟" },
+        ],
+        correctOptionId: "sph-2a",
+      },
+    ],
+  },
+  {
+    id: "sample-pairs-metamorphosis",
+    kind: "pairs",
+    title: "Metamorfosis y crecimiento",
+    description: "Une cada cría o etapa inicial con el animal o planta en que se convierte.",
+    relatedVideoId: "miralu-butterfly-2",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 14,
+    pairs: [
+      { id: "spm-1", leftLabel: "Oruga", leftEmoji: "🐛", rightLabel: "Mariposa", rightEmoji: "🦋" },
+      { id: "spm-2", leftLabel: "Renacuajo", leftEmoji: "🐟", rightLabel: "Rana", rightEmoji: "🐸" },
+      { id: "spm-3", leftLabel: "Semilla", leftEmoji: "🌱", rightLabel: "Árbol", rightEmoji: "🌳" },
+      { id: "spm-4", leftLabel: "Huevo", leftEmoji: "🥚", rightLabel: "Pollito", rightEmoji: "🐣" },
+    ],
+  },
+  {
+    id: "sample-baskets-sky-earth",
+    kind: "baskets",
+    title: "¿En el cielo o en la Tierra?",
+    description: "Clasifica astros del espacio y tesoros de nuestro planeta.",
+    relatedVideoId: "miralu-clouds-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 15,
+    basketA: { label: "Cielo y espacio", emoji: "🪐" },
+    basketB: { label: "Planeta Tierra", emoji: "🌍" },
+    items: [
+      { id: "ske-1", label: "Saturno", emoji: "🪐", basket: "A" },
+      { id: "ske-2", label: "Árbol", emoji: "🌳", basket: "B" },
+      { id: "ske-3", label: "Luna", emoji: "🌙", basket: "A" },
+      { id: "ske-4", label: "Montaña", emoji: "⛰️", basket: "B" },
+      { id: "ske-5", label: "Estrella", emoji: "⭐", basket: "A" },
+      { id: "ske-6", label: "Flor", emoji: "🌸", basket: "B" },
+    ],
+  },
+  {
+    id: "sample-quiz-senses",
+    kind: "quiz",
+    title: "Los cinco sentidos en casa",
+    description: "Descubre qué sentido usamos al oler flores, escuchar música o mirar colores.",
+    relatedVideoId: "miralu-bells-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 16,
+    questions: [
+      {
+        id: "ss-1",
+        prompt: "¿Con qué sentido escuchamos el canto de un pajarito?",
+        options: [
+          { id: "ss-1a", label: "El oído", emoji: "👂" },
+          { id: "ss-1b", label: "El olfato", emoji: "👃" },
+        ],
+        correctOptionId: "ss-1a",
+      },
+      {
+        id: "ss-2",
+        prompt: "¿Con qué sentido sentimos si una hoja está suave?",
+        options: [
+          { id: "ss-2a", label: "El tacto", emoji: "✋" },
+          { id: "ss-2b", label: "El oído", emoji: "👂" },
+        ],
+        correctOptionId: "ss-2a",
+      },
+    ],
+  },
+  {
+    id: "sample-pairs-rhymes",
+    kind: "pairs",
+    title: "Parejas que riman",
+    description: "Une palabras suaves que terminan con el mismo sonido.",
+    relatedVideoId: "miralu-story-lulo",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 17,
+    pairs: [
+      { id: "srp-1", leftLabel: "Gato", leftEmoji: "🐱", rightLabel: "Pato", rightEmoji: "🦆" },
+      { id: "srp-2", leftLabel: "Sol", leftEmoji: "☀️", rightLabel: "Caracol", rightEmoji: "🐌" },
+      { id: "srp-3", leftLabel: "Flor", leftEmoji: "🌸", rightLabel: "Tambor", rightEmoji: "🥁" },
+      { id: "srp-4", leftLabel: "Mano", leftEmoji: "✋", rightLabel: "Banano", rightEmoji: "🍌" },
+    ],
+  },
+  {
+    id: "sample-baskets-garden-food",
+    kind: "baskets",
+    title: "¿Fruta o verdura del huerto?",
+    description: "Ordena alimentos reales entre la canasta de frutas y la de verduras.",
+    relatedVideoId: "miralu-seed-1",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 18,
+    basketA: { label: "Frutas", emoji: "🍓" },
+    basketB: { label: "Verduras", emoji: "🥕" },
+    items: [
+      { id: "sgf-1", label: "Manzana", emoji: "🍎", basket: "A" },
+      { id: "sgf-2", label: "Zanahoria", emoji: "🥕", basket: "B" },
+      { id: "sgf-3", label: "Banano", emoji: "🍌", basket: "A" },
+      { id: "sgf-4", label: "Maíz", emoji: "🌽", basket: "B" },
+      { id: "sgf-5", label: "Fresa", emoji: "🍓", basket: "A" },
+      { id: "sgf-6", label: "Tomate", emoji: "🍅", basket: "B" },
+    ],
+  },
+  {
+    id: "sample-quiz-routine",
+    kind: "quiz",
+    title: "Mi rutina tranquila del día",
+    description: "Pequeñas preguntas para acompañar los hábitos diarios en casa.",
+    relatedVideoId: "miralu-stars-2",
+    profileIds: [],
+    origin: "sample",
+    createdAt: 19,
+    questions: [
+      {
+        id: "srt-1",
+        prompt: "¿Qué hacemos después de desayunar para cuidar nuestros dientes?",
+        options: [
+          { id: "srt-1a", label: "Cepillarnos los dientes", emoji: "🪥" },
+          { id: "srt-1b", label: "Ir a dormir", emoji: "🛏️" },
+        ],
+        correctOptionId: "srt-1a",
+      },
+      {
+        id: "srt-2",
+        prompt: "¿Qué momento tranquilo ayuda antes de dormir en la noche?",
+        options: [
+          { id: "srt-2a", label: "Leer un cuento suave", emoji: "📖" },
+          { id: "srt-2b", label: "Correr rápido", emoji: "🏃" },
+        ],
+        correctOptionId: "srt-2a",
+      },
     ],
   },
 ];

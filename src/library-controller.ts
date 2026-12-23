@@ -4,12 +4,20 @@ import caterpillarVideo from "./assets/la-oruga-y-la-mariposa.mp4?no-inline";
 import woodenShapesVideo from "./assets/tres-formas-de-madera.mp4?no-inline";
 import gardenColorsVideo from "./assets/los-colores-del-jardin.mp4?no-inline";
 import cloudBreathVideo from "./assets/respira-como-las-nubes.mp4?no-inline";
+import raindropVideo from "./assets/la-gotita-que-viaja.mp4?no-inline";
+import countingFiveVideo from "./assets/contamos-del-uno-al-cinco.mp4?no-inline";
+import goodnightMoonVideo from "./assets/buenas-noches-lunita.mp4?no-inline";
+import forestSoundsVideo from "./assets/los-sonidos-del-bosque.mp4?no-inline";
 import luloStoryCover from "./assets/covers/lulo-el-caracol.jpg";
 import seedAwakensCover from "./assets/covers/la-semilla-que-despierta.jpg";
 import caterpillarCover from "./assets/covers/la-oruga-y-la-mariposa.jpg";
 import woodenShapesCover from "./assets/covers/tres-formas-de-madera.jpg";
 import gardenColorsCover from "./assets/covers/los-colores-del-jardin.jpg";
 import cloudBreathCover from "./assets/covers/respira-como-las-nubes.jpg";
+import raindropCover from "./assets/covers/la-gotita-que-viaja.jpg";
+import countingFiveCover from "./assets/covers/contamos-del-uno-al-cinco.jpg";
+import goodnightMoonCover from "./assets/covers/buenas-noches-lunita.jpg";
+import forestSoundsCover from "./assets/covers/los-sonidos-del-bosque.jpg";
 import type { ApprovalRepository } from "./approval-repository";
 import type {
   AddVideoInput,
@@ -157,6 +165,82 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     parentGuide: [
       "Pongan una mano en la barriguita para sentir cómo sube y baja como la nube.",
       "Recuérdale que pueden hacer la respiración de la nube cuando se sienta cansado o molesto.",
+    ],
+  },
+  {
+    id: "miralu-rain-3",
+    title: "La gotita que viaja",
+    activityPrompt: "Observa las gotitas de agua cuando te lavas las manos o riegas una plantita.",
+    videoUrl: raindropVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "sky",
+    coverImageUrl: raindropCover,
+    durationLabel: "1:00 · HD narrado",
+    category: "naturaleza",
+    seriesTitle: "Pequeño Jardín",
+    episodeNumber: 3,
+    parentGuide: [
+      "¿De dónde salió la gotita y qué pasó cuando tocó la flor del jardín?",
+      "Cuando salga el sol después de llover, observen juntos cómo se secan los charquitos.",
+    ],
+  },
+  {
+    id: "miralu-numbers-3",
+    title: "Contamos del uno al cinco",
+    activityPrompt: "Cuenta cinco objetos suaves de casa (cucharas, piedras o bloques) tocando uno por uno.",
+    videoUrl: countingFiveVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "numbers",
+    coverImageUrl: countingFiveCover,
+    durationLabel: "1:00 · HD narrado",
+    category: "formas-colores",
+    seriesTitle: "Taller Montessori",
+    episodeNumber: 3,
+    parentGuide: [
+      "Invítale a contar despacio señalando cada dedo de una mano del uno al cinco.",
+      "Pueden poner 3 o 4 frutas sobre la mesa y contarlas juntos antes de la merienda.",
+    ],
+  },
+  {
+    id: "miralu-stars-2",
+    title: "Buenas noches, lunita",
+    activityPrompt: "Asómate a la ventana antes de dormir y despídete con voz suave del cielo.",
+    videoUrl: goodnightMoonVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "sky",
+    coverImageUrl: goodnightMoonCover,
+    durationLabel: "1:00 · HD narrado",
+    category: "calma",
+    seriesTitle: "Momentos de Calma",
+    episodeNumber: 2,
+    parentGuide: [
+      "Usen este video como señal tranquila de cierre antes de cepillarse los dientes.",
+      "Pregúntale en voz bajita qué momento bonito del día quiere recordar antes de dormir.",
+    ],
+  },
+  {
+    id: "miralu-bells-1",
+    title: "Los sonidos del bosque",
+    activityPrompt: "Cierra los ojos por diez segundos y nombra dos sonidos suaves que escuches alrededor.",
+    videoUrl: forestSoundsVideo,
+    creator: "Miralú Studio · Video original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "music",
+    coverImageUrl: forestSoundsCover,
+    durationLabel: "1:00 · HD narrado",
+    category: "musica",
+    seriesTitle: "Música y Ritmo",
+    episodeNumber: 1,
+    parentGuide: [
+      "¿Cuál sonido del bosque fue más suave: el viento, la lluvia o el pajarito?",
+      "Jueguen al «juego del silencio» Montessori por 20 segundos para descubrir sonidos de casa.",
     ],
   },
 ];

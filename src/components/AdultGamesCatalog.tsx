@@ -3,30 +3,59 @@ import {
   Basket,
   BellSimple,
   BookOpenText,
+  BowlFood,
   Brain,
+  Butterfly,
   Calculator,
   Cards,
   CheckCircle,
+  ClockAfternoon,
   Cloud,
+  Drop,
+  Ear,
+  Eye,
+  EyeClosed,
+  Feather,
+  FlipHorizontal,
+  FlowerLotus,
+  ForkKnife,
+  GlobeHemisphereWest,
+  Heart,
   HouseLine,
+  Leaf,
   LinkSimple,
   ListChecks,
+  MagnifyingGlass,
+  MinusCircle,
+  Moon,
+  MoonStars,
+  Mountains,
+  MusicNotes,
   PaintBrush,
   Palette,
+  PawPrint,
   PencilLine,
   PencilSimple,
+  Planet,
   Plant,
   Play,
   PuzzlePiece,
+  Scales,
   Shapes,
   Stack,
+  Sun,
+  SunHorizon,
   Swatches,
   TextAa,
+  TextColumns,
   Trash,
+  X,
 } from "@phosphor-icons/react";
 import type { CatalogItem } from "../catalog-repository";
 import {
+  BUILTIN_AREA_FILTERS,
   MONTESSORI_GAME_CATALOG,
+  type BuiltinAreaGroup,
   type BuiltinGameId,
   type FamilyGame,
   type FamilyGameKind,
@@ -58,6 +87,32 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "wooden-puzzle": PuzzlePiece,
   "shape-inset": Shapes,
   "color-sorting": Palette,
+  "float-sink": Drop,
+  "land-water-air": GlobeHemisphereWest,
+  "living-nonliving": Leaf,
+  "nature-sounds": Ear,
+  "table-setting": ForkKnife,
+  "seasons-wheel": SunHorizon,
+  "more-less-equal": Scales,
+  "gentle-subtraction": MinusCircle,
+  "odd-one-out": MagnifyingGlass,
+  "tray-memory": EyeClosed,
+  "movable-alphabet": TextColumns,
+  "plant-parts": FlowerLotus,
+  "animal-homes": PawPrint,
+  "shadow-match": Moon,
+  "solar-system": Planet,
+  "moon-phases": MoonStars,
+  "photosynthesis-lab": Sun,
+  "metamorphosis-journey": Butterfly,
+  "animal-coverings": Feather,
+  "earth-treasures": Mountains,
+  "human-body": Heart,
+  "five-senses": Eye,
+  "healthy-plate": BowlFood,
+  "rhyming-words": MusicNotes,
+  "symmetry-art": FlipHorizontal,
+  "day-routine": ClockAfternoon,
 };
 
 const KIND_LABELS: Record<FamilyGameKind, string> = {
@@ -108,6 +163,9 @@ export function AdultGamesCatalog({
   const [creatorKind, setCreatorKind] = useState<FamilyGameKind | null>(null);
   const [editingGame, setEditingGame] = useState<FamilyGame | null>(null);
   const [gameToDelete, setGameToDelete] = useState<FamilyGame | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [areaFilter, setAreaFilter] = useState<"all" | BuiltinAreaGroup>("all");
+  const [kindFilter, setKindFilter] = useState<"all" | FamilyGameKind>("all");
 
   const enabledSet = new Set(enabledBuiltinIds);
   const approvedFamilyCount = familyGames.filter((g) =>
@@ -115,6 +173,26 @@ export function AdultGamesCatalog({
   ).length;
 
   const videoTitleMap = new Map(videos.map((v) => [v.id, v.title]));
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredFamilyGames = familyGames.filter((game) => {
+    if (kindFilter !== "all" && game.kind !== kindFilter) return false;
+    if (!normalizedQuery) return true;
+    return (
+      game.title.toLowerCase().includes(normalizedQuery) ||
+      (game.description ?? "").toLowerCase().includes(normalizedQuery)
+    );
+  });
+
+  const filteredBuiltinGames = MONTESSORI_GAME_CATALOG.filter((game) => {
+    if (areaFilter !== "all" && game.areaGroup !== areaFilter) return false;
+    if (!normalizedQuery) return true;
+    return (
+      game.title.toLowerCase().includes(normalizedQuery) ||
+      game.subtitle.toLowerCase().includes(normalizedQuery) ||
+      game.area.toLowerCase().includes(normalizedQuery)
+    );
+  });
 
   function openNewCreator(kind: FamilyGameKind) {
     setEditingGame(null);
@@ -238,7 +316,7 @@ export function AdultGamesCatalog({
       <div className="games-section-block">
         <div className="games-section-head">
           <div>
-            <h3>Juegos creados ({familyGames.length})</h3>
+            <h3>Juegos creados ({filteredFamilyGames.length})</h3>
             <p className="games-section-desc">
               Pruébalos como si fueras tu hijo, edítalos cuando quieras o actívalos para{" "}
               {selectedProfile.label}.
@@ -246,9 +324,56 @@ export function AdultGamesCatalog({
           </div>
         </div>
 
+        <div className="catalog-search-row">
+          <div className="filter-bar" role="group" aria-label="Filtrar juegos familiares por tipo">
+            {(
+              [
+                ["all", "Todos"],
+                ["quiz", "Preguntas"],
+                ["pairs", "Unir parejas"],
+                ["baskets", "Canastas"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={`filter-pill${kindFilter === id ? " filter-pill--active" : ""}`}
+                aria-pressed={kindFilter === id}
+                onClick={() => setKindFilter(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="adult-search-box">
+            <MagnifyingGlass size={16} weight="bold" className="adult-search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Buscar juego, astronomía, restas..."
+              aria-label="Buscar juegos y actividades"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.currentTarget.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="adult-search-clear"
+                aria-label="Limpiar búsqueda de juegos"
+                onClick={() => setSearchQuery("")}
+              >
+                <X size={14} weight="bold" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {filteredFamilyGames.length === 0 ? (
+          <p className="empty-state">No hay juegos familiares que coincidan con este filtro.</p>
+        ) : (
         <HorizontalShelf ariaLabel="Juegos creados por la familia">
           <ul className="family-games-grid shelf-list">
-          {familyGames.map((game) => {
+          {filteredFamilyGames.map((game) => {
             const approved = game.profileIds.includes(selectedProfile.id);
             const linkedTitle = game.relatedVideoId
               ? videoTitleMap.get(game.relatedVideoId)
@@ -322,24 +447,42 @@ export function AdultGamesCatalog({
           })}
           </ul>
         </HorizontalShelf>
+        )}
       </div>
 
       {/* SECTION 3: BUILT-IN MONTESSORI ACTIVITIES WITH PREVIEW */}
       <div className="games-section-block">
         <div className="games-section-head">
           <div>
-            <h3>Actividades Montessori incluidas ({MONTESSORI_GAME_CATALOG.length})</h3>
+            <h3>Actividades Montessori incluidas ({filteredBuiltinGames.length})</h3>
             <p className="games-section-desc">
               Son juegos educativos tranquilos que ya vienen listos en Miralú (sin anuncios ni
-              puntajes). Toca «Probar» en cualquiera para ver de qué se trata, y usa el interruptor
-              para mostrarlo u ocultarlo a {selectedProfile.label}.
+              puntajes). Filtra por área, toca «Probar» o usa el interruptor para mostrarlo u
+              ocultarlo a {selectedProfile.label}.
             </p>
           </div>
         </div>
 
+        <div className="filter-bar" role="group" aria-label="Filtrar actividades Montessori por área">
+          {BUILTIN_AREA_FILTERS.map((area) => (
+            <button
+              key={area.id}
+              type="button"
+              className={`category-pill${areaFilter === area.id ? " category-pill--active" : ""}`}
+              aria-pressed={areaFilter === area.id}
+              onClick={() => setAreaFilter(area.id)}
+            >
+              {area.label}
+            </button>
+          ))}
+        </div>
+
+        {filteredBuiltinGames.length === 0 ? (
+          <p className="empty-state">No encontramos actividades con esa búsqueda.</p>
+        ) : (
         <HorizontalShelf ariaLabel="Actividades Montessori incluidas">
           <ul className="builtin-games-grid shelf-list">
-          {MONTESSORI_GAME_CATALOG.map((game) => {
+          {filteredBuiltinGames.map((game) => {
             const enabled = enabledSet.has(game.id);
             const Icon = BUILTIN_ICONS[game.id];
             return (
@@ -394,6 +537,7 @@ export function AdultGamesCatalog({
           })}
           </ul>
         </HorizontalShelf>
+        )}
       </div>
 
       {gameToDelete && (

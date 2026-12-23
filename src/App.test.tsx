@@ -124,10 +124,10 @@ describe("local approval library UI", () => {
     expect(markup).not.toMatch(/<(?:video|source)\b/i);
   });
 
-  it("assigns distinct local clip URLs across the 6 original Miralú videos", () => {
-    expect(SAMPLE_CATALOG).toHaveLength(6);
+  it("assigns distinct local clip URLs across the 10 original Miralú videos", () => {
+    expect(SAMPLE_CATALOG).toHaveLength(10);
     const urls = new Set(SAMPLE_CATALOG.map((item) => item.videoUrl));
-    expect(urls.size).toBe(6);
+    expect(urls.size).toBe(10);
     expect(SAMPLE_CATALOG[0].title).toBe("Lulo, el caracol que escuchó la lluvia");
   });
 

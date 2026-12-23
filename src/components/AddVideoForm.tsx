@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle, Clock, PaintBrush, Plus, PlusCircle } from "@phosphor-icons/react";
+import { CaretDown, CheckCircle, Clock, PaintBrush, Plus, PlusCircle } from "@phosphor-icons/react";
 import {
   COVER_THEME_OPTIONS,
   DEFAULT_ACTIVITY_PROMPT,
@@ -193,45 +193,6 @@ export function AddVideoForm({
             </div>
 
             <div className="field-group">
-              <label htmlFor="video-duration-input">Duración (automática u opcional)</label>
-              <input
-                id="video-duration-input"
-                type="text"
-                maxLength={32}
-                placeholder="Ej. 3:45"
-                value={durationLabel}
-                onChange={(event) => setDurationLabel(event.currentTarget.value)}
-                disabled={disabled}
-              />
-            </div>
-          </div>
-
-          <div className="field-group">
-            <label htmlFor="video-activity-input">Actividad al terminar</label>
-            <div className="prompt-suggestions" aria-label="Elegir actividad rápida">
-              {QUICK_ACTIVITIES.map((idea) => (
-                <button
-                  key={idea}
-                  type="button"
-                  className={`suggestion-chip${activityPrompt === idea ? " suggestion-chip--active" : ""}`}
-                  onClick={() => setActivityPrompt(idea)}
-                >
-                  {idea}
-                </button>
-              ))}
-            </div>
-            <input
-              id="video-activity-input"
-              type="text"
-              maxLength={160}
-              value={activityPrompt}
-              onChange={(event) => setActivityPrompt(event.currentTarget.value)}
-              disabled={disabled}
-            />
-          </div>
-
-          <div className="field-row">
-            <div className="field-group">
               <div className="field-label-row">
                 <label htmlFor="video-category-select">Categoría</label>
                 <button
@@ -241,7 +202,7 @@ export function AddVideoForm({
                   disabled={disabled}
                 >
                   <Plus size={14} weight="bold" aria-hidden="true" />
-                  {creatingCategory ? "Cerrar" : "Nueva categoría"}
+                  {creatingCategory ? "Cerrar" : "Nueva"}
                 </button>
               </div>
               <select
@@ -282,59 +243,106 @@ export function AddVideoForm({
                 </div>
               )}
             </div>
-
-            <div className="field-group">
-              <label htmlFor="video-series-input">Serie (opcional)</label>
-              <input
-                id="video-series-input"
-                type="text"
-                maxLength={60}
-                placeholder="Ej. Pequeño Jardín"
-                value={seriesTitle}
-                onChange={(event) => setSeriesTitle(event.currentTarget.value)}
-                disabled={disabled}
-              />
-            </div>
           </div>
 
-          {seriesTitle.trim().length > 0 && (
-            <div className="field-group">
-              <label htmlFor="video-episode-input">Número de capítulo (opcional)</label>
-              <input
-                id="video-episode-input"
-                type="number"
-                min={1}
-                max={99}
-                placeholder="Ej. 1"
-                value={episodeNumber}
-                onChange={(event) => setEpisodeNumber(event.currentTarget.value)}
-                disabled={disabled}
-              />
-            </div>
-          )}
+          <details className="calm-disclosure">
+            <summary className="calm-disclosure-summary">
+              <span>Personalizar portada, serie o actividad al terminar (opcional)</span>
+              <CaretDown size={16} weight="bold" aria-hidden="true" />
+            </summary>
+            <div className="calm-disclosure-body">
+              <div className="field-row">
+                <div className="field-group">
+                  <label htmlFor="video-duration-input">Duración (automática u opcional)</label>
+                  <input
+                    id="video-duration-input"
+                    type="text"
+                    maxLength={32}
+                    placeholder="Ej. 3:45"
+                    value={durationLabel}
+                    onChange={(event) => setDurationLabel(event.currentTarget.value)}
+                    disabled={disabled}
+                  />
+                </div>
 
-          <div className="field-group">
-            <span className="field-label">Portada Montessori (tonos neutros y tranquilos)</span>
-            <div className="cover-theme-grid" role="group" aria-label="Estilo de portada">
-              {COVER_THEME_OPTIONS.map((themeOption) => {
-                const active = coverTheme === themeOption.id;
-                return (
-                  <button
-                    key={themeOption.id}
-                    type="button"
-                    className={`cover-theme-option${active ? " cover-theme-option--active" : ""}`}
-                    aria-pressed={active}
-                    onClick={() => setCoverTheme(themeOption.id)}
-                  >
-                    <span className="cover-theme-thumb">
-                      <VideoCover itemId={`thumb-${themeOption.id}`} theme={themeOption.id} />
-                    </span>
-                    <span className="cover-theme-name">{themeOption.label}</span>
-                  </button>
-                );
-              })}
+                <div className="field-group">
+                  <label htmlFor="video-series-input">Serie (opcional)</label>
+                  <input
+                    id="video-series-input"
+                    type="text"
+                    maxLength={60}
+                    placeholder="Ej. Pequeño Jardín"
+                    value={seriesTitle}
+                    onChange={(event) => setSeriesTitle(event.currentTarget.value)}
+                    disabled={disabled}
+                  />
+                </div>
+              </div>
+
+              {seriesTitle.trim().length > 0 && (
+                <div className="field-group">
+                  <label htmlFor="video-episode-input">Número de capítulo (opcional)</label>
+                  <input
+                    id="video-episode-input"
+                    type="number"
+                    min={1}
+                    max={99}
+                    placeholder="Ej. 1"
+                    value={episodeNumber}
+                    onChange={(event) => setEpisodeNumber(event.currentTarget.value)}
+                    disabled={disabled}
+                  />
+                </div>
+              )}
+
+              <div className="field-group">
+                <label htmlFor="video-activity-input">Actividad al terminar</label>
+                <div className="prompt-suggestions" aria-label="Elegir actividad rápida">
+                  {QUICK_ACTIVITIES.map((idea) => (
+                    <button
+                      key={idea}
+                      type="button"
+                      className={`suggestion-chip${activityPrompt === idea ? " suggestion-chip--active" : ""}`}
+                      onClick={() => setActivityPrompt(idea)}
+                    >
+                      {idea}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  id="video-activity-input"
+                  type="text"
+                  maxLength={160}
+                  value={activityPrompt}
+                  onChange={(event) => setActivityPrompt(event.currentTarget.value)}
+                  disabled={disabled}
+                />
+              </div>
+
+              <div className="field-group">
+                <span className="field-label">Portada Montessori (tonos neutros y tranquilos)</span>
+                <div className="cover-theme-grid" role="group" aria-label="Estilo de portada">
+                  {COVER_THEME_OPTIONS.map((themeOption) => {
+                    const active = coverTheme === themeOption.id;
+                    return (
+                      <button
+                        key={themeOption.id}
+                        type="button"
+                        className={`cover-theme-option${active ? " cover-theme-option--active" : ""}`}
+                        aria-pressed={active}
+                        onClick={() => setCoverTheme(themeOption.id)}
+                      >
+                        <span className="cover-theme-thumb">
+                          <VideoCover itemId={`thumb-${themeOption.id}`} theme={themeOption.id} />
+                        </span>
+                        <span className="cover-theme-name">{themeOption.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
+          </details>
 
           <label className="checkbox-row checkbox-row--highlight">
             <input

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miralú Video Studio — Los sonidos del bosque (60s)</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; background: #e5efea; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+      canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const ctx = document.getElementById("stage").getContext("2d");
+      const W = 1280, H = 720, DURATION = 60;
+      const bgImg = new Image();
+      bgImg.src = "backgrounds/los-sonidos-del-bosque-bg.jpg";
+      window.__miraluReady = new Promise((res) => {
+        if (bgImg.complete) res(true);
+        else { bgImg.onload = () => res(true); bgImg.onerror = () => res(true); }
+      });
+      const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * clamp(t);
+      const ease = (t) => { const x = clamp(t); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+      const seg = (t, s, e) => ease((t - s) / (e - s));
+
+      function drawSoundRings(x, y, time, alpha, color) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        for (let i = 0; i < 3; i++) {
+          const p = ((time * 0.45 + i * 0.33) % 1);
+          ctx.globalAlpha = alpha * (1 - p) * 0.65;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(x, y, 28 + p * 120, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawBird(x, y, flap, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.fillStyle = "#C87A56";
+        ctx.beginPath(); ctx.ellipse(0, 0, 42, 26, -0.1, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(32, -16, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#F4CC72";
+        ctx.beginPath(); ctx.moveTo(48, -18); ctx.lineTo(64, -12); ctx.lineTo(48, -7); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#A55E3D";
+        ctx.save();
+        ctx.rotate(Math.sin(flap) * 0.22);
+        ctx.beginPath(); ctx.ellipse(-8, -6, 26, 14, -0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawCaption(text, alpha) {
+        if (!text || alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = "700 32px Nunito, system-ui, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const boxW = Math.min(W - 120, ctx.measureText(text).width + 72);
+        ctx.fillStyle = "rgba(255, 253, 249, 0.92)";
+        ctx.beginPath(); ctx.roundRect((W - boxW) / 2, H - 102, boxW, 68, 34); ctx.fill();
+        ctx.fillStyle = "#223029";
+        ctx.fillText(text, W / 2, H - 67);
+        ctx.restore();
+      }
+
+      function drawTitle(title, sub, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.92)";
+        ctx.beginPath(); ctx.roundRect(W / 2 - 340, 84, 680, 140, 32); ctx.fill();
+        ctx.fillStyle = "#244F44"; ctx.font = "800 46px Nunito, system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(title, W / 2, 148);
+        ctx.fillStyle = "#6C7D74"; ctx.font = "700 24px Nunito, system-ui, sans-serif";
+        ctx.fillText(sub, W / 2, 194);
+        ctx.restore();
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        const time = clamp(t, 0, DURATION);
+        if (bgImg.complete && bgImg.naturalWidth > 0) {
+          const drift = lerp(1.0, 1.035, time / DURATION);
+          ctx.drawImage(bgImg, (W - W * drift) / 2, (H - H * drift) / 2, W * drift, H * drift);
+        } else {
+          ctx.fillStyle = "#E4EFE9";
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // 1. Wind ripples (14-22.5s)
+        const windA = seg(time, 14, 16) * (1 - seg(time, 21, 22.5));
+        if (windA > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = windA * 0.7;
+          ctx.strokeStyle = "#FFFDF9";
+          ctx.lineWidth = 5;
+          ctx.lineCap = "round";
+          for (let i = 0; i < 3; i++) {
+            const x0 = 260 + ((time * 90 + i * 160) % 520);
+            const y0 = 220 + i * 85;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.quadraticCurveTo(x0 + 80, y0 - 24, x0 + 160, y0);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Rain ripples on river stones (23-31.5s)
+        const rainA = seg(time, 23, 25) * (1 - seg(time, 30, 31.5));
+        drawSoundRings(640, 480, time, rainA, "#6FA9C8");
+        drawSoundRings(470, 520, time + 0.6, rainA, "#6FA9C8");
+
+        // 3. Little singing bird (32-41s)
+        const birdA = seg(time, 32, 34) * (1 - seg(time, 39.5, 41));
+        drawBird(610, 310 + Math.sin(time * 2) * 8, time * 3, birdA);
+        drawSoundRings(670, 290, time, birdA, "#F4CC72");
+
+        // 4. Calm golden silence aura (41-59s)
+        const calmA = seg(time, 41, 44);
+        drawSoundRings(W / 2, 350, time * 0.5, calmA * 0.5, "#FFFDF9");
+
+        drawTitle("Los sonidos del bosque", "Música y Ritmo · Capítulo 1", seg(time, 0.5, 2) * (1 - seg(time, 4.8, 6.2)));
+        if (time >= 6.5 && time < 13.5) drawCaption("Abramos bien los oídos para escuchar con calma.", seg(time, 6.5, 8) * (1 - seg(time, 12.2, 13.5)));
+        else if (time >= 14 && time < 22.5) drawCaption("El viento suave mueve las hojas de los árboles.", seg(time, 14, 15.5) * (1 - seg(time, 21.2, 22.5)));
+        else if (time >= 23 && time < 31.5) drawCaption("Las gotitas de lluvia tocan las piedras del río.", seg(time, 23, 24.5) * (1 - seg(time, 30.2, 31.5)));
+        else if (time >= 32 && time < 40.5) drawCaption("Un pajarito canta una melodía cortita.", seg(time, 32, 33.5) * (1 - seg(time, 39.2, 40.5)));
+        else if (time >= 41 && time < 48) drawCaption("Y entre cada sonido, escuchamos el silencio.", seg(time, 41, 42.5) * (1 - seg(time, 46.8, 48)));
+        else if (time >= 48.5 && time < 54) drawCaption("¿Qué sonidos tranquilos escuchas hoy en tu casa?", seg(time, 48.5, 49.8) * (1 - seg(time, 52.8, 54)));
+        else if (time >= 54.5) drawCaption("Cierra un segundo los ojos y escucha con calma.", seg(time, 54.5, 56));
+      };
+
+      if (!window.location.search.includes("render=1")) {
+        let start = null;
+        const loop = (ts) => { if (start === null) start = ts; window.renderFrame(((ts - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+      } else { window.renderFrame(0); }
+    </script>
+  </body>
+</html>

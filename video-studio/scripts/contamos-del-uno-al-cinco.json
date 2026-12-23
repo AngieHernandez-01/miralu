@@ -1,0 +1,15 @@
+{
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-16%",
+  "duration": 60,
+  "cues": [
+    { "start": 1.0, "text": "Contamos del uno al cinco." },
+    { "start": 6.5, "text": "Vamos a contar despacito con tesoros de la naturaleza." },
+    { "start": 13.5, "text": "Uno. Un sol tibio y dorado." },
+    { "start": 21.0, "text": "Dos. Dos hojitas verdes. Una, dos." },
+    { "start": 29.0, "text": "Tres. Tres piedritas de río. Una, dos, tres." },
+    { "start": 37.5, "text": "Cuatro. Cuatro flores suaves. Una, dos, tres, cuatro." },
+    { "start": 46.0, "text": "Cinco. Cinco semillas de madera. Una, dos, tres, cuatro, cinco." },
+    { "start": 53.5, "text": "¿Puedes contar cinco deditos en tu mano?", "pitch": "+4Hz", "rate": "-10%" }
+  ]
+}

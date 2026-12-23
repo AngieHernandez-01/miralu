@@ -1,0 +1,15 @@
+{
+  "voice": "es-CO-SalomeNeural",
+  "rate": "-18%",
+  "duration": 60,
+  "cues": [
+    { "start": 1.0, "text": "Buenas noches, lunita." },
+    { "start": 7.0, "text": "El sol ya descansó detrás de las colinas." },
+    { "start": 15.0, "text": "En el cielo tranquilo aparece una lunita dorada." },
+    { "start": 23.5, "text": "Las flores cierran sus pétalos para dormir." },
+    { "start": 32.0, "text": "Pequeñas luciérnagas bailan muy despacito en la pradera." },
+    { "start": 40.5, "text": "Todo el bosque respira en silencio y en paz." },
+    { "start": 48.0, "text": "¿Escuchas qué tranquila está la noche?", "pitch": "+4Hz", "rate": "-12%" },
+    { "start": 54.0, "text": "Buenas noches, lunita. Es hora de descansar." }
+  ]
+}

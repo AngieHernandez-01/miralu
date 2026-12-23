@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miralú Video Studio — La gotita que viaja (60s)</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; background: #e3eff5; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+      canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const ctx = document.getElementById("stage").getContext("2d");
+      const W = 1280, H = 720, DURATION = 60;
+      const bgImg = new Image();
+      bgImg.src = "backgrounds/la-gotita-que-viaja-bg.jpg";
+      window.__miraluReady = new Promise((res) => {
+        if (bgImg.complete) res(true);
+        else { bgImg.onload = () => res(true); bgImg.onerror = () => res(true); }
+      });
+      const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * clamp(t);
+      const ease = (t) => { const x = clamp(t); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+      const seg = (t, s, e) => ease((t - s) / (e - s));
+
+      function drawCloud(x, y, scale, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#FFFDF9";
+        ctx.beginPath();
+        ctx.arc(-58, 12, 42, 0, Math.PI * 2);
+        ctx.arc(0, -10, 58, 0, Math.PI * 2);
+        ctx.arc(60, 12, 44, 0, Math.PI * 2);
+        ctx.arc(0, 22, 46, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawDrop(x, y, scale, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#6FA9C8";
+        ctx.beginPath();
+        ctx.moveTo(0, -28);
+        ctx.bezierCurveTo(22, 2, 22, 26, 0, 26);
+        ctx.bezierCurveTo(-22, 26, -22, 2, 0, -28);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,253,249,0.55)";
+        ctx.beginPath();
+        ctx.ellipse(-6, 5, 4, 8, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawFlower(x, y, bloom, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.strokeStyle = "#4F7B5E";
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 80);
+        ctx.quadraticCurveTo(-8, 35, 0, 0);
+        ctx.stroke();
+        const petalScale = lerp(0.55, 1.05, bloom);
+        for (let i = 0; i < 6; i++) {
+          ctx.save();
+          ctx.rotate((i * Math.PI) / 3);
+          ctx.scale(petalScale, petalScale);
+          ctx.fillStyle = "#FFFDF9";
+          ctx.beginPath();
+          ctx.ellipse(0, -24, 13, 20, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = "#F2C76B";
+        ctx.beginPath();
+        ctx.arc(0, 0, 14 * petalScale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSun(x, y, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(246, 210, 139, 0.28)";
+        ctx.beginPath(); ctx.arc(x, y, 92, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#F4CC72";
+        ctx.beginPath(); ctx.arc(x, y, 54, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCaption(text, alpha) {
+        if (!text || alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = "700 32px Nunito, system-ui, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const boxW = Math.min(W - 120, ctx.measureText(text).width + 72);
+        ctx.fillStyle = "rgba(255, 253, 249, 0.92)";
+        ctx.beginPath(); ctx.roundRect((W - boxW) / 2, H - 102, boxW, 68, 34); ctx.fill();
+        ctx.fillStyle = "#223029";
+        ctx.fillText(text, W / 2, H - 67);
+        ctx.restore();
+      }
+
+      function drawTitle(title, sub, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(255, 253, 249, 0.92)";
+        ctx.beginPath(); ctx.roundRect(W / 2 - 340, 84, 680, 140, 32); ctx.fill();
+        ctx.fillStyle = "#244F44"; ctx.font = "800 46px Nunito, system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(title, W / 2, 148);
+        ctx.fillStyle = "#6C7D74"; ctx.font = "700 24px Nunito, system-ui, sans-serif";
+        ctx.fillText(sub, W / 2, 194);
+        ctx.restore();
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        const time = clamp(t, 0, DURATION);
+        if (bgImg.complete && bgImg.naturalWidth > 0) {
+          const drift = lerp(1.0, 1.035, time / DURATION);
+          ctx.drawImage(bgImg, (W - W * drift) / 2, (H - H * drift) / 2, W * drift, H * drift);
+        } else {
+          ctx.fillStyle = "#DCEBF2";
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Cloud gently drifting across upper sky
+        const cloudX = lerp(380, 620, time / DURATION);
+        drawCloud(cloudX, 165 + Math.sin(time * 0.7) * 6, 1.25, 0.95);
+
+        // Warm sun rising at 37s
+        const sunAlpha = seg(time, 37, 41);
+        drawSun(1030, lerp(210, 155, sunAlpha), sunAlpha);
+
+        // Flower blooming after drop arrives (~22s)
+        const bloom = seg(time, 22, 28);
+        drawFlower(460, 490, bloom, 0.96);
+
+        // Raindrop journey: falls (13-22), flows along stream (30-38), rises as gentle mist (39-48)
+        if (time >= 13 && time < 24) {
+          const fallT = seg(time, 13.5, 22);
+          drawDrop(lerp(cloudX, 460, fallT), lerp(215, 470, fallT), 1.0, 1 - seg(time, 22, 24));
+        }
+        if (time >= 29.5 && time < 39.5) {
+          const streamT = seg(time, 30, 38.5);
+          drawDrop(lerp(480, 910, streamT), 540 + Math.sin(streamT * Math.PI * 2) * 14, 0.92, seg(time, 29.5, 31) * (1 - seg(time, 38, 39.5)));
+        }
+        if (time >= 39 && time < 50) {
+          const mistT = seg(time, 39.5, 48.5);
+          for (let i = 0; i < 3; i++) {
+            const off = i * 48;
+            ctx.save();
+            ctx.globalAlpha = (1 - mistT) * 0.55 * seg(time, 39, 41);
+            ctx.fillStyle = "#FFFDF9";
+            ctx.beginPath();
+            ctx.arc(840 + off + Math.sin(time + i) * 10, lerp(510, 200, mistT) + i * 18, 22 + i * 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        drawTitle("La gotita que viaja", "Pequeño Jardín · Capítulo 3", seg(time, 0.5, 2) * (1 - seg(time, 4.8, 6.2)));
+        if (time >= 6.5 && time < 13.5) drawCaption("Arriba en el cielo descansa una nube suave.", seg(time, 6.5, 8) * (1 - seg(time, 12.2, 13.5)));
+        else if (time >= 14 && time < 21.5) drawCaption("Una pequeña gotita cae despacito sobre el jardín.", seg(time, 14, 15.5) * (1 - seg(time, 20.2, 21.5)));
+        else if (time >= 22 && time < 30) drawCaption("Al llegar a la flor, le regala agua fresca para crecer.", seg(time, 22, 23.5) * (1 - seg(time, 28.5, 30)));
+        else if (time >= 30.5 && time < 38.5) drawCaption("Luego sigue su camino por el arroyo tranquilo.", seg(time, 30.5, 32) * (1 - seg(time, 37.2, 38.5)));
+        else if (time >= 39 && time < 47) drawCaption("Con el sol tibio, sube ligera hacia el cielo.", seg(time, 39, 40.5) * (1 - seg(time, 45.8, 47)));
+        else if (time >= 47.5 && time < 53) drawCaption("¿Viste cómo el agua siempre vuelve a viajar?", seg(time, 47.5, 48.8) * (1 - seg(time, 51.8, 53)));
+        else if (time >= 53.5) drawCaption("Ahora tú: observa el agua cuando te lavas las manos.", seg(time, 53.5, 55));
+      };
+
+      if (!window.location.search.includes("render=1")) {
+        let start = null;
+        const loop = (ts) => { if (start === null) start = ts; window.renderFrame(((ts - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+      } else { window.renderFrame(0); }
+    </script>
+  </body>
+</html>
