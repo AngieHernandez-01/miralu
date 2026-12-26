@@ -63,6 +63,21 @@ export const BUILTIN_AREA_FILTERS: readonly { id: "all" | BuiltinAreaGroup; labe
   { id: "art", label: "Arte y espacio" },
 ];
 
+export type BuiltinDifficulty = "easy" | "medium" | "advanced";
+
+export const BUILTIN_DIFFICULTY_FILTERS: readonly { id: "all" | BuiltinDifficulty; label: string }[] = [
+  { id: "all", label: "Todos los niveles" },
+  { id: "easy", label: "Fácil · 2–3" },
+  { id: "medium", label: "Medio · 3–4" },
+  { id: "advanced", label: "Avanzado · 4–6" },
+];
+
+export const BUILTIN_DIFFICULTY_LABELS: Readonly<Record<BuiltinDifficulty, string>> = {
+  easy: "Fácil",
+  medium: "Medio",
+  advanced: "Avanzado",
+};
+
 export interface BuiltinGameMetadata {
   id: BuiltinGameId;
   areaGroup: BuiltinAreaGroup;
@@ -70,6 +85,8 @@ export interface BuiltinGameMetadata {
   title: string;
   subtitle: string;
   badge: string;
+  difficulty: BuiltinDifficulty;
+  hasLevels?: boolean;
   tone: "terracotta" | "sage" | "sky" | "honey" | "plum";
 }
 
@@ -81,6 +98,8 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Libro de colorear",
     subtitle: "Colorea croquis con 1 toque o pinta con crayón, acuarela y sellos",
     badge: "5 croquis + hoja libre",
+    difficulty: "easy",
+    hasLevels: true,
     tone: "honey",
   },
   {
@@ -90,6 +109,8 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Tarjetas en 3 pasos",
     subtitle: "Aprende vocabulario real al estilo Montessori: nombrar, reconocer y recordar",
     badge: "12 colecciones · 3 pasos",
+    difficulty: "medium",
+    hasLevels: true,
     tone: "plum",
   },
   {
@@ -99,6 +120,8 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Ciclos de la naturaleza",
     subtitle: "Ordena cómo crecen las plantas, las mariposas y el agua",
     badge: "3 ciclos · 4 etapas",
+    difficulty: "medium",
+    hasLevels: true,
     tone: "sage",
   },
   {
@@ -108,6 +131,8 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Degradado de tonos",
     subtitle: "Ordena tablillas del mismo color del tono más claro al más oscuro",
     badge: "3 paletas · 4 y 5 tonos",
+    difficulty: "medium",
+    hasLevels: true,
     tone: "terracotta",
   },
   {
@@ -117,6 +142,8 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Campanas Montessori",
     subtitle: "Escucha notas suaves para emparejar sonidos o tocar libremente",
     badge: "Emparejar + tocar libre",
+    difficulty: "medium",
+    hasLevels: true,
     tone: "honey",
   },
   {
@@ -126,6 +153,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Respira con la nube",
     subtitle: "Acompaña a una nube suave con tres respiraciones a tu ritmo",
     badge: "3 respiraciones suaves",
+    difficulty: "easy",
     tone: "sky",
   },
   {
@@ -134,7 +162,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Sensorial · Clásico",
     title: "La Torre Rosa",
     subtitle: "Ordena bloques de madera del más grande al más pequeño",
-    badge: "2 niveles · 4 y 6 bloques",
+    badge: "3 niveles · 4, 6 y 8 bloques",
+    difficulty: "easy",
+    hasLevels: true,
     tone: "terracotta",
   },
   {
@@ -144,6 +174,8 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Letras y números de lija",
     subtitle: "Traza vocales y números gigantes con el dedo y voz guía",
     badge: "Vocales + 1 al 5",
+    difficulty: "medium",
+    hasLevels: true,
     tone: "plum",
   },
   {
@@ -153,6 +185,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "¿Dónde va cada cosa?",
     subtitle: "Ordena objetos cotidianos entre cocina, jardín y habitación",
     badge: "9 objetos · Orden diario",
+    difficulty: "easy",
     tone: "sage",
   },
   {
@@ -162,6 +195,8 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Contar con semillas",
     subtitle: "Asocia números con cantidades reales y haz primeras sumas",
     badge: "3 niveles · 1–10 y sumas",
+    difficulty: "medium",
+    hasLevels: true,
     tone: "sage",
   },
   {
@@ -171,6 +206,8 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Vocales y letras",
     subtitle: "Escucha y arrastra la letra inicial de cada palabra ilustrada",
     badge: "Vocales + consonantes",
+    difficulty: "medium",
+    hasLevels: true,
     tone: "plum",
   },
   {
@@ -180,6 +217,8 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Secuencias y patrones",
     subtitle: "Descubre el orden que se repite y completa la serie",
     badge: "3 niveles · AB, AAB, ABC",
+    difficulty: "advanced",
+    hasLevels: true,
     tone: "sky",
   },
   {
@@ -188,7 +227,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Memoria",
     title: "Memorama de naturaleza",
     subtitle: "Encuentra los pares iguales de tarjetas de madera",
-    badge: "3, 4 y 6 pares",
+    badge: "3 niveles · 3, 4 y 6 pares",
+    difficulty: "medium",
+    hasLevels: true,
     tone: "sage",
   },
   {
@@ -198,6 +239,8 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Rompecabezas de madera",
     subtitle: "Arrastra las piezas para armar ilustraciones completas",
     badge: "Mariposa · Jardín",
+    difficulty: "easy",
+    hasLevels: true,
     tone: "sky",
   },
   {
@@ -205,8 +248,10 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     areaGroup: "sensorial",
     area: "Sensorial",
     title: "Encaje de formas",
-    subtitle: "Arrastra figuras de madera hasta su silueta exacta",
-    badge: "3 niveles · 10 formas",
+    subtitle: "Encaja figuras en siluetas y arma dibujos en modo experto",
+    badge: "Fácil a Experto · Armar figuras",
+    difficulty: "easy",
+    hasLevels: true,
     tone: "terracotta",
   },
   {
@@ -215,7 +260,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Sensorial",
     title: "Clasificar colores",
     subtitle: "Arrastra cada ficha hacia su cuenco de color",
-    badge: "3 y 5 colores",
+    badge: "3 niveles · 3 y 5 colores",
+    difficulty: "easy",
+    hasLevels: true,
     tone: "terracotta",
   },
   {
@@ -225,6 +272,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "¿Flota o se hunde?",
     subtitle: "Observa con calma qué objetos flotan sobre el agua y cuáles bajan al fondo",
     badge: "6 objetos · Agua",
+    difficulty: "medium",
     tone: "sky",
   },
   {
@@ -234,6 +282,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Tierra, agua o aire",
     subtitle: "Clasifica animales y transportes en las tres bandejas clásicas",
     badge: "9 tarjetas · 3 medios",
+    difficulty: "medium",
     tone: "sage",
   },
   {
@@ -243,6 +292,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "¿Vivo o no vivo?",
     subtitle: "Distingue seres vivos que crecen de objetos cotidianos",
     badge: "8 tarjetas · Observación",
+    difficulty: "medium",
     tone: "sage",
   },
   {
@@ -252,6 +302,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Sonidos de la naturaleza",
     subtitle: "Escucha pistas suaves y descubre la lluvia, el viento o el pajarito",
     badge: "5 sonidos tranquilos",
+    difficulty: "easy",
     tone: "honey",
   },
   {
@@ -261,6 +312,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Ponemos la mesa",
     subtitle: "Coloca plato, vaso, cubiertos y servilleta sobre el mantel Montessori",
     badge: "5 utensilios · Autonomía",
+    difficulty: "easy",
     tone: "terracotta",
   },
   {
@@ -270,6 +322,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Las cuatro estaciones",
     subtitle: "Descubre flores, sol, hojas doradas y lluvia en cada estación del año",
     badge: "4 estaciones · 8 tarjetas",
+    difficulty: "medium",
     tone: "plum",
   },
   {
@@ -278,7 +331,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Matemáticas · Comparación",
     title: "Más, menos o igual",
     subtitle: "Compara dos bandejas de madera y descubre dónde hay mayor cantidad",
-    badge: "5 rondas · Sentido numérico",
+    badge: "3 niveles · Sentido numérico",
+    difficulty: "medium",
+    hasLevels: true,
     tone: "sage",
   },
   {
@@ -287,7 +342,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Matemáticas · Restas",
     title: "Quitar y contar",
     subtitle: "Resuelve primeras restas visuales con frutas y hojas del jardín",
-    badge: "4 historias · Restas suaves",
+    badge: "3 niveles · Restas suaves",
+    difficulty: "advanced",
+    hasLevels: true,
     tone: "honey",
   },
   {
@@ -295,8 +352,10 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     areaGroup: "math-logic",
     area: "Lógica · Atributos",
     title: "¿Cuál es diferente?",
-    subtitle: "Observa cuatro tarjetas y encuentra cuál pertenece a otro grupo",
-    badge: "4 grupos · Razonamiento",
+    subtitle: "Observa tarjetas y encuentra cuál pertenece a otro grupo",
+    badge: "3 niveles · Razonamiento",
+    difficulty: "medium",
+    hasLevels: true,
     tone: "sky",
   },
   {
@@ -305,7 +364,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Memoria visual",
     title: "¿Qué falta en la bandeja?",
     subtitle: "Observa los objetos Montessori, cubre la bandeja y recuerda cuál falta",
-    badge: "3 bandejas · Atención",
+    badge: "3 niveles · Atención",
+    difficulty: "advanced",
+    hasLevels: true,
     tone: "plum",
   },
   {
@@ -314,7 +375,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Lenguaje · Montessori",
     title: "Alfabeto móvil",
     subtitle: "Forma palabras reales con vocales azules y consonantes terracota",
-    badge: "6 palabras · Fonética",
+    badge: "3 niveles · 3 a 5 letras",
+    difficulty: "advanced",
+    hasLevels: true,
     tone: "terracotta",
   },
   {
@@ -324,6 +387,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Partes de la planta",
     subtitle: "Descubre qué hacen la raíz, el tallo, la hoja y la flor",
     badge: "4 partes · Botánica",
+    difficulty: "medium",
     tone: "sage",
   },
   {
@@ -333,6 +397,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "¿Dónde vive cada animal?",
     subtitle: "Acompaña a cada animal a su hogar: bosque, mar, granja o nido",
     badge: "8 animales · 4 hábitats",
+    difficulty: "easy",
     tone: "sky",
   },
   {
@@ -341,7 +406,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Visoespacial",
     title: "Sombras y siluetas",
     subtitle: "Observa el contorno de la sombra y encuentra la figura exacta",
-    badge: "6 siluetas · Percepción",
+    badge: "3 niveles · Percepción",
+    difficulty: "medium",
+    hasLevels: true,
     tone: "honey",
   },
   {
@@ -351,6 +418,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "El sistema solar",
     subtitle: "Descubre el Sol, la Tierra, la Luna, Saturno y las estrellas",
     badge: "5 astros · Espacio",
+    difficulty: "advanced",
     tone: "sky",
   },
   {
@@ -360,6 +428,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Las fases de la luna",
     subtitle: "Ordena el ciclo lunar desde luna nueva hasta cuarto menguante",
     badge: "4 fases · Ciclo lunar",
+    difficulty: "advanced",
     tone: "plum",
   },
   {
@@ -369,6 +438,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "¿Cómo come una planta?",
     subtitle: "Combina agua, luz del sol y aire limpio para ver florecer una planta",
     badge: "3 elementos · Fotosíntesis",
+    difficulty: "advanced",
     tone: "sage",
   },
   {
@@ -378,6 +448,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Metamorfosis: rana y mariposa",
     subtitle: "Ordena las cuatro etapas de transformación de la mariposa y la rana",
     badge: "2 ciclos · 4 etapas",
+    difficulty: "advanced",
     tone: "terracotta",
   },
   {
@@ -387,6 +458,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Pelo, plumas o escamas",
     subtitle: "Clasifica animales reales según cómo está protegido su cuerpo",
     badge: "9 animales · 3 grupos",
+    difficulty: "medium",
     tone: "honey",
   },
   {
@@ -396,6 +468,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Tesoros de la Tierra",
     subtitle: "Explora montañas, ríos, nubes y bosques de nuestro planeta",
     badge: "4 esferas · 8 tesoros",
+    difficulty: "advanced",
     tone: "sky",
   },
   {
@@ -405,6 +478,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Nuestro cuerpo",
     subtitle: "Descubre qué hacen los ojos, los oídos, las manos, la nariz y el corazón",
     badge: "5 partes · Cuidado",
+    difficulty: "easy",
     tone: "terracotta",
   },
   {
@@ -414,6 +488,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Los cinco sentidos",
     subtitle: "Relaciona vista, oído, olfato, gusto y tacto con experiencias reales",
     badge: "5 sentidos · Exploración",
+    difficulty: "easy",
     tone: "honey",
   },
   {
@@ -423,6 +498,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Mi plato de colores",
     subtitle: "Arma una merienda equilibrada con fruta, verdura, cereal y agua fresca",
     badge: "4 grupos · Salud",
+    difficulty: "easy",
     tone: "sage",
   },
   {
@@ -432,6 +508,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Palabras que riman",
     subtitle: "Escucha el sonido final y une rimas suaves como gato-pato o sol-caracol",
     badge: "4 rimas · Fonética",
+    difficulty: "advanced",
     tone: "plum",
   },
   {
@@ -441,6 +518,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Simetría en la naturaleza",
     subtitle: "Completa formas espejo observando mariposas, flores, hojas y estrellas",
     badge: "4 espejos · Simetría",
+    difficulty: "medium",
     tone: "sky",
   },
   {
@@ -450,6 +528,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Mi día en orden",
     subtitle: "Ordena los momentos tranquilos del día desde despertar hasta dormir",
     badge: "4 momentos · Rutina",
+    difficulty: "easy",
     tone: "honey",
   },
 ];

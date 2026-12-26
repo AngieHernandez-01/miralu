@@ -49,8 +49,11 @@ import {
 } from "@phosphor-icons/react";
 import {
   BUILTIN_AREA_FILTERS,
+  BUILTIN_DIFFICULTY_FILTERS,
+  BUILTIN_DIFFICULTY_LABELS,
   MONTESSORI_GAME_CATALOG,
   type BuiltinAreaGroup,
+  type BuiltinDifficulty,
   type BuiltinGameId,
   type FamilyGame,
 } from "../games-repository";
@@ -302,15 +305,17 @@ export function MontessoriHub({
   const [activeBuiltinId, setActiveBuiltinId] = useState<BuiltinGameId | null>(null);
   const [activeFamilyGameId, setActiveFamilyGameId] = useState<string | null>(null);
   const [areaFilter, setAreaFilter] = useState<AreaFilterId>("all");
+  const [difficultyFilter, setDifficultyFilter] = useState<"all" | BuiltinDifficulty>("all");
 
   const enabledBuiltins = enabledBuiltinIds
     ? MONTESSORI_GAME_CATALOG.filter((card) => enabledBuiltinIds.includes(card.id))
     : MONTESSORI_GAME_CATALOG;
 
-  const visibleBuiltins =
-    areaFilter === "all"
-      ? enabledBuiltins
-      : enabledBuiltins.filter((card) => card.areaGroup === areaFilter);
+  const visibleBuiltins = enabledBuiltins.filter((card) => {
+    if (areaFilter !== "all" && card.areaGroup !== areaFilter) return false;
+    if (difficultyFilter !== "all" && card.difficulty !== difficultyFilter) return false;
+    return true;
+  });
 
   const activeFamilyGame = familyGames.find((g) => g.id === activeFamilyGameId) ?? null;
 
@@ -437,6 +442,20 @@ export function MontessoriHub({
             ))}
           </div>
 
+          <div className="montessori-area-filters montessori-difficulty-filters" role="group" aria-label="Nivel de dificultad">
+            {BUILTIN_DIFFICULTY_FILTERS.map((diff) => (
+              <button
+                key={diff.id}
+                type="button"
+                className={`montessori-filter-pill${difficultyFilter === diff.id ? " montessori-filter-pill--active" : ""}`}
+                aria-pressed={difficultyFilter === diff.id}
+                onClick={() => setDifficultyFilter(diff.id)}
+              >
+                {diff.label}
+              </button>
+            ))}
+          </div>
+
           <HorizontalShelf ariaLabel="Actividades Montessori">
             <ul className="montessori-cards-grid shelf-list">
               {visibleBuiltins.map((card) => {
@@ -459,7 +478,12 @@ export function MontessoriHub({
                     </div>
                     <span className="montessori-card-title">{card.title}</span>
                     <span className="montessori-card-subtitle">{card.subtitle}</span>
-                    <span className="montessori-card-badge">{card.badge}</span>
+                    <div className="montessori-card-badges">
+                      <span className={`difficulty-pill difficulty-pill--${card.difficulty}`}>
+                        {BUILTIN_DIFFICULTY_LABELS[card.difficulty]}
+                      </span>
+                      <span className="montessori-card-badge">{card.badge}</span>
+                    </div>
                   </button>
                 </li>
               );

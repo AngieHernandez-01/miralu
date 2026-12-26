@@ -54,8 +54,11 @@ import {
 import type { CatalogItem } from "../catalog-repository";
 import {
   BUILTIN_AREA_FILTERS,
+  BUILTIN_DIFFICULTY_FILTERS,
+  BUILTIN_DIFFICULTY_LABELS,
   MONTESSORI_GAME_CATALOG,
   type BuiltinAreaGroup,
+  type BuiltinDifficulty,
   type BuiltinGameId,
   type FamilyGame,
   type FamilyGameKind,
@@ -169,6 +172,7 @@ export function AdultGamesCatalog({
   const [gameToDelete, setGameToDelete] = useState<FamilyGame | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [areaFilter, setAreaFilter] = useState<"all" | BuiltinAreaGroup>("all");
+  const [difficultyFilter, setDifficultyFilter] = useState<"all" | BuiltinDifficulty>("all");
   const [kindFilter, setKindFilter] = useState<"all" | FamilyGameKind>("all");
 
   const showGames = view === "all" || view === "games";
@@ -193,6 +197,7 @@ export function AdultGamesCatalog({
 
   const filteredBuiltinGames = MONTESSORI_GAME_CATALOG.filter((game) => {
     if (areaFilter !== "all" && game.areaGroup !== areaFilter) return false;
+    if (difficultyFilter !== "all" && game.difficulty !== difficultyFilter) return false;
     if (!normalizedQuery) return true;
     return (
       game.title.toLowerCase().includes(normalizedQuery) ||
@@ -536,6 +541,20 @@ export function AdultGamesCatalog({
           </div>
         </div>
 
+        <div className="filter-bar montessori-difficulty-filters" role="group" aria-label="Filtrar actividades por dificultad">
+          {BUILTIN_DIFFICULTY_FILTERS.map((diff) => (
+            <button
+              key={diff.id}
+              type="button"
+              className={`category-pill${difficultyFilter === diff.id ? " category-pill--active" : ""}`}
+              aria-pressed={difficultyFilter === diff.id}
+              onClick={() => setDifficultyFilter(diff.id)}
+            >
+              {diff.label}
+            </button>
+          ))}
+        </div>
+
         {filteredBuiltinGames.length === 0 ? (
           <p className="empty-state">No encontramos actividades con esa búsqueda.</p>
         ) : (
@@ -563,7 +582,13 @@ export function AdultGamesCatalog({
                 </div>
 
                 <p className="builtin-game-desc">{game.subtitle}</p>
-                <span className="builtin-game-badge">{game.badge}</span>
+                <div className="builtin-game-badges">
+                  <span className={`difficulty-pill difficulty-pill--${game.difficulty}`}>
+                    {BUILTIN_DIFFICULTY_LABELS[game.difficulty]}
+                    {game.hasLevels ? " · Progresivo" : ""}
+                  </span>
+                  <span className="builtin-game-badge">{game.badge}</span>
+                </div>
 
                 <div className="builtin-game-footer">
                   <button

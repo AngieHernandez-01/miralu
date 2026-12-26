@@ -252,8 +252,259 @@ export const SHADOW_MATCH_ITEMS: readonly ShadowMatchItem[] = [
   { id: "turtle", label: "Tortuga", emoji: "🐢" },
 ];
 
+export interface ShadowMatchLevel {
+  index: number;
+  title: string;
+  hideLabels: boolean;
+  items: readonly ShadowMatchItem[];
+}
+
+export const SHADOW_MATCH_LEVELS: readonly ShadowMatchLevel[] = [
+  {
+    index: 0,
+    title: "Fácil · 3 sombras",
+    hideLabels: false,
+    items: SHADOW_MATCH_ITEMS.slice(0, 3),
+  },
+  {
+    index: 1,
+    title: "Medio · 4 siluetas",
+    hideLabels: true,
+    items: SHADOW_MATCH_ITEMS.slice(0, 4),
+  },
+  {
+    index: 2,
+    title: "Avanzado · 6 siluetas",
+    hideLabels: true,
+    items: SHADOW_MATCH_ITEMS,
+  },
+];
+
+export interface TrayMemoryLevel {
+  index: number;
+  title: string;
+  rounds: readonly TrayMemoryRound[];
+}
+
+export const TRAY_MEMORY_LEVELS: readonly TrayMemoryLevel[] = [
+  {
+    index: 0,
+    title: "Fácil · 3 objetos",
+    rounds: [
+      TRAY_MEMORY_ROUNDS[0],
+      {
+        id: "tm-e2",
+        items: [
+          { id: "sun", label: "Sol", emoji: "☀️" },
+          { id: "cloud", label: "Nube", emoji: "☁️" },
+          { id: "moon", label: "Luna", emoji: "🌙" },
+        ],
+        missingId: "moon",
+      },
+    ],
+  },
+  {
+    index: 1,
+    title: "Medio · 4 objetos",
+    rounds: [TRAY_MEMORY_ROUNDS[1], TRAY_MEMORY_ROUNDS[2]],
+  },
+  {
+    index: 2,
+    title: "Avanzado · 6 objetos",
+    rounds: [
+      {
+        id: "tm-a1",
+        items: [
+          { id: "leaf", label: "Hoja", emoji: "🍃" },
+          { id: "stone", label: "Piedra", emoji: "🪨" },
+          { id: "flower", label: "Flor", emoji: "🌸" },
+          { id: "bee", label: "Abeja", emoji: "🐝" },
+          { id: "snail", label: "Caracol", emoji: "🐌" },
+          { id: "butterfly", label: "Mariposa", emoji: "🦋" },
+        ],
+        missingId: "bee",
+      },
+      {
+        id: "tm-a2",
+        items: [
+          { id: "apple", label: "Manzana", emoji: "🍎" },
+          { id: "banana", label: "Banano", emoji: "🍌" },
+          { id: "spoon", label: "Cuchara", emoji: "🥄" },
+          { id: "cup", label: "Vaso", emoji: "🥛" },
+          { id: "book", label: "Libro", emoji: "📖" },
+          { id: "bread", label: "Pan", emoji: "🍞" },
+        ],
+        missingId: "cup",
+      },
+    ],
+  },
+];
+
+export interface OddOneLevel {
+  index: number;
+  title: string;
+  hidePromptHint: boolean;
+  rounds: readonly OddOneRound[];
+}
+
+export const ODD_ONE_LEVELS: readonly OddOneLevel[] = [
+  {
+    index: 0,
+    title: "Fácil · Con pista",
+    hidePromptHint: false,
+    rounds: ODD_ONE_ROUNDS.slice(0, 2),
+  },
+  {
+    index: 1,
+    title: "Medio · 4 grupos",
+    hidePromptHint: false,
+    rounds: ODD_ONE_ROUNDS,
+  },
+  {
+    index: 2,
+    title: "Avanzado · Sin pista",
+    hidePromptHint: true,
+    rounds: [
+      ...ODD_ONE_ROUNDS.slice(2),
+      {
+        id: "o5",
+        prompt: "Tres sirven para comer y uno es del jardín. ¿Cuál es diferente?",
+        reason: "La flor crece en el jardín, no es un utensilio de cocina.",
+        oddId: "flower",
+        items: [
+          { id: "spoon", label: "Cuchara", emoji: "🥄" },
+          { id: "bowl", label: "Tazón", emoji: "🥣" },
+          { id: "cup", label: "Vaso", emoji: "🥛" },
+          { id: "flower", label: "Flor", emoji: "🌸" },
+        ],
+      },
+    ],
+  },
+];
+
+export interface MoreLessLevel {
+  index: number;
+  title: string;
+  hideCountNumbers: boolean;
+  rounds: readonly CompareRound[];
+}
+
+const ADVANCED_COMPARE_ROUNDS: readonly CompareRound[] = [
+  { id: "ca1", emoji: "🍃", itemName: "hojitas", leftCount: 6, rightCount: 5, answer: "left" },
+  { id: "ca2", emoji: "🍓", itemName: "fresas", leftCount: 5, rightCount: 7, answer: "right" },
+  { id: "ca3", emoji: "🪨", itemName: "piedritas", leftCount: 6, rightCount: 6, answer: "equal" },
+  { id: "ca4", emoji: "🌻", itemName: "girasoles", leftCount: 8, rightCount: 7, answer: "left" },
+];
+
+export const MORE_LESS_LEVELS: readonly MoreLessLevel[] = [
+  {
+    index: 0,
+    title: "Fácil · Hasta 4",
+    hideCountNumbers: false,
+    rounds: [MORE_LESS_ROUNDS[0], MORE_LESS_ROUNDS[2], MORE_LESS_ROUNDS[4]],
+  },
+  {
+    index: 1,
+    title: "Medio · Hasta 5",
+    hideCountNumbers: false,
+    rounds: MORE_LESS_ROUNDS,
+  },
+  {
+    index: 2,
+    title: "Avanzado · Sin número",
+    hideCountNumbers: true,
+    rounds: ADVANCED_COMPARE_ROUNDS,
+  },
+];
+
+export interface SubtractionLevel {
+  index: number;
+  title: string;
+  rounds: readonly SubtractionRound[];
+}
+
+const ADVANCED_SUBTRACTION_ROUNDS: readonly SubtractionRound[] = [
+  {
+    id: "sa1",
+    emoji: "🌻",
+    story: "Había 7 flores y regalamos 3 a la abuela. ¿Cuántas quedan?",
+    start: 7,
+    takeAway: 3,
+    options: [3, 4, 5],
+  },
+  {
+    id: "sa2",
+    emoji: "🍎",
+    story: "Había 8 manzanas y compartimos 3 en la merienda. ¿Cuántas quedan?",
+    start: 8,
+    takeAway: 3,
+    options: [4, 5, 6],
+  },
+  {
+    id: "sa3",
+    emoji: "🪨",
+    story: "Había 9 piedritas en la bandeja y guardamos 4. ¿Cuántas quedan?",
+    start: 9,
+    takeAway: 4,
+    options: [4, 5, 6],
+  },
+];
+
+export const SUBTRACTION_LEVELS: readonly SubtractionLevel[] = [
+  {
+    index: 0,
+    title: "Fácil · Hasta 4",
+    rounds: [SUBTRACTION_ROUNDS[2], SUBTRACTION_ROUNDS[0]],
+  },
+  {
+    index: 1,
+    title: "Medio · Hasta 6",
+    rounds: SUBTRACTION_ROUNDS,
+  },
+  {
+    index: 2,
+    title: "Avanzado · Hasta 9",
+    rounds: ADVANCED_SUBTRACTION_ROUNDS,
+  },
+];
+
+export interface MovableAlphabetLevel {
+  index: number;
+  title: string;
+  words: readonly MovableWord[];
+}
+
+const ADVANCED_MOVABLE_WORDS: readonly MovableWord[] = [
+  { id: "w-arbol", word: "ARBOL", emoji: "🌳", hint: "Tiene raíces, tronco y muchas hojas verdes.", letterPool: ["A", "R", "B", "O", "L", "E", "S"] },
+  { id: "w-abeja", word: "ABEJA", emoji: "🐝", hint: "Vuela de flor en flor haciendo miel.", letterPool: ["A", "B", "E", "J", "A", "O", "M"] },
+  { id: "w-playa", word: "PLAYA", emoji: "🏖️", hint: "Arena tibia junto a las olas del mar.", letterPool: ["P", "L", "A", "Y", "A", "I", "R"] },
+];
+
+export const MOVABLE_ALPHABET_LEVELS: readonly MovableAlphabetLevel[] = [
+  {
+    index: 0,
+    title: "Fácil · 3 letras",
+    words: MOVABLE_ALPHABET_WORDS.slice(0, 4),
+  },
+  {
+    index: 1,
+    title: "Medio · 4 letras",
+    words: MOVABLE_ALPHABET_WORDS.slice(4),
+  },
+  {
+    index: 2,
+    title: "Avanzado · 5 letras",
+    words: ADVANCED_MOVABLE_WORDS,
+  },
+];
+
+const ALL_COMPARE_ROUNDS: readonly CompareRound[] = [
+  ...MORE_LESS_ROUNDS,
+  ...ADVANCED_COMPARE_ROUNDS,
+];
+
 export function isCorrectComparison(roundId: string, answer: CompareAnswer): boolean {
-  const r = MORE_LESS_ROUNDS.find((item) => item.id === roundId);
+  const r = ALL_COMPARE_ROUNDS.find((item) => item.id === roundId);
   return r !== undefined && r.answer === answer;
 }
 
