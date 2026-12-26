@@ -131,7 +131,10 @@ function countLabel(game: FamilyGame): string {
   return `${game.items.length} fichas`;
 }
 
+export type GamesCatalogView = "all" | "activities" | "games";
+
 export interface AdultGamesCatalogProps {
+  view?: GamesCatalogView;
   profiles: readonly LocalProfile[];
   selectedProfile: LocalProfile;
   videos: readonly CatalogItem[];
@@ -147,6 +150,7 @@ export interface AdultGamesCatalogProps {
 }
 
 export function AdultGamesCatalog({
+  view = "all",
   profiles,
   selectedProfile,
   videos,
@@ -166,6 +170,9 @@ export function AdultGamesCatalog({
   const [searchQuery, setSearchQuery] = useState("");
   const [areaFilter, setAreaFilter] = useState<"all" | BuiltinAreaGroup>("all");
   const [kindFilter, setKindFilter] = useState<"all" | FamilyGameKind>("all");
+
+  const showGames = view === "all" || view === "games";
+  const showActivities = view === "all" || view === "activities";
 
   const enabledSet = new Set(enabledBuiltinIds);
   const approvedFamilyCount = familyGames.filter((g) =>
@@ -209,15 +216,35 @@ export function AdultGamesCatalog({
     setEditingGame(null);
   }
 
+  const pageKicker =
+    view === "activities"
+      ? "Actividades Montessori"
+      : view === "games"
+        ? "Taller de juegos familiares"
+        : "Juegos y actividades";
+  const pageTitle =
+    view === "activities"
+      ? `Actividades para ${selectedProfile.label}`
+      : `Juegos para ${selectedProfile.label}`;
+  const pageLead =
+    view === "activities"
+      ? `Filtra por área, prueba cada actividad Montessori y decide cuáles verá ${selectedProfile.label} en el modo niño.`
+      : view === "games"
+        ? `Crea juegos de preguntas, parejas o canastas para tu familia y activa los que prefieras para ${selectedProfile.label}.`
+        : `Aquí puedes crear tus propios juegos de preguntas, parejas o canastas, y probar o elegir qué actividades Montessori verá ${selectedProfile.label} en el modo niño.`;
+  const switcherSummary =
+    view === "activities"
+      ? `${enabledBuiltinIds.length} de ${MONTESSORI_GAME_CATALOG.length} activas`
+      : view === "games"
+        ? `${approvedFamilyCount} ${approvedFamilyCount === 1 ? "juego activo" : "juegos activos"}`
+        : `${approvedFamilyCount} familiares · ${enabledBuiltinIds.length} Montessori activos`;
+
   return (
     <section className="adult-page" aria-labelledby="games-page-title">
       <div className="page-header">
-        <p className="page-kicker">Juegos y actividades</p>
-        <h2 id="games-page-title">Juegos para {selectedProfile.label}</h2>
-        <p className="page-lead">
-          Aquí puedes crear tus propios juegos de preguntas, parejas o canastas, y probar o elegir
-          qué actividades Montessori verá {selectedProfile.label} en el modo niño.
-        </p>
+        <p className="page-kicker">{pageKicker}</p>
+        <h2 id="games-page-title">{pageTitle}</h2>
+        <p className="page-lead">{pageLead}</p>
       </div>
 
       {/* Clear "Seleccionar perfil" section */}
@@ -225,12 +252,17 @@ export function AdultGamesCatalog({
         profiles={profiles}
         selectedProfileId={selectedProfile.id}
         title="Seleccionar perfil"
-        subtitle="Elige qué niño o niña verá los juegos que actives abajo."
-        summary={`${approvedFamilyCount} familiares · ${enabledBuiltinIds.length} Montessori activos`}
+        subtitle={
+          view === "activities"
+            ? "Elige qué niño o niña verá las actividades Montessori que actives abajo."
+            : "Elige qué niño o niña verá los juegos que actives abajo."
+        }
+        summary={switcherSummary}
         onSelectProfile={onSelectProfile}
       />
 
       {/* SECTION 1: CREATE YOUR OWN GAME */}
+      {showGames && (
       <div className="games-section-block">
         <div className="games-section-head">
           <div>
@@ -293,9 +325,10 @@ export function AdultGamesCatalog({
           </div>
         </HorizontalShelf>
       </div>
+      )}
 
       {/* Inline creator when opened */}
-      {creatorKind && (
+      {showGames && creatorKind && (
         <Suspense fallback={<p className="empty-state">Cargando taller de juegos...</p>}>
           <FamilyGameCreator
             initialKind={creatorKind}
@@ -313,6 +346,7 @@ export function AdultGamesCatalog({
       )}
 
       {/* SECTION 2: FAMILY GAMES LIST */}
+      {showGames && (
       <div className="games-section-block">
         <div className="games-section-head">
           <div>
@@ -449,32 +483,57 @@ export function AdultGamesCatalog({
         </HorizontalShelf>
         )}
       </div>
+      )}
 
       {/* SECTION 3: BUILT-IN MONTESSORI ACTIVITIES WITH PREVIEW */}
+      {showActivities && (
       <div className="games-section-block">
         <div className="games-section-head">
           <div>
             <h3>Actividades Montessori incluidas ({filteredBuiltinGames.length})</h3>
             <p className="games-section-desc">
-              Son juegos educativos tranquilos que ya vienen listos en Miralú (sin anuncios ni
-              puntajes). Filtra por área, toca «Probar» o usa el interruptor para mostrarlo u
-              ocultarlo a {selectedProfile.label}.
+              Son actividades educativas tranquilas que ya vienen listas en Miralú (sin anuncios ni
+              puntajes). Filtra por área, toca «Probar» o usa el interruptor para mostrarla u
+              ocultarla a {selectedProfile.label}.
             </p>
           </div>
         </div>
 
-        <div className="filter-bar" role="group" aria-label="Filtrar actividades Montessori por área">
-          {BUILTIN_AREA_FILTERS.map((area) => (
-            <button
-              key={area.id}
-              type="button"
-              className={`category-pill${areaFilter === area.id ? " category-pill--active" : ""}`}
-              aria-pressed={areaFilter === area.id}
-              onClick={() => setAreaFilter(area.id)}
-            >
-              {area.label}
-            </button>
-          ))}
+        <div className="catalog-search-row">
+          <div className="filter-bar montessori-area-filters" role="group" aria-label="Filtrar actividades Montessori por área">
+            {BUILTIN_AREA_FILTERS.map((area) => (
+              <button
+                key={area.id}
+                type="button"
+                className={`category-pill${areaFilter === area.id ? " category-pill--active" : ""}`}
+                aria-pressed={areaFilter === area.id}
+                onClick={() => setAreaFilter(area.id)}
+              >
+                {area.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="adult-search-box">
+            <MagnifyingGlass size={16} weight="bold" className="adult-search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Buscar actividad, astronomía, restas..."
+              aria-label="Buscar actividades Montessori"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.currentTarget.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="adult-search-clear"
+                aria-label="Limpiar búsqueda de actividades"
+                onClick={() => setSearchQuery("")}
+              >
+                <X size={14} weight="bold" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
 
         {filteredBuiltinGames.length === 0 ? (
@@ -539,6 +598,7 @@ export function AdultGamesCatalog({
         </HorizontalShelf>
         )}
       </div>
+      )}
 
       {gameToDelete && (
         <CalmModal

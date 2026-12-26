@@ -189,4 +189,25 @@ describe("local approval library UI", () => {
     expect(markup).toContain("Vincular dispositivo");
     expect(markup).toContain("Dispositivos vinculados");
   });
+
+  it("unifies Videos, Actividades, and Juegos inside Catálogo and removes standalone Juegos nav", () => {
+    const videosMarkup = renderToStaticMarkup(
+      createElement(App, {
+        repository: memoryRepository(),
+        initialAdultSection: "videos",
+        initialCatalogTab: "videos",
+      }),
+    );
+
+    const sidebarNav =
+      videosMarkup.match(/<nav class="sidebar-nav"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    expect(sidebarNav).toContain("Catálogo");
+    expect(sidebarNav).not.toContain("Juegos");
+
+    const catalogTabs =
+      videosMarkup.match(/aria-label="Divisiones del catálogo"[\s\S]*?<\/div>/)?.[0] ?? "";
+    expect(catalogTabs).toContain("Videos");
+    expect(catalogTabs).toContain("Actividades");
+    expect(catalogTabs).toContain("Juegos");
+  });
 });

@@ -3504,18 +3504,111 @@
   max-width: 68ch;
 }
 
+/* Unified Catalog division switcher (Videos · Actividades · Juegos) */
+.catalog-unified-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.catalog-division-bar {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  align-self: flex-start;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface-soft);
+  max-width: 100%;
+}
+
+.catalog-division-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.5rem 1.05rem;
+  border-radius: 13px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.94rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.catalog-division-tab:hover {
+  color: var(--ink);
+  background: rgba(255, 253, 249, 0.65);
+}
+
+[data-theme="dark"] .catalog-division-tab:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.catalog-division-tab--active {
+  border-color: var(--border);
+  background: var(--bg-surface);
+  color: var(--forest);
+  box-shadow: 0 4px 12px -6px rgba(34, 48, 41, 0.22);
+}
+
+.catalog-division-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--bg-sage);
+  color: var(--forest);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.catalog-division-tab:not(.catalog-division-tab--active) .catalog-division-count {
+  background: rgba(100, 118, 108, 0.14);
+  color: var(--ink-muted);
+}
+
 @media (max-width: 720px) {
+  .catalog-division-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    align-self: stretch;
+    gap: 0.25rem;
+    padding: 0.3rem;
+  }
+
+  .catalog-division-tab {
+    flex-direction: column;
+    gap: 0.15rem;
+    min-height: 52px;
+    padding: 0.4rem 0.25rem;
+    font-size: 0.78rem;
+  }
+
+  .catalog-division-count {
+    font-size: 0.68rem;
+    padding: 0.05rem 0.38rem;
+  }
+
   .app-content {
     padding: 1.15rem 1rem calc(5.8rem + env(safe-area-inset-bottom));
   }
 
-  /* Clean single-row 5-tab native-feeling bottom navigation */
+  /* Clean single-row 4-tab native-feeling bottom navigation */
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: center;
-    gap: 0.2rem;
-    padding: 0.45rem 0.4rem calc(0.5rem + env(safe-area-inset-bottom));
+    gap: 0.25rem;
+    padding: 0.45rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
     background: rgba(255, 253, 249, 0.96);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--border);
