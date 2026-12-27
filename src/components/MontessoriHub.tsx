@@ -1,8 +1,11 @@
 import { lazy, Suspense, useState } from "react";
 import {
   ArrowLeft,
+  ArrowsLeftRight,
   Basket,
+  BellRinging,
   BellSimple,
+  BookOpen,
   BookOpenText,
   BowlFood,
   Brain,
@@ -16,10 +19,14 @@ import {
   Eye,
   EyeClosed,
   Feather,
+  FishSimple,
   FlipHorizontal,
+  Flower,
   FlowerLotus,
   ForkKnife,
   GlobeHemisphereWest,
+  GridFour,
+  Hand,
   Heart,
   HouseLine,
   Leaf,
@@ -37,15 +44,22 @@ import {
   PencilLine,
   Planet,
   Plant,
+  PlusCircle,
+  PottedPlant,
   PuzzlePiece,
+  Ruler,
   Scales,
   Shapes,
+  Smiley,
+  SquaresFour,
   Stack,
   Sun,
   SunHorizon,
   Swatches,
   TextAa,
   TextColumns,
+  Tree,
+  Umbrella,
 } from "@phosphor-icons/react";
 import {
   BUILTIN_AREA_FILTERS,
@@ -190,6 +204,60 @@ const SymmetryArtGame = lazy(() =>
 const DayRoutineGame = lazy(() =>
   import("./montessori/DayRoutineGame").then((m) => ({ default: m.DayRoutineGame })),
 );
+const NumberRodsGame = lazy(() =>
+  import("./montessori/NumberRodsGame").then((m) => ({ default: m.NumberRodsGame })),
+);
+const GoldenBeadsGame = lazy(() =>
+  import("./montessori/GoldenBeadsGame").then((m) => ({ default: m.GoldenBeadsGame })),
+);
+const AppleAdditionGame = lazy(() =>
+  import("./montessori/AppleAdditionGame").then((m) => ({ default: m.AppleAdditionGame })),
+);
+const StorySequenceGame = lazy(() =>
+  import("./montessori/StorySequenceGame").then((m) => ({ default: m.StorySequenceGame })),
+);
+const SizeWeightSortGame = lazy(() =>
+  import("./montessori/SizeWeightSortGame").then((m) => ({ default: m.SizeWeightSortGame })),
+);
+const FoodChainGame = lazy(() =>
+  import("./montessori/FoodChainGame").then((m) => ({ default: m.FoodChainGame })),
+);
+const VertebratesGame = lazy(() =>
+  import("./montessori/VertebratesGame").then((m) => ({ default: m.VertebratesGame })),
+);
+const PlanetOrderGame = lazy(() =>
+  import("./montessori/PlanetOrderGame").then((m) => ({ default: m.PlanetOrderGame })),
+);
+const WaterCycleGame = lazy(() =>
+  import("./montessori/WaterCycleGame").then((m) => ({ default: m.WaterCycleGame })),
+);
+const TreeFlowerPartsGame = lazy(() =>
+  import("./montessori/TreeFlowerPartsGame").then((m) => ({ default: m.TreeFlowerPartsGame })),
+);
+const GentleSyllablesGame = lazy(() =>
+  import("./montessori/GentleSyllablesGame").then((m) => ({ default: m.GentleSyllablesGame })),
+);
+const BellEchoGame = lazy(() =>
+  import("./montessori/BellEchoGame").then((m) => ({ default: m.BellEchoGame })),
+);
+const WorldTexturesGame = lazy(() =>
+  import("./montessori/WorldTexturesGame").then((m) => ({ default: m.WorldTexturesGame })),
+);
+const OppositesGame = lazy(() =>
+  import("./montessori/OppositesGame").then((m) => ({ default: m.OppositesGame })),
+);
+const WeatherDressGame = lazy(() =>
+  import("./montessori/WeatherDressGame").then((m) => ({ default: m.WeatherDressGame })),
+);
+const PlantCareGame = lazy(() =>
+  import("./montessori/PlantCareGame").then((m) => ({ default: m.PlantCareGame })),
+);
+const WoodenMosaicGame = lazy(() =>
+  import("./montessori/WoodenMosaicGame").then((m) => ({ default: m.WoodenMosaicGame })),
+);
+const EmotionsCornerGame = lazy(() =>
+  import("./montessori/EmotionsCornerGame").then((m) => ({ default: m.EmotionsCornerGame })),
+);
 
 type AreaFilterId = "all" | BuiltinAreaGroup;
 
@@ -238,6 +306,24 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "rhyming-words": MusicNotes,
   "symmetry-art": FlipHorizontal,
   "day-routine": ClockAfternoon,
+  "number-rods": Ruler,
+  "golden-beads": SquaresFour,
+  "apple-addition": PlusCircle,
+  "story-sequence": BookOpen,
+  "size-weight-sort": Scales,
+  "food-chain": Flower,
+  "vertebrates-sort": FishSimple,
+  "planet-order": Planet,
+  "water-cycle": Drop,
+  "tree-flower-parts": Tree,
+  "gentle-syllables": TextAa,
+  "bell-echo": BellRinging,
+  "world-textures": Hand,
+  "illustrated-opposites": ArrowsLeftRight,
+  "weather-dress": Umbrella,
+  "plant-care": PottedPlant,
+  "wooden-mosaic": GridFour,
+  "emotions-corner": Smiley,
 };
 
 export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId }) {
@@ -285,6 +371,24 @@ export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId })
       {gameId === "rhyming-words" && <RhymingWordsGame />}
       {gameId === "symmetry-art" && <SymmetryArtGame />}
       {gameId === "day-routine" && <DayRoutineGame />}
+      {gameId === "number-rods" && <NumberRodsGame />}
+      {gameId === "golden-beads" && <GoldenBeadsGame />}
+      {gameId === "apple-addition" && <AppleAdditionGame />}
+      {gameId === "story-sequence" && <StorySequenceGame />}
+      {gameId === "size-weight-sort" && <SizeWeightSortGame />}
+      {gameId === "food-chain" && <FoodChainGame />}
+      {gameId === "vertebrates-sort" && <VertebratesGame />}
+      {gameId === "planet-order" && <PlanetOrderGame />}
+      {gameId === "water-cycle" && <WaterCycleGame />}
+      {gameId === "tree-flower-parts" && <TreeFlowerPartsGame />}
+      {gameId === "gentle-syllables" && <GentleSyllablesGame />}
+      {gameId === "bell-echo" && <BellEchoGame />}
+      {gameId === "world-textures" && <WorldTexturesGame />}
+      {gameId === "illustrated-opposites" && <OppositesGame />}
+      {gameId === "weather-dress" && <WeatherDressGame />}
+      {gameId === "plant-care" && <PlantCareGame />}
+      {gameId === "wooden-mosaic" && <WoodenMosaicGame />}
+      {gameId === "emotions-corner" && <EmotionsCornerGame />}
     </Suspense>
   );
 }

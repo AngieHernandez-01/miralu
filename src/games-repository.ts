@@ -43,7 +43,25 @@ export type BuiltinGameId =
   | "healthy-plate"
   | "rhyming-words"
   | "symmetry-art"
-  | "day-routine";
+  | "day-routine"
+  | "number-rods"
+  | "golden-beads"
+  | "apple-addition"
+  | "story-sequence"
+  | "size-weight-sort"
+  | "food-chain"
+  | "vertebrates-sort"
+  | "planet-order"
+  | "water-cycle"
+  | "tree-flower-parts"
+  | "gentle-syllables"
+  | "bell-echo"
+  | "world-textures"
+  | "illustrated-opposites"
+  | "weather-dress"
+  | "plant-care"
+  | "wooden-mosaic"
+  | "emotions-corner";
 
 export type BuiltinAreaGroup =
   | "math-logic"
@@ -530,6 +548,195 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     badge: "4 momentos · Rutina",
     difficulty: "easy",
     tone: "honey",
+  },
+  {
+    id: "number-rods",
+    areaGroup: "math-logic",
+    area: "Matemáticas · Montessori",
+    title: "Barras rojas y azules",
+    subtitle: "Descubre longitudes y números del 1 al 10 con barras clásicas de madera",
+    badge: "3 niveles · 1 al 10",
+    difficulty: "medium",
+    hasLevels: true,
+    tone: "terracotta",
+  },
+  {
+    id: "golden-beads",
+    areaGroup: "math-logic",
+    area: "Matemáticas · Decimal",
+    title: "Perlas doradas: unidades y decenas",
+    subtitle: "Arma decenas y unidades visuales con barras de 10 y perlas sueltas",
+    badge: "3 niveles · Decenas",
+    difficulty: "advanced",
+    hasLevels: true,
+    tone: "honey",
+  },
+  {
+    id: "apple-addition",
+    areaGroup: "math-logic",
+    area: "Matemáticas · Sumas",
+    title: "Sumas con manzanas",
+    subtitle: "Reúne canastas de manzanas y descubre cuánto hay en total con calma",
+    badge: "3 niveles · Sumas suaves",
+    difficulty: "medium",
+    hasLevels: true,
+    tone: "sage",
+  },
+  {
+    id: "story-sequence",
+    areaGroup: "math-logic",
+    area: "Lógica · Secuencias",
+    title: "¿Qué sigue en la historia?",
+    subtitle: "Ordena pequeñas historias cotidianas de 3 y 4 pasos paso a paso",
+    badge: "3 historias · Orden lógico",
+    difficulty: "medium",
+    tone: "sky",
+  },
+  {
+    id: "size-weight-sort",
+    areaGroup: "math-logic",
+    area: "Lógica · Medición",
+    title: "Clasificar por tamaño y peso",
+    subtitle: "Compara grande, mediano y pequeño, y descubre qué es ligero o pesado",
+    badge: "2 modos · Comparar",
+    difficulty: "easy",
+    hasLevels: true,
+    tone: "terracotta",
+  },
+  {
+    id: "food-chain",
+    areaGroup: "science",
+    area: "Biología · Naturaleza",
+    title: "Cadena suave de la naturaleza",
+    subtitle: "Acompaña cómo el sol, las plantas y los animales se cuidan en cadena",
+    badge: "2 cadenas · 4 pasos",
+    difficulty: "medium",
+    hasLevels: true,
+    tone: "sage",
+  },
+  {
+    id: "vertebrates-sort",
+    areaGroup: "science",
+    area: "Zoología · Montessori",
+    title: "Vertebrados e invertebrados",
+    subtitle: "Descubre qué animales tienen columna y cuáles no con datos curiosos",
+    badge: "8 animales · 2 grupos",
+    difficulty: "advanced",
+    tone: "sky",
+  },
+  {
+    id: "planet-order",
+    areaGroup: "science",
+    area: "Astronomía · Planetas",
+    title: "Planetas cercanos y lejanos",
+    subtitle: "Ordena los planetas desde el Sol explorando nuestro sistema solar",
+    badge: "2 niveles · 4 y 8 planetas",
+    difficulty: "advanced",
+    hasLevels: true,
+    tone: "plum",
+  },
+  {
+    id: "water-cycle",
+    areaGroup: "science",
+    area: "Ciencias de la Tierra",
+    title: "El ciclo del agua interactivo",
+    subtitle: "Sigue el viaje del agua: sol, vapor, nube con lluvia y río hasta el mar",
+    badge: "4 etapas · Agua",
+    difficulty: "medium",
+    tone: "sky",
+  },
+  {
+    id: "tree-flower-parts",
+    areaGroup: "science",
+    area: "Botánica · Árbol y flor",
+    title: "Partes de la flor y el árbol",
+    subtitle: "Explora raíces, tronco, ramas, hojas, copa y pétalos con pistas claras",
+    badge: "6 partes · Botánica",
+    difficulty: "medium",
+    tone: "sage",
+  },
+  {
+    id: "gentle-syllables",
+    areaGroup: "literacy",
+    area: "Lenguaje · Sílabas",
+    title: "Sílabas suaves",
+    subtitle: "Une dos sílabas con voz guiada para formar palabras cotidianas",
+    badge: "2 niveles · 8 palabras",
+    difficulty: "medium",
+    hasLevels: true,
+    tone: "plum",
+  },
+  {
+    id: "bell-echo",
+    areaGroup: "sensorial",
+    area: "Auditivo · Memoria",
+    title: "Eco de campanas",
+    subtitle: "Escucha secuencias pentatónicas suaves y repite las notas a tu ritmo",
+    badge: "3 niveles · 2 a 4 notas",
+    difficulty: "medium",
+    hasLevels: true,
+    tone: "honey",
+  },
+  {
+    id: "world-textures",
+    areaGroup: "sensorial",
+    area: "Sensorial · Tacto",
+    title: "Texturas del mundo",
+    subtitle: "Clasifica materiales reales entre suave, áspero, duro y blando",
+    badge: "4 texturas · 8 objetos",
+    difficulty: "easy",
+    tone: "terracotta",
+  },
+  {
+    id: "illustrated-opposites",
+    areaGroup: "literacy",
+    area: "Lenguaje · Vocabulario",
+    title: "Opuestos ilustrados",
+    subtitle: "Encuentra parejas opuestas como lleno y vacío o abierto y cerrado",
+    badge: "6 parejas · Opuestos",
+    difficulty: "easy",
+    tone: "sky",
+  },
+  {
+    id: "weather-dress",
+    areaGroup: "calm-life",
+    area: "Vida práctica · Clima",
+    title: "Vestirse según el clima",
+    subtitle: "Elige la ropa cómoda para días de sol, lluvia o frío con autonomía",
+    badge: "3 climas · Cuidado",
+    difficulty: "easy",
+    tone: "sky",
+  },
+  {
+    id: "plant-care",
+    areaGroup: "calm-life",
+    area: "Vida práctica · Botánica",
+    title: "Cuidar nuestra planta",
+    subtitle: "Sigue la rutina tranquila para observar, regar y cuidar una plantita",
+    badge: "4 pasos · Cuidado diario",
+    difficulty: "easy",
+    tone: "sage",
+  },
+  {
+    id: "wooden-mosaic",
+    areaGroup: "art",
+    area: "Arte · Espacial",
+    title: "Mosaicos de madera",
+    subtitle: "Copia patrones de colores Montessori en cuadrículas de 2×2 y 3×3",
+    badge: "3 niveles · 2×2 y 3×3",
+    difficulty: "medium",
+    hasLevels: true,
+    tone: "terracotta",
+  },
+  {
+    id: "emotions-corner",
+    areaGroup: "calm-life",
+    area: "Emociones y calma",
+    title: "Rincón de emociones",
+    subtitle: "Reconoce cómo se siente un personaje y elige una forma amable de acompañarlo",
+    badge: "5 emociones · Empatía",
+    difficulty: "easy",
+    tone: "plum",
   },
 ];
 

@@ -8,9 +8,9 @@ import {
 } from "./games-repository";
 
 describe("GamesRepository", () => {
-  it("exposes all 42 built-in Montessori activities across all 6 Montessori areas with difficulty levels", () => {
+  it("exposes all 60 built-in Montessori activities across all 6 Montessori areas with difficulty levels", () => {
     const repo = createMemoryGamesRepository(["profile-1", "profile-2"]);
-    expect(MONTESSORI_GAME_CATALOG).toHaveLength(42);
+    expect(MONTESSORI_GAME_CATALOG).toHaveLength(60);
     expect(BUILTIN_DIFFICULTY_FILTERS.map((f) => f.id)).toEqual(["all", "easy", "medium", "advanced"]);
     const validDifficulties = new Set(["easy", "medium", "advanced"]);
     for (const game of MONTESSORI_GAME_CATALOG) {
@@ -23,6 +23,10 @@ describe("GamesRepository", () => {
     expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "human-body")).toBe(true);
     expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "five-senses")).toBe(true);
     expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "rhyming-words")).toBe(true);
+    expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "number-rods")).toBe(true);
+    expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "food-chain")).toBe(true);
+    expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "gentle-syllables")).toBe(true);
+    expect(MONTESSORI_GAME_CATALOG.some((g) => g.id === "emotions-corner")).toBe(true);
     expect(repo.isBuiltinEnabled("profile-1", "pink-tower")).toBe(true);
 
     repo.setBuiltinEnabled("profile-1", "pink-tower", false);
