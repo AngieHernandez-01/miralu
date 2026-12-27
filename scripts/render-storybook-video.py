@@ -3,9 +3,10 @@
 Reusable Montessori Storybook Video Engine for Miralú.
 Turns a story.json + folder of 16:9 watercolor illustrations into a calm,
 2–5 minute HD MP4 with gentle Ken Burns motion, smooth 1s crossfades,
-warm Spanish narration (edge-tts), and ducked pentatonic kalimba + nature ambience.
+warm Spanish narration (Qwen3-TTS 1.7B anchor voice), and ducked pentatonic
+kalimba + nature ambience.
 """
-import asyncio
+import importlib.util
 import json
 import math
 import os
@@ -17,7 +18,15 @@ import tempfile
 import wave
 from pathlib import Path
 
-import edge_tts
+
+def _load_narration_module():
+    script_path = Path(__file__).resolve().parent / "generate-narration.py"
+    spec = importlib.util.spec_from_file_location("miralu_generate_narration", script_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Could not load narration module from {script_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 SAMPLE_RATE = 44100
 FPS = 24
@@ -107,18 +116,6 @@ def synth_music(output_path: str, duration: float, mood: str) -> None:
         wf.writeframes(frames)
 
 
-async def synth_narration_cues(voice: str, base_rate: str, cues: list[dict], tmpdir: str) -> list[tuple[float, str]]:
-    out = []
-    for idx, cue in enumerate(cues):
-        mp3_path = os.path.join(tmpdir, f"cue-{idx:02d}.mp3")
-        rate = cue.get("rate", base_rate)
-        pitch = cue.get("pitch", "+0Hz")
-        comm = edge_tts.Communicate(cue["text"], voice=voice, rate=rate, pitch=pitch)
-        await comm.save(mp3_path)
-        out.append((cue["abs_start"], mp3_path))
-    return out
-
-
 def zoompan_filter(motion: str, frames: int) -> str:
     # Gentle, low-stimulation Ken Burns motion over 1280x720 at 24fps
     if motion == "zoom-out":
@@ -145,6 +142,9 @@ def zoompan_filter(motion: str, frames: int) -> str:
 
 
 def main() -> None:
+    narration = _load_narration_module()
+    narration.ensure_tts_runtime()
+
     story_path = Path(sys.argv[1]).resolve()
     output_mp4 = Path(sys.argv[2]).resolve()
     story_dir = story_path.parent
@@ -152,8 +152,7 @@ def main() -> None:
 
     pages = story["pages"]
     xfade = float(story.get("crossfadeSeconds", 1.0))
-    voice = story.get("voice", "es-CO-SalomeNeural")
-    base_rate = story.get("rate", "-15%")
+    tempo = float(story.get("tempo", narration.DEFAULT_ATEMPO))
     mood = story.get("mood", "rain")
 
     # Compute absolute start times for each page and cue
@@ -179,21 +178,9 @@ def main() -> None:
         print("1/4 Synthesizing calm pentatonic + nature ambience...")
         synth_music(music_wav, total_duration, mood)
 
-        print(f"2/4 Synthesizing {len(all_cues)} Spanish narration cues ({voice})...")
-        cue_files = asyncio.run(synth_narration_cues(voice, base_rate, all_cues, tmpdir))
-
-        # Mix all cues onto a silent timeline
-        nar_cmd = ["ffmpeg", "-y", "-f", "lavfi", "-t", f"{total_duration:.2f}", "-i", "anullsrc=r=44100:cl=mono"]
-        filters = []
-        mix_inputs = ["[0:a]"]
-        for i, (start_s, mp3_path) in enumerate(cue_files, start=1):
-            nar_cmd.extend(["-i", mp3_path])
-            delay_ms = int(start_s * 1000)
-            filters.append(f"[{i}:a]adelay={delay_ms}|{delay_ms}[c{i}]")
-            mix_inputs.append(f"[c{i}]")
-        filters.append(f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:duration=first:normalize=0[out]")
-        nar_cmd.extend(["-filter_complex", ";".join(filters), "-map", "[out]", "-ar", "44100", "-ac", "1", narration_wav])
-        subprocess.run(nar_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        print(f"2/4 Synthesizing {len(all_cues)} Spanish narration cues (Qwen3-TTS 1.7B anchor voice)...")
+        cue_files = narration.synth_cues(all_cues, tmpdir, tempo=tempo, start_key="abs_start")
+        narration.build_timeline(cue_files, total_duration, narration_wav)
 
         print("3/4 Mixing narration with sidechain-ducked music...")
         subprocess.run(
@@ -202,8 +189,8 @@ def main() -> None:
                 "-i", narration_wav,
                 "-i", music_wav,
                 "-filter_complex",
-                "[0:a]highpass=f=80,loudnorm=I=-14:TP=-1.5,asplit=2[v1][v2];"
-                "[1:a]volume=0.42[m];"
+                "[0:a]highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11,asplit=2[v1][v2];"
+                "[1:a]loudnorm=I=-28:TP=-2.0:LRA=11[m];"
                 "[m][v1]sidechaincompress=threshold=0.025:ratio=4:attack=80:release=450[ducked];"
                 "[v2][ducked]amix=inputs=2:duration=first:normalize=0[aout]",
                 "-map", "[aout]", "-ar", "44100", "-ac", "1", mixed_wav,

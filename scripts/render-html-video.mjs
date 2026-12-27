@@ -16,6 +16,10 @@ const FPS = 15;
 const TOTAL_FRAMES = DURATION_SEC * FPS;
 const PORT = 9229 + Math.floor(Math.random() * 40);
 const TMP_PREFIX = `/tmp/miralu-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+const DEFAULT_TTS_PYTHON = "/home/angie/IA/herramientas/miniforge3/envs/miralu-qwen3-tts/bin/python";
+const TTS_PYTHON =
+  process.env.MIRALU_TTS_PYTHON ||
+  (fs.existsSync(DEFAULT_TTS_PYTHON) ? DEFAULT_TTS_PYTHON : "python3");
 const MUSIC_WAV = `${TMP_PREFIX}-music.wav`;
 const NARRATION_WAV = `${TMP_PREFIX}-narration.wav`;
 const MIXED_WAV = `${TMP_PREFIX}-mixed.wav`;
@@ -77,8 +81,8 @@ async function main() {
 
   let audioSource = MUSIC_WAV;
   if (CUES_JSON) {
-    console.log(`2/4 Synthesizing Spanish narration -> ${NARRATION_WAV}`);
-    execFileSync("python3", ["scripts/generate-narration.py", CUES_JSON, NARRATION_WAV], {
+    console.log(`2/4 Synthesizing Spanish narration (Qwen3-TTS 1.7B via ${TTS_PYTHON}) -> ${NARRATION_WAV}`);
+    execFileSync(TTS_PYTHON, ["scripts/generate-narration.py", CUES_JSON, NARRATION_WAV], {
       stdio: "inherit",
     });
     execFileSync(
@@ -90,7 +94,7 @@ async function main() {
         "-i",
         MUSIC_WAV,
         "-filter_complex",
-        "[0:a]highpass=f=80,loudnorm=I=-14:TP=-1.5,asplit=2[v1][v2];[1:a]volume=0.45[m];[m][v1]sidechaincompress=threshold=0.025:ratio=4:attack=80:release=450[ducked];[v2][ducked]amix=inputs=2:duration=first:normalize=0[aout]",
+        "[0:a]highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11,asplit=2[v1][v2];[1:a]loudnorm=I=-28:TP=-2.0:LRA=11[m];[m][v1]sidechaincompress=threshold=0.025:ratio=4:attack=80:release=450[ducked];[v2][ducked]amix=inputs=2:duration=first:normalize=0[aout]",
         "-map",
         "[aout]",
         "-ar",
