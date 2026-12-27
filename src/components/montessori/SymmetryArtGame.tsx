@@ -1,24 +1,39 @@
 import { useState } from "react";
 import { ArrowCounterClockwise, CheckCircle } from "@phosphor-icons/react";
 import { speakCalmSpanish } from "../../montessori/calm-speech";
-import { SYMMETRY_ITEMS, type SymmetryItem } from "../../montessori/montessori-batch-extra";
+import {
+  getSymmetryLevel,
+  isCorrectSymmetryChoice,
+  SYMMETRY_LEVELS,
+  type ProgressiveSymmetryFigure,
+} from "../../montessori/progressive-levels-data";
+
+const INITIAL_FEEDBACK = "Elige la figura que completa el espejo simétrico.";
 
 export function SymmetryArtGame() {
+  const [levelIndex, setLevelIndex] = useState(0);
   const [idx, setIdx] = useState(0);
-  const [feedback, setFeedback] = useState("Elige la figura que completa el espejo simétrico.");
+  const [feedback, setFeedback] = useState(INITIAL_FEEDBACK);
 
-  const target = SYMMETRY_ITEMS[idx] ?? null;
-  const done = idx >= SYMMETRY_ITEMS.length;
+  const level = getSymmetryLevel(levelIndex);
+  const round = level.rounds[idx] ?? null;
+  const done = idx >= level.rounds.length;
 
-  const choose = (item: SymmetryItem) => {
-    if (!target || done) return;
-    if (item.id === target.id) {
+  const switchLevel = (nextIndex: number) => {
+    setLevelIndex(nextIndex);
+    setIdx(0);
+    setFeedback(INITIAL_FEEDBACK);
+  };
+
+  const choose = (item: ProgressiveSymmetryFigure) => {
+    if (!round || done) return;
+    if (isCorrectSymmetryChoice(round, item.id)) {
       const msg = `¡Perfecto! Los dos lados de ${item.label.toLowerCase()} son iguales como un espejo.`;
       setFeedback(msg);
       speakCalmSpanish(msg);
       setIdx((i) => i + 1);
     } else {
-      const msg = `Observa el lado izquierdo: buscamos la pareja simétrica de ${target.label.toLowerCase()}.`;
+      const msg = `Observa el lado izquierdo: buscamos la pareja simétrica de ${round.target.label.toLowerCase()}.`;
       setFeedback(msg);
       speakCalmSpanish(msg);
     }
@@ -26,16 +41,33 @@ export function SymmetryArtGame() {
 
   const reset = () => {
     setIdx(0);
-    setFeedback("Elige la figura que completa el espejo simétrico.");
+    setFeedback(INITIAL_FEEDBACK);
   };
 
-  if (done || !target) {
+  const levelSelector = (
+    <div className="level-pills" role="group" aria-label="Nivel de simetría">
+      {SYMMETRY_LEVELS.map((lvl) => (
+        <button
+          key={lvl.id}
+          type="button"
+          className={`level-pill${levelIndex === lvl.index ? " level-pill--active" : ""}`}
+          aria-pressed={levelIndex === lvl.index}
+          onClick={() => switchLevel(lvl.index)}
+        >
+          {lvl.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (done || !round) {
     return (
       <div className="discovery-game">
+        {levelSelector}
         <div className="three-period-done">
           <CheckCircle size={36} weight="duotone" aria-hidden="true" />
           <h3>¡Simetría perfecta!</h3>
-          <p>Completaste las formas espejo de la naturaleza.</p>
+          <p>Completaste las formas espejo con mucha atención.</p>
           <button type="button" className="btn-primary" onClick={reset}>
             <ArrowCounterClockwise size={18} weight="duotone" aria-hidden="true" />
             Jugar otra vez
@@ -45,13 +77,22 @@ export function SymmetryArtGame() {
     );
   }
 
+  const trayClass =
+    round.choices.length === 2
+      ? "discovery-trays discovery-trays--two"
+      : "discovery-trays discovery-trays--three";
+
   return (
     <div className="discovery-game">
-      <div className="discovery-prompt-card" style={{ backgroundColor: target.tint }}>
-        <span className="discovery-bowl-tag">Espejo de simetría</span>
+      {levelSelector}
+
+      <div className="discovery-prompt-card" style={{ backgroundColor: round.target.tint }}>
+        <span className="discovery-bowl-tag">
+          Espejo {idx + 1} de {level.rounds.length}
+        </span>
         <div className="discovery-tray-pills">
           <span className="discovery-active-emoji" aria-hidden="true">
-            {target.emoji}
+            {round.target.emoji}
           </span>
           <span className="discovery-bowl-tag">|</span>
           <span className="discovery-active-emoji discovery-emoji--faded" aria-hidden="true">
@@ -63,8 +104,8 @@ export function SymmetryArtGame() {
         </p>
       </div>
 
-      <div className="discovery-trays discovery-trays--two">
-        {SYMMETRY_ITEMS.map((item) => (
+      <div className={trayClass}>
+        {round.choices.map((item) => (
           <button
             key={item.id}
             type="button"

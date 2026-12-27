@@ -2,28 +2,36 @@ import { useState } from "react";
 import { ArrowCounterClockwise, CheckCircle } from "@phosphor-icons/react";
 import { speakCalmSpanish } from "../../montessori/calm-speech";
 import {
-  isCorrectLivingChoice,
-  LIVING_NONLIVING_ITEMS,
-  type LivingSortItem,
-} from "../../montessori/montessori-discovery";
+  getLivingNonlivingLevel,
+  isCorrectProgressiveLivingChoice,
+  LIVING_NONLIVING_LEVELS,
+  type LivingCategory,
+  type ProgressiveLivingItem,
+} from "../../montessori/progressive-levels-data";
+
+const INITIAL_HINT = "Los seres vivos crecen y respiran. ¿En qué bandeja va esta tarjeta?";
 
 export function LivingNonlivingGame() {
+  const [levelIndex, setLevelIndex] = useState(0);
   const [index, setIndex] = useState(0);
-  const [sorted, setSorted] = useState<readonly LivingSortItem[]>([]);
-  const [hint, setHint] = useState(
-    "Los seres vivos crecen y respiran. ¿En qué bandeja va esta tarjeta?",
-  );
+  const [sorted, setSorted] = useState<readonly ProgressiveLivingItem[]>([]);
+  const [hint, setHint] = useState(INITIAL_HINT);
 
-  const current = LIVING_NONLIVING_ITEMS[index] ?? null;
-  const done = sorted.length >= LIVING_NONLIVING_ITEMS.length;
+  const level = getLivingNonlivingLevel(levelIndex);
+  const current = level.items[index] ?? null;
+  const done = sorted.length >= level.items.length;
 
-  const choose = (category: "living" | "nonliving") => {
+  const switchLevel = (nextIndex: number) => {
+    setLevelIndex(nextIndex);
+    setIndex(0);
+    setSorted([]);
+    setHint(INITIAL_HINT);
+  };
+
+  const choose = (category: LivingCategory) => {
     if (!current || done) return;
-    if (isCorrectLivingChoice(current.id, category)) {
-      const msg =
-        category === "living"
-          ? `¡Muy bien! ${current.label} es un ser vivo porque crece y necesita cuidado.`
-          : `¡Exacto! ${current.label} es un objeto no vivo.`;
+    if (isCorrectProgressiveLivingChoice(current, category)) {
+      const msg = `¡Muy bien! ${current.note}`;
       setSorted((prev) => [...prev, current]);
       setIndex((i) => i + 1);
       setHint(msg);
@@ -38,13 +46,30 @@ export function LivingNonlivingGame() {
   const reset = () => {
     setIndex(0);
     setSorted([]);
-    setHint("Los seres vivos crecen y respiran. ¿En qué bandeja va esta tarjeta?");
+    setHint(INITIAL_HINT);
   };
 
   return (
     <div className="discovery-game">
+      <div className="level-pills" role="group" aria-label="Nivel de ser vivo o no vivo">
+        {LIVING_NONLIVING_LEVELS.map((lvl) => (
+          <button
+            key={lvl.id}
+            type="button"
+            className={`level-pill${levelIndex === lvl.index ? " level-pill--active" : ""}`}
+            aria-pressed={levelIndex === lvl.index}
+            onClick={() => switchLevel(lvl.index)}
+          >
+            {lvl.label}
+          </button>
+        ))}
+      </div>
+
       {!done && current && (
         <div className="discovery-prompt-card">
+          <span className="discovery-bowl-tag">
+            Tarjeta {index + 1} de {level.items.length}
+          </span>
           <div className="discovery-active-item">
             <span className="discovery-active-emoji" aria-hidden="true">
               {current.emoji}
