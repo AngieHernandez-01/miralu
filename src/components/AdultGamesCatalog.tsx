@@ -11,6 +11,7 @@ import {
   Butterfly,
   Calculator,
   Cards,
+  ChartPie,
   CheckCircle,
   ClockAfternoon,
   Cloud,
@@ -148,6 +149,10 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "plant-care": PottedPlant,
   "wooden-mosaic": GridFour,
   "emotions-corner": Smiley,
+  "continents-map": GlobeHemisphereWest,
+  "musical-instruments": MusicNotes,
+  "clock-hours": ClockAfternoon,
+  "fraction-circles": ChartPie,
 };
 
 const KIND_LABELS: Record<FamilyGameKind, string> = {

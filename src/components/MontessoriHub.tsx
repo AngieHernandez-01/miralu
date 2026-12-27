@@ -12,6 +12,7 @@ import {
   Butterfly,
   Calculator,
   Cards,
+  ChartPie,
   ClockAfternoon,
   Cloud,
   Drop,
@@ -258,6 +259,20 @@ const WoodenMosaicGame = lazy(() =>
 const EmotionsCornerGame = lazy(() =>
   import("./montessori/EmotionsCornerGame").then((m) => ({ default: m.EmotionsCornerGame })),
 );
+const ContinentsMapGame = lazy(() =>
+  import("./montessori/ContinentsMapGame").then((m) => ({ default: m.ContinentsMapGame })),
+);
+const MusicalInstrumentsGame = lazy(() =>
+  import("./montessori/MusicalInstrumentsGame").then((m) => ({
+    default: m.MusicalInstrumentsGame,
+  })),
+);
+const ClockHoursGame = lazy(() =>
+  import("./montessori/ClockHoursGame").then((m) => ({ default: m.ClockHoursGame })),
+);
+const FractionCirclesGame = lazy(() =>
+  import("./montessori/FractionCirclesGame").then((m) => ({ default: m.FractionCirclesGame })),
+);
 
 type AreaFilterId = "all" | BuiltinAreaGroup;
 
@@ -324,6 +339,10 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "plant-care": PottedPlant,
   "wooden-mosaic": GridFour,
   "emotions-corner": Smiley,
+  "continents-map": GlobeHemisphereWest,
+  "musical-instruments": MusicNotes,
+  "clock-hours": ClockAfternoon,
+  "fraction-circles": ChartPie,
 };
 
 export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId }) {
@@ -389,6 +408,10 @@ export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId })
       {gameId === "plant-care" && <PlantCareGame />}
       {gameId === "wooden-mosaic" && <WoodenMosaicGame />}
       {gameId === "emotions-corner" && <EmotionsCornerGame />}
+      {gameId === "continents-map" && <ContinentsMapGame />}
+      {gameId === "musical-instruments" && <MusicalInstrumentsGame />}
+      {gameId === "clock-hours" && <ClockHoursGame />}
+      {gameId === "fraction-circles" && <FractionCirclesGame />}
     </Suspense>
   );
 }

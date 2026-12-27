@@ -1,3 +1,5 @@
+import { EXTRA_SAMPLE_FAMILY_GAMES } from "./montessori/family-games-extra";
+
 const FAMILY_GAMES_STORAGE_KEY = "miralu.games.family.v1";
 const DISABLED_BUILTIN_STORAGE_KEY = "miralu.games.disabled-builtin.v1";
 
@@ -61,7 +63,11 @@ export type BuiltinGameId =
   | "weather-dress"
   | "plant-care"
   | "wooden-mosaic"
-  | "emotions-corner";
+  | "emotions-corner"
+  | "continents-map"
+  | "musical-instruments"
+  | "clock-hours"
+  | "fraction-circles";
 
 export type BuiltinAreaGroup =
   | "math-logic"
@@ -126,7 +132,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Lenguaje · Montessori",
     title: "Tarjetas en 3 pasos",
     subtitle: "Aprende vocabulario real al estilo Montessori: nombrar, reconocer y recordar",
-    badge: "12 colecciones · 3 pasos",
+    badge: "18 colecciones · 3 pasos",
     difficulty: "medium",
     hasLevels: true,
     tone: "plum",
@@ -289,8 +295,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Ciencia sensorial",
     title: "¿Flota o se hunde?",
     subtitle: "Observa con calma qué objetos flotan sobre el agua y cuáles bajan al fondo",
-    badge: "6 objetos · Agua",
+    badge: "3 niveles · Agua",
     difficulty: "medium",
+    hasLevels: true,
     tone: "sky",
   },
   {
@@ -309,8 +316,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Botánica y zoología",
     title: "¿Vivo o no vivo?",
     subtitle: "Distingue seres vivos que crecen de objetos cotidianos",
-    badge: "8 tarjetas · Observación",
+    badge: "3 niveles · Observación",
     difficulty: "medium",
+    hasLevels: true,
     tone: "sage",
   },
   {
@@ -414,8 +422,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Biología · Zoología",
     title: "¿Dónde vive cada animal?",
     subtitle: "Acompaña a cada animal a su hogar: bosque, mar, granja o nido",
-    badge: "8 animales · 4 hábitats",
+    badge: "3 niveles · Hábitats",
     difficulty: "easy",
+    hasLevels: true,
     tone: "sky",
   },
   {
@@ -515,8 +524,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Vida práctica · Nutrición",
     title: "Mi plato de colores",
     subtitle: "Arma una merienda equilibrada con fruta, verdura, cereal y agua fresca",
-    badge: "4 grupos · Salud",
+    badge: "3 niveles · Salud",
     difficulty: "easy",
+    hasLevels: true,
     tone: "sage",
   },
   {
@@ -525,8 +535,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Lenguaje · Rimas",
     title: "Palabras que riman",
     subtitle: "Escucha el sonido final y une rimas suaves como gato-pato o sol-caracol",
-    badge: "4 rimas · Fonética",
+    badge: "3 niveles · Fonética",
     difficulty: "advanced",
+    hasLevels: true,
     tone: "plum",
   },
   {
@@ -535,8 +546,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Arte · Geometría",
     title: "Simetría en la naturaleza",
     subtitle: "Completa formas espejo observando mariposas, flores, hojas y estrellas",
-    badge: "4 espejos · Simetría",
+    badge: "3 niveles · Simetría",
     difficulty: "medium",
+    hasLevels: true,
     tone: "sky",
   },
   {
@@ -737,6 +749,50 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     badge: "5 emociones · Empatía",
     difficulty: "easy",
     tone: "plum",
+  },
+  {
+    id: "continents-map",
+    areaGroup: "science",
+    area: "Geografía · Montessori",
+    title: "Los continentes de colores",
+    subtitle: "Explora el mapa Montessori de continentes y acompaña animales a su hogar",
+    badge: "2 niveles · 6 continentes",
+    difficulty: "medium",
+    hasLevels: true,
+    tone: "sage",
+  },
+  {
+    id: "musical-instruments",
+    areaGroup: "sensorial",
+    area: "Música · Familias",
+    title: "Familia de instrumentos",
+    subtitle: "Escucha timbres suaves y clasifica instrumentos de cuerda, viento y percusión",
+    badge: "2 niveles · 9 instrumentos",
+    difficulty: "easy",
+    hasLevels: true,
+    tone: "honey",
+  },
+  {
+    id: "clock-hours",
+    areaGroup: "math-logic",
+    area: "Matemáticas · Reloj",
+    title: "El reloj del día",
+    subtitle: "Lee horas en punto y medias horas en un reloj de madera vinculado a tu rutina",
+    badge: "3 niveles · Horas",
+    difficulty: "medium",
+    hasLevels: true,
+    tone: "sky",
+  },
+  {
+    id: "fraction-circles",
+    areaGroup: "math-logic",
+    area: "Matemáticas · Fracciones",
+    title: "Círculos de fracciones",
+    subtitle: "Descubre enteros, mitades, tercios y cuartos con círculos Montessori",
+    badge: "3 niveles · Fracciones",
+    difficulty: "advanced",
+    hasLevels: true,
+    tone: "terracotta",
   },
 ];
 
@@ -1327,6 +1383,7 @@ export const SAMPLE_FAMILY_GAMES: readonly FamilyGame[] = [
       },
     ],
   },
+  ...EXTRA_SAMPLE_FAMILY_GAMES,
 ];
 
 export class GameValidationError extends Error {
