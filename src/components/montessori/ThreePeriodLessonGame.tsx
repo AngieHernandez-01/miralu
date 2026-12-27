@@ -7,19 +7,25 @@ import {
   THREE_PERIOD_COLLECTIONS,
   type ThreePeriodCard,
 } from "../../montessori/three-period-data";
+import { EXTRA_THREE_PERIOD_DECKS } from "../../montessori/montessori-three-period-extra";
+
+const ALL_THREE_PERIOD_COLLECTIONS = [
+  ...THREE_PERIOD_COLLECTIONS,
+  ...EXTRA_THREE_PERIOD_DECKS,
+];
 
 export function ThreePeriodLessonGame() {
   const speechAvailable = useSpeechAvailable();
   const [state, setState] = useState(() =>
-    createThreePeriodState(THREE_PERIOD_COLLECTIONS[0].id),
+    createThreePeriodState(ALL_THREE_PERIOD_COLLECTIONS[0].id),
   );
   const [feedback, setFeedback] = useState<string>(
     "Toca cada tarjeta para escuchar y conocer su nombre con calma.",
   );
 
   const collection =
-    THREE_PERIOD_COLLECTIONS.find((c) => c.id === state.collectionId) ??
-    THREE_PERIOD_COLLECTIONS[0];
+    ALL_THREE_PERIOD_COLLECTIONS.find((c) => c.id === state.collectionId) ??
+    ALL_THREE_PERIOD_COLLECTIONS[0];
 
   const selectCollection = (collectionId: string) => {
     setState(createThreePeriodState(collectionId));
@@ -96,7 +102,7 @@ export function ThreePeriodLessonGame() {
     <div className="montessori-game three-period-game">
       {/* Collection switcher */}
       <div className="level-pills" role="group" aria-label="Elegir colección de tarjetas">
-        {THREE_PERIOD_COLLECTIONS.map((col) => (
+        {ALL_THREE_PERIOD_COLLECTIONS.map((col) => (
           <button
             key={col.id}
             type="button"
