@@ -1,0 +1,89 @@
+{
+  "id": "el-bosque-de-los-numeros",
+  "title": "El bosque de los diez tesoros",
+  "tempo": 0.92,
+  "mood": "meadow",
+  "crossfadeSeconds": 1.0,
+  "pages": [
+    {
+      "scene": "sol-y-nubes",
+      "duration": 21,
+      "cues": [
+        { "start": 1.2, "text": "El bosque de los diez tesoros." },
+        { "start": 5.0, "text": "Hoy vamos a caminar despacito por un bosque tranquilo para contar juntos del uno al diez." },
+        { "start": 12.2, "text": "Mira arriba en el cielo: uno, un sol tibio... y dos, dos nubes blancas que flotan suaves." }
+      ]
+    },
+    {
+      "scene": "pajaritos",
+      "duration": 21,
+      "cues": [
+        { "start": 1.5, "text": "Escucha en las ramas altas del árbol." },
+        { "start": 5.8, "text": "Contemos juntos los pajaritos: uno, dos y tres pajaritos cantando bajito." },
+        { "start": 13.8, "text": "¿Ves a los tres pajaritos descansando en la rama?" }
+      ]
+    },
+    {
+      "scene": "mariposas",
+      "duration": 21,
+      "cues": [
+        { "start": 1.5, "text": "Más adelante, sobre las hierbas suaves, bailan unas mariposas doradas." },
+        { "start": 8.5, "text": "Vamos a contarlas con calma: una, dos, tres y cuatro mariposas volando sin afán." },
+        { "start": 16.0, "text": "Cuatro alitas ligeras en la brisa." }
+      ]
+    },
+    {
+      "scene": "manzanilla",
+      "duration": 21,
+      "cues": [
+        { "start": 1.5, "text": "Junto al sendero crecen pequeñas flores blancas de manzanilla." },
+        { "start": 8.0, "text": "Contemos cada una: una, dos, tres, cuatro y cinco flores de manzanilla." },
+        { "start": 15.2, "text": "¿Puedes señalar las cinco florecitas?" }
+      ]
+    },
+    {
+      "scene": "hojas",
+      "duration": 21,
+      "cues": [
+        { "start": 1.5, "text": "La brisa tibia mueve las ramas y deja caer hojas doradas sobre el pasto." },
+        { "start": 8.5, "text": "Contemos despacito: una, dos, tres, cuatro, cinco y seis hojas doradas." },
+        { "start": 16.0, "text": "Seis hojitas suaves descansando en el suelo." }
+      ]
+    },
+    {
+      "scene": "piedritas",
+      "duration": 21,
+      "cues": [
+        { "start": 1.5, "text": "Al lado del arroyo claro brillan piedritas redondas y lisas." },
+        { "start": 8.0, "text": "Contémoslas juntos: una, dos, tres, cuatro, cinco, seis y siete piedritas lisas." },
+        { "start": 15.6, "text": "¿Cuál de las siete piedritas te gusta más?" }
+      ]
+    },
+    {
+      "scene": "bellotas",
+      "duration": 21,
+      "cues": [
+        { "start": 1.5, "text": "Debajo del roble grande, la tierra guarda pequeños tesoros de madera." },
+        { "start": 8.2, "text": "Vamos a contar: una, dos, tres, cuatro, cinco, seis, siete y ocho bellotas." },
+        { "start": 16.2, "text": "Ocho bellotas suaves sobre el musgo verde." }
+      ]
+    },
+    {
+      "scene": "luciernagas",
+      "duration": 21,
+      "cues": [
+        { "start": 1.5, "text": "El cielo se vuelve suave y tibio al llegar el atardecer en el bosque." },
+        { "start": 8.0, "text": "Se encienden despacito: una, dos, tres, cuatro, cinco, seis, siete, ocho y nueve luciérnagas." },
+        { "start": 16.2, "text": "Nueve lucecitas tranquilas brillando en el aire." }
+      ]
+    },
+    {
+      "scene": "estrellas",
+      "duration": 21,
+      "cues": [
+        { "start": 1.2, "text": "En la noche serena miramos el cielo: una, dos, tres, cuatro, cinco, seis, siete, ocho, nueve y diez estrellas suaves." },
+        { "start": 10.6, "text": "Ahora tú: busca diez tesoros pequeños en casa y cuéntalos despacito con tus manos." }
+      ]
+    }
+  ]
+}

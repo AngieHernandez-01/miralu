@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miralú Storybook — Tina, la tortuga que sembró un girasol</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #faf6ee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        object-fit: contain;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const W = 1280;
+      const H = 720;
+      const XFADE = 1.0;
+
+      // 9 beats matching story.json (21s each, 1s crossfade -> 181s total)
+      const PAGES = [
+        { kind: "image", src: "page-01.jpg", duration: 21, motion: "zoom-in", fx: "motes" },
+        { kind: "image", src: "page-02.jpg", duration: 21, motion: "pan-right", fx: "pollen" },
+        { kind: "image", src: "page-03.jpg", duration: 21, motion: "zoom-out", fx: "dew" },
+        { kind: "image", src: "page-04.jpg", duration: 21, motion: "pan-left", fx: "rain" },
+        { kind: "image", src: "page-05.jpg", duration: 21, motion: "zoom-in", fx: "morning" },
+        { kind: "canvas", sceneId: "growing-stem", duration: 21 },
+        { kind: "canvas", sceneId: "opening-bud", duration: 21 },
+        { kind: "canvas", sceneId: "full-bloom", duration: 21 },
+        { kind: "canvas", sceneId: "golden-afternoon", duration: 21 },
+      ];
+
+      const pageWindows = [];
+      let cursor = 0;
+      for (let i = 0; i < PAGES.length; i++) {
+        const start = cursor;
+        const end = start + PAGES[i].duration;
+        pageWindows.push({ index: i, start, end, ...PAGES[i] });
+        cursor = end - (i < PAGES.length - 1 ? XFADE : 0);
+      }
+      const TOTAL_DURATION = 181.5;
+
+      // Preload hand-painted watercolor pages 1..5
+      const images = {};
+      const preloadPromises = PAGES.filter((p) => p.kind === "image").map((p) => {
+        const img = new Image();
+        img.src = p.src;
+        images[p.src] = img;
+        return new Promise((res) => {
+          if (img.complete && img.naturalWidth > 0) res(true);
+          else {
+            img.onload = () => res(true);
+            img.onerror = () => res(true);
+          }
+        });
+      });
+      window.__miraluReady = Promise.all(preloadPromises);
+
+      // Deterministic PRNG for organic watercolor grain & particles
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Generate warm watercolor paper texture once offscreen
+      const paperCanvas = document.createElement("canvas");
+      paperCanvas.width = 256;
+      paperCanvas.height = 256;
+      const pctx = paperCanvas.getContext("2d");
+      const pImg = pctx.createImageData(256, 256);
+      const prng = mulberry32(202604);
+      for (let i = 0; i < pImg.data.length; i += 4) {
+        const v = 236 + Math.floor((prng() - 0.5) * 26);
+        pImg.data[i] = v;
+        pImg.data[i + 1] = v - 4;
+        pImg.data[i + 2] = v - 12;
+        pImg.data[i + 3] = 28;
+      }
+      pctx.putImageData(pImg, 0, 0);
+      const paperPattern = ctx.createPattern(paperCanvas, "repeat");
+
+      // Offscreen scene buffer for clean crossfades between scenes
+      const bufA = document.createElement("canvas");
+      bufA.width = W;
+      bufA.height = H;
+      const ctxA = bufA.getContext("2d");
+
+      const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * clamp(t);
+      const easeInOut = (t) => {
+        const x = clamp(t);
+        return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      };
+      const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+
+      // Particle pools (deterministic)
+      const motes = Array.from({ length: 28 }, (_, i) => {
+        const r = mulberry32(100 + i * 31);
+        return {
+          x: r() * W,
+          y: r() * H * 0.85,
+          r: 2.2 + r() * 4.5,
+          vx: 4 + r() * 7,
+          vy: -3 - r() * 5,
+          phase: r() * Math.PI * 2,
+          warm: r() > 0.35,
+        };
+      });
+
+      const raindrops = Array.from({ length: 48 }, (_, i) => {
+        const r = mulberry32(500 + i * 19);
+        return {
+          x: r() * (W + 160),
+          y: r() * H,
+          len: 14 + r() * 14,
+          speed: 240 + r() * 110,
+          alpha: 0.16 + r() * 0.18,
+        };
+      });
+
+      function drawPaperGrain(c, alpha = 0.55) {
+        c.save();
+        c.globalAlpha = alpha;
+        c.fillStyle = paperPattern;
+        c.fillRect(0, 0, W, H);
+        c.restore();
+      }
+
+      function drawSunlightMotes(c, t, alpha = 1.0, goldBias = 1.0) {
+        c.save();
+        for (const m of motes) {
+          const x = (m.x + t * m.vx + Math.sin(t * 0.5 + m.phase) * 18 + W) % W;
+          const y = (m.y + t * m.vy + Math.cos(t * 0.4 + m.phase) * 10 + H) % H;
+          const pulse = 0.45 + 0.55 * Math.sin(t * 0.9 + m.phase);
+          const a = alpha * pulse * 0.42;
+          const grad = c.createRadialGradient(x, y, 0, x, y, m.r * 2.4);
+          if (m.warm) {
+            grad.addColorStop(0, `rgba(255, 240, 185, ${a * goldBias})`);
+            grad.addColorStop(1, "rgba(255, 240, 185, 0)");
+          } else {
+            grad.addColorStop(0, `rgba(250, 246, 238, ${a})`);
+            grad.addColorStop(1, "rgba(250, 246, 238, 0)");
+          }
+          c.fillStyle = grad;
+          c.beginPath();
+          c.arc(x, y, m.r * 2.4, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+      }
+
+      function drawGentleRain(c, t, localT) {
+        // Rain gently softens after localT > 12 as sun returns
+        const rainStrength = localT < 13 ? 0.85 : lerp(0.85, 0.25, (localT - 13) / 7);
+        c.save();
+        c.strokeStyle = "rgba(185, 214, 228, 0.55)";
+        c.lineCap = "round";
+        for (const d of raindrops) {
+          const y = (d.y + t * d.speed) % (H + 40) - 20;
+          const x = (d.x - t * d.speed * 0.14 + W + 200) % (W + 160) - 40;
+          c.globalAlpha = d.alpha * rainStrength;
+          c.lineWidth = 1.4;
+          c.beginPath();
+          c.moveTo(x, y);
+          c.lineTo(x - d.len * 0.14, y + d.len);
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      function drawSunRays(c, t, originX, originY, alpha = 0.22) {
+        c.save();
+        c.globalAlpha = alpha;
+        for (let i = 0; i < 5; i++) {
+          const angle = 0.45 + i * 0.22 + Math.sin(t * 0.22 + i) * 0.03;
+          const grad = c.createLinearGradient(
+            originX,
+            originY,
+            originX + Math.cos(angle) * 900,
+            originY + Math.sin(angle) * 900
+          );
+          grad.addColorStop(0, "rgba(255, 238, 175, 0.65)");
+          grad.addColorStop(1, "rgba(255, 238, 175, 0)");
+          c.fillStyle = grad;
+          c.beginPath();
+          c.moveTo(originX, originY);
+          c.lineTo(originX + Math.cos(angle - 0.05) * 980, originY + Math.sin(angle - 0.05) * 980);
+          c.lineTo(originX + Math.cos(angle + 0.05) * 980, originY + Math.sin(angle + 0.05) * 980);
+          c.closePath();
+          c.fill();
+        }
+        c.restore();
+      }
+
+      function drawImagePage(c, page, localT, globalT) {
+        const img = images[page.src];
+        if (!img || !img.complete || !img.naturalWidth) {
+          c.fillStyle = "#FAF6EE";
+          c.fillRect(0, 0, W, H);
+          return;
+        }
+        const p = clamp(localT / page.duration);
+        let zoom = 1.04;
+        let panX = 0.5;
+        let panY = 0.5;
+
+        if (page.motion === "zoom-in") {
+          zoom = lerp(1.0, 1.07, p);
+        } else if (page.motion === "zoom-out") {
+          zoom = lerp(1.07, 1.0, p);
+        } else if (page.motion === "pan-right") {
+          zoom = 1.06;
+          panX = lerp(0.2, 0.8, p);
+        } else if (page.motion === "pan-left") {
+          zoom = 1.06;
+          panX = lerp(0.8, 0.2, p);
+        }
+
+        // Cover-fit image into 1280x720 with smooth Ken Burns
+        const baseScale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+        const drawW = img.naturalWidth * baseScale * zoom;
+        const drawH = img.naturalHeight * baseScale * zoom;
+        const dx = -(drawW - W) * panX;
+        const dy = -(drawH - H) * panY;
+
+        c.drawImage(img, dx, dy, drawW, drawH);
+
+        // Subtle atmospheric overlays tailored to each watercolor page
+        if (page.fx === "motes") {
+          drawSunRays(c, globalT, 960, -40, 0.14);
+          drawSunlightMotes(c, globalT, 0.85, 1.0);
+        } else if (page.fx === "pollen") {
+          drawSunlightMotes(c, globalT, 0.9, 1.1);
+        } else if (page.fx === "dew") {
+          drawSunlightMotes(c, globalT, 0.65, 0.9);
+        } else if (page.fx === "rain") {
+          drawGentleRain(c, globalT, localT);
+          if (localT > 11) {
+            drawSunRays(c, globalT, 1020, -30, lerp(0, 0.18, (localT - 11) / 8));
+          }
+        } else if (page.fx === "morning") {
+          drawSunRays(c, globalT, 980, -20, 0.2);
+          drawSunlightMotes(c, globalT, 1.0, 1.15);
+        }
+      }
+
+      // ================================================================
+      // WATERCOLOR CANVAS ART HELPERS FOR SCENES 6–9 (100s–181s)
+      // ================================================================
+      function drawWatercolorSky(c, topCol, midCol, botCol, t, warmSunPos) {
+        const grad = c.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, topCol);
+        grad.addColorStop(0.55, midCol);
+        grad.addColorStop(1, botCol);
+        c.fillStyle = grad;
+        c.fillRect(0, 0, W, H);
+
+        // Soft warm sun halo
+        if (warmSunPos) {
+          const [sx, sy, sr] = warmSunPos;
+          const pulse = 1 + Math.sin(t * 0.5) * 0.03;
+          const sg = c.createRadialGradient(sx, sy, sr * 0.12, sx, sy, sr * 2.8 * pulse);
+          sg.addColorStop(0, "rgba(255, 244, 198, 0.95)");
+          sg.addColorStop(0.32, "rgba(233, 196, 106, 0.55)");
+          sg.addColorStop(0.7, "rgba(233, 196, 106, 0.14)");
+          sg.addColorStop(1, "rgba(233, 196, 106, 0)");
+          c.fillStyle = sg;
+          c.beginPath();
+          c.arc(sx, sy, sr * 2.8 * pulse, 0, Math.PI * 2);
+          c.fill();
+
+          // Sun disc
+          c.fillStyle = "#F6DC8C";
+          c.beginPath();
+          c.arc(sx, sy, sr * 0.52, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        // Soft drifting watercolor clouds
+        c.save();
+        for (let i = 0; i < 3; i++) {
+          const cx = ((220 + i * 420 + t * (4 + i * 1.4)) % (W + 300)) - 150;
+          const cy = 92 + (i % 2) * 44;
+          c.fillStyle = "rgba(250, 246, 238, 0.58)";
+          c.beginPath();
+          c.ellipse(cx, cy, 86, 26, 0, 0, Math.PI * 2);
+          c.ellipse(cx - 42, cy + 6, 54, 20, 0, 0, Math.PI * 2);
+          c.ellipse(cx + 46, cy + 8, 58, 22, 0, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+      }
+
+      function drawGardenBackdrop(c, t, opts = {}) {
+        const { warmTint = 0, groundY = 535 } = opts;
+
+        // Distant soft garden foliage wash
+        c.save();
+        c.fillStyle = warmTint > 0.5 ? "rgba(136, 155, 118, 0.42)" : "rgba(107, 144, 128, 0.34)";
+        c.beginPath();
+        c.moveTo(0, groundY);
+        for (let x = 0; x <= W; x += 64) {
+          const y = groundY - 82 - Math.sin(x * 0.008 + 1.2) * 34 - Math.cos(x * 0.021) * 16;
+          c.lineTo(x, y);
+        }
+        c.lineTo(W, H);
+        c.lineTo(0, H);
+        c.closePath();
+        c.fill();
+
+        // Wooden raised planter on the left (continuity with page-01!)
+        c.save();
+        c.fillStyle = "#C9A57C";
+        c.strokeStyle = "#6F543B";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.roundRect(-20, groundY - 92, 310, 108, 6);
+        c.fill();
+        c.stroke();
+        // Plank lines
+        c.strokeStyle = "rgba(111, 84, 59, 0.45)";
+        c.beginPath();
+        c.moveTo(-20, groundY - 56);
+        c.lineTo(290, groundY - 56);
+        c.moveTo(-20, groundY - 22);
+        c.lineTo(290, groundY - 22);
+        c.stroke();
+        // Herbs peeking out of planter
+        for (let i = 0; i < 6; i++) {
+          const hx = 28 + i * 44;
+          const sway = Math.sin(t * 0.9 + i) * 3;
+          c.fillStyle = i % 2 === 0 ? "#6B9080" : "#8AA67A";
+          c.beginPath();
+          c.ellipse(hx + sway, groundY - 104, 18, 28, (i - 2.5) * 0.14, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+
+        // Warm terracotta pot in right background (continuity with page-01!)
+        c.save();
+        c.fillStyle = "#DF7A57";
+        c.strokeStyle = "#8C4731";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(1065, groundY - 78);
+        c.lineTo(1165, groundY - 78);
+        c.lineTo(1150, groundY + 8);
+        c.lineTo(1080, groundY + 8);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        c.fillStyle = "#D46E4B";
+        c.fillRect(1058, groundY - 90, 114, 16);
+        c.strokeRect(1058, groundY - 90, 114, 16);
+        c.restore();
+
+        // Soft watercolor meadow ground
+        const gGrad = c.createLinearGradient(0, groundY - 18, 0, H);
+        gGrad.addColorStop(0, warmTint > 0.5 ? "#B5BD7A" : "#A2B982");
+        gGrad.addColorStop(0.45, warmTint > 0.5 ? "#8FA165" : "#7E9E75");
+        gGrad.addColorStop(1, "#557458");
+        c.fillStyle = gGrad;
+        c.beginPath();
+        c.moveTo(0, groundY);
+        c.quadraticCurveTo(W * 0.35, groundY - 22, W * 0.65, groundY - 6);
+        c.quadraticCurveTo(W * 0.85, groundY + 8, W, groundY - 8);
+        c.lineTo(W, H);
+        c.lineTo(0, H);
+        c.closePath();
+        c.fill();
+
+        // Soft warm soil path in foreground
+        const soilGrad = c.createRadialGradient(W * 0.52, groundY + 85, 40, W * 0.52, groundY + 85, 520);
+        soilGrad.addColorStop(0, "rgba(196, 162, 114, 0.52)");
+        soilGrad.addColorStop(1, "rgba(196, 162, 114, 0)");
+        c.fillStyle = soilGrad;
+        c.beginPath();
+        c.ellipse(W * 0.52, groundY + 85, 520, 115, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Small botanical wildflowers & clovers
+        const rng = mulberry32(9912);
+        for (let i = 0; i < 18; i++) {
+          const fx = 50 + rng() * (W - 100);
+          const fy = groundY + 24 + rng() * (H - groundY - 52);
+          const sway = Math.sin(t * 1.1 + i) * 2.5;
+          // Clover or small blossom
+          if (i % 3 === 0) {
+            c.fillStyle = "#5D8266";
+            for (let k = 0; k < 3; k++) {
+              const a = k * 2.1 + 0.4;
+              c.beginPath();
+              c.arc(fx + Math.cos(a) * 6, fy + Math.sin(a) * 5, 5.5, 0, Math.PI * 2);
+              c.fill();
+            }
+          } else {
+            c.strokeStyle = "#486B55";
+            c.lineWidth = 1.6;
+            c.beginPath();
+            c.moveTo(fx, fy + 16);
+            c.quadraticCurveTo(fx + sway * 0.5, fy + 8, fx + sway, fy);
+            c.stroke();
+            c.fillStyle = i % 2 === 0 ? "#E9C46A" : "#FAF6EE";
+            for (let p = 0; p < 5; p++) {
+              const a = (p / 5) * Math.PI * 2;
+              c.beginPath();
+              c.ellipse(fx + sway + Math.cos(a) * 5, fy + Math.sin(a) * 5, 4, 2.6, a, 0, Math.PI * 2);
+              c.fill();
+            }
+            c.fillStyle = "#DF7A57";
+            c.beginPath();
+            c.arc(fx + sway, fy, 2.5, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+        c.restore();
+      }
+
+      // Draw Tina the watercolor turtle matching pages 1–5
+      function drawTina(c, x, y, scale, t, opts = {}) {
+        const { facing = 1, lookUp = 0, resting = false } = opts;
+        c.save();
+        c.translate(x, y);
+        c.scale(facing * scale, scale);
+
+        const breathe = Math.sin(t * 1.35) * 1.8;
+        const blinkCycle = t % 4.2;
+        const blinking = resting || (blinkCycle > 3.9 && blinkCycle < 4.1);
+
+        // Soft ground shadow
+        c.fillStyle = "rgba(36, 79, 68, 0.24)";
+        c.beginPath();
+        c.ellipse(0, 14, 108, 22, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Back legs
+        c.fillStyle = "#8AA86B";
+        c.strokeStyle = "#3E5436";
+        c.lineWidth = 2.4;
+        c.beginPath();
+        c.ellipse(-64, 4, 22, 16, 0.2, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.beginPath();
+        c.ellipse(52, 6, 20, 15, -0.2, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
+        // Underbelly rim (plastron)
+        c.fillStyle = "#E4C98E";
+        c.beginPath();
+        c.ellipse(-6, -2, 84, 18, 0, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
+        // Domed patterned shell (amber / golden chestnut matching page-01)
+        const shellGrad = c.createRadialGradient(-20, -68, 12, -8, -44, 105);
+        shellGrad.addColorStop(0, "#E9C46A");
+        shellGrad.addColorStop(0.55, "#C78642");
+        shellGrad.addColorStop(1, "#8D562A");
+        c.fillStyle = shellGrad;
+        c.beginPath();
+        c.moveTo(-92, -4);
+        c.bezierCurveTo(-96, -86, -42, -114, -4, -112);
+        c.bezierCurveTo(44, -110, 86, -78, 84, -6);
+        c.quadraticCurveTo(0, 12, -92, -4);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = "#5B381B";
+        c.lineWidth = 2.8;
+        c.stroke();
+
+        // Watercolor scute plates on shell
+        c.strokeStyle = "rgba(91, 56, 27, 0.55)";
+        c.lineWidth = 2.2;
+        const scutes = [
+          [-56, -46, 24, 20],
+          [-6, -64, 30, 24],
+          [44, -44, 24, 20],
+          [-34, -16, 24, 13],
+          [18, -16, 26, 13],
+        ];
+        for (const [sx, sy, rw, rh] of scutes) {
+          c.fillStyle = "rgba(250, 232, 178, 0.25)";
+          c.beginPath();
+          c.ellipse(sx, sy, rw, rh, 0, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        }
+
+        // Front leg
+        c.fillStyle = "#95B574";
+        c.strokeStyle = "#3E5436";
+        c.lineWidth = 2.4;
+        c.beginPath();
+        c.roundRect(14, -14, 30, 34, 14);
+        c.fill();
+        c.stroke();
+        // Tiny gentle claws
+        c.fillStyle = "#D5BE90";
+        for (let k = 0; k < 3; k++) {
+          c.beginPath();
+          c.ellipse(22 + k * 9, 19, 3.2, 2.2, 0, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        // Neck + head (with gentle breathing & lookUp)
+        c.save();
+        c.translate(78, -28 + breathe * 0.5);
+        c.rotate(-0.18 * lookUp + Math.sin(t * 0.9) * 0.025);
+
+        // Neck
+        c.fillStyle = "#99B878";
+        c.strokeStyle = "#3E5436";
+        c.lineWidth = 2.4;
+        c.beginPath();
+        c.ellipse(6, 4, 24, 18, -0.3, 0, Math.PI * 2);
+        c.fill();
+
+        // Head
+        const headGrad = c.createRadialGradient(24, -18, 6, 22, -10, 36);
+        headGrad.addColorStop(0, "#B7D08E");
+        headGrad.addColorStop(1, "#82A364");
+        c.fillStyle = headGrad;
+        c.beginPath();
+        c.ellipse(26, -12, 32, 25, -0.08, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
+        // Rosy cheek
+        c.fillStyle = "rgba(223, 122, 87, 0.34)";
+        c.beginPath();
+        c.ellipse(24, -2, 8.5, 5.5, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Gentle eye
+        if (blinking) {
+          c.strokeStyle = "#2E251D";
+          c.lineWidth = 2.5;
+          c.lineCap = "round";
+          c.beginPath();
+          c.arc(34, -16, 6.5, 0.15, Math.PI - 0.15);
+          c.stroke();
+        } else {
+          c.fillStyle = "#2E251D";
+          c.beginPath();
+          c.arc(35, -17, 6.2, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#FAF6EE";
+          c.beginPath();
+          c.arc(37, -19.5, 2.2, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        // Warm peaceful smile
+        c.strokeStyle = "#3B4A32";
+        c.lineWidth = 2.2;
+        c.lineCap = "round";
+        c.beginPath();
+        c.moveTo(31, 0);
+        c.quadraticCurveTo(45, 5, 55, -3);
+        c.stroke();
+
+        c.restore();
+        c.restore();
+      }
+
+      // Draw a lush watercolor sunflower (configurable growth, bud-openness, head-tilt)
+      function drawSunflower(c, baseX, baseY, height, t, opts = {}) {
+        const {
+          leafScale = 1.0,
+          bloomOpen = 1.0, // 0 = closed bud, 1 = full golden bloom
+          headRadius = 92,
+          swayAmp = 14,
+          lookAngle = 0.18, // tilts gently toward sun
+        } = opts;
+
+        const sway = Math.sin(t * 0.75) * swayAmp;
+        const topX = baseX + sway;
+        const topY = baseY - height;
+
+        // Soil mound at base
+        c.save();
+        c.fillStyle = "#7D5B3E";
+        c.beginPath();
+        c.ellipse(baseX, baseY + 4, 62, 16, 0, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = "#674A32";
+        c.beginPath();
+        c.ellipse(baseX - 8, baseY + 6, 44, 11, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Thick watercolor stem
+        c.strokeStyle = "#3E6B4F";
+        c.lineWidth = 16;
+        c.lineCap = "round";
+        c.beginPath();
+        c.moveTo(baseX, baseY);
+        c.quadraticCurveTo(baseX + sway * 0.45, baseY - height * 0.5, topX, topY);
+        c.stroke();
+
+        c.strokeStyle = "#6B9080";
+        c.lineWidth = 7;
+        c.beginPath();
+        c.moveTo(baseX - 2, baseY - 4);
+        c.quadraticCurveTo(baseX + sway * 0.45 - 2, baseY - height * 0.5, topX - 2, topY + 6);
+        c.stroke();
+
+        // Wide heart-shaped botanical leaves along the stem
+        const drawLeaf = (frac, side, size) => {
+          if (leafScale <= 0.05) return;
+          const lx = lerp(baseX, topX, frac) + sway * frac * 0.2;
+          const ly = lerp(baseY, topY, frac);
+          const s = size * leafScale;
+          c.save();
+          c.translate(lx, ly);
+          c.rotate(side * (0.58 + Math.sin(t * 0.9 + frac * 4) * 0.05));
+          const lg = c.createLinearGradient(0, 0, side * s * 1.4, -s * 0.5);
+          lg.addColorStop(0, "#3D6E52");
+          lg.addColorStop(0.6, "#6B9080");
+          lg.addColorStop(1, "#8FB07C");
+          c.fillStyle = lg;
+          c.strokeStyle = "#244F44";
+          c.lineWidth = 2.4;
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.bezierCurveTo(side * s * 0.45, -s * 0.65, side * s * 1.15, -s * 0.55, side * s * 1.45, -s * 0.08);
+          c.bezierCurveTo(side * s * 1.05, s * 0.52, side * s * 0.35, s * 0.42, 0, 0);
+          c.closePath();
+          c.fill();
+          c.stroke();
+          // Central vein
+          c.strokeStyle = "rgba(250, 246, 238, 0.38)";
+          c.lineWidth = 1.8;
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.quadraticCurveTo(side * s * 0.7, -s * 0.05, side * s * 1.25, -s * 0.08);
+          c.stroke();
+          c.restore();
+        };
+
+        if (height > 110) {
+          drawLeaf(0.28, -1, 78);
+          drawLeaf(0.42, 1, 86);
+        }
+        if (height > 220) {
+          drawLeaf(0.62, -1, 74);
+          drawLeaf(0.75, 1, 66);
+        }
+
+        // Sunflower head (bud -> radiant full bloom)
+        c.save();
+        c.translate(topX, topY);
+        c.rotate(lookAngle + Math.sin(t * 0.75) * 0.04);
+
+        const r = headRadius * lerp(0.55, 1.0, bloomOpen);
+
+        // Back layer golden petals
+        if (bloomOpen > 0.06) {
+          const numPetals = 20;
+          for (let layer = 0; layer < 2; layer++) {
+            for (let i = 0; i < numPetals; i++) {
+              const a = (i / numPetals) * Math.PI * 2 + layer * 0.16;
+              const pLen = r * lerp(0.35, layer === 0 ? 1.08 : 0.94, bloomOpen);
+              const pWid = r * (layer === 0 ? 0.22 : 0.19);
+              c.save();
+              c.rotate(a);
+              const pg = c.createLinearGradient(r * 0.35, 0, r * 0.35 + pLen, 0);
+              pg.addColorStop(0, layer === 0 ? "#DF9A3B" : "#E9B949");
+              pg.addColorStop(0.65, layer === 0 ? "#E9C46A" : "#F6DA85");
+              pg.addColorStop(1, "#FBE8A6");
+              c.fillStyle = pg;
+              c.strokeStyle = "rgba(168, 108, 36, 0.55)";
+              c.lineWidth = 1.6;
+              c.beginPath();
+              c.moveTo(r * 0.32, 0);
+              c.quadraticCurveTo(r * 0.32 + pLen * 0.55, -pWid, r * 0.32 + pLen, 0);
+              c.quadraticCurveTo(r * 0.32 + pLen * 0.55, pWid, r * 0.32, 0);
+              c.fill();
+              c.stroke();
+              c.restore();
+            }
+          }
+        }
+
+        // Green calyx / sepals (more prominent when bud is closed)
+        const sepalCount = 10;
+        for (let i = 0; i < sepalCount; i++) {
+          const a = (i / sepalCount) * Math.PI * 2;
+          const sLen = r * lerp(0.95, 0.55, bloomOpen);
+          c.save();
+          c.rotate(a);
+          c.fillStyle = "#4F7D5E";
+          c.strokeStyle = "#244F44";
+          c.lineWidth = 1.6;
+          c.beginPath();
+          c.moveTo(0, -10);
+          c.quadraticCurveTo(sLen * 0.65, -14, sLen, 0);
+          c.quadraticCurveTo(sLen * 0.65, 14, 0, 10);
+          c.closePath();
+          c.fill();
+          c.stroke();
+          c.restore();
+        }
+
+        // Warm chestnut seed center
+        const centerR = r * lerp(0.5, 0.56, bloomOpen);
+        const cg = c.createRadialGradient(-centerR * 0.2, -centerR * 0.2, 4, 0, 0, centerR);
+        cg.addColorStop(0, "#8B5A32");
+        cg.addColorStop(0.7, "#5E3A1E");
+        cg.addColorStop(1, "#3E2411");
+        c.fillStyle = cg;
+        c.beginPath();
+        c.arc(0, 0, centerR, 0, Math.PI * 2);
+        c.fill();
+
+        // Fibonacci golden seed dots inside center
+        c.fillStyle = "rgba(233, 196, 106, 0.52)";
+        const goldenAngle = 2.39996;
+        for (let k = 1; k < 46; k++) {
+          const dist = Math.sqrt(k / 46) * (centerR - 6);
+          const ang = k * goldenAngle;
+          c.beginPath();
+          c.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, 2.1, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        c.restore();
+        c.restore();
+      }
+
+      function drawGentleBee(c, x, y, t) {
+        c.save();
+        c.translate(x, y);
+        const wingFlap = Math.sin(t * 28) * 0.35;
+        // Soft translucent wings
+        c.fillStyle = "rgba(250, 246, 238, 0.75)";
+        c.strokeStyle = "rgba(143, 184, 202, 0.7)";
+        c.lineWidth = 1.4;
+        c.save();
+        c.rotate(-0.45 + wingFlap);
+        c.beginPath();
+        c.ellipse(-4, -14, 14, 7, -0.2, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.restore();
+        c.save();
+        c.rotate(0.25 - wingFlap);
+        c.beginPath();
+        c.ellipse(6, -13, 12, 6, 0.2, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.restore();
+
+        // Fuzzy golden body with warm dark stripes
+        c.fillStyle = "#E9C46A";
+        c.strokeStyle = "#3E2B19";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.ellipse(0, 0, 18, 12, 0, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
+        // Stripes
+        c.fillStyle = "#3E2B19";
+        c.fillRect(-8, -10, 5, 20);
+        c.fillRect(2, -11, 5, 22);
+
+        // Friendly tiny eye
+        c.fillStyle = "#241910";
+        c.beginPath();
+        c.arc(12, -2, 2.2, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      // ================================================================
+      // SCENES 6–9 RENDERERS
+      // ================================================================
+      function drawScene6GrowingStem(c, localT, globalT) {
+        const p = easeInOut(localT / 18);
+        drawWatercolorSky(c, "#8FB8CA", "#D8E8E6", "#FAF6EE", globalT, [1060, 120, 74]);
+        drawSunRays(c, globalT, 1060, 120, 0.18);
+        drawGardenBackdrop(c, globalT, { groundY: 540 });
+
+        // Sunflower stem smoothly growing tall with wide leaves unfurling
+        const stemHeight = lerp(170, 345, p);
+        const leafScale = lerp(0.55, 1.05, p);
+        drawSunflower(c, 780, 585, stemHeight, globalT, {
+          leafScale,
+          bloomOpen: 0.02,
+          headRadius: 56,
+          swayAmp: 10,
+          lookAngle: -0.1,
+        });
+
+        // Tina watching joyfully from the left
+        drawTina(c, 395, 590, 1.08, globalT, { facing: 1, lookUp: lerp(0.3, 0.85, p) });
+        drawSunlightMotes(c, globalT, 0.9, 1.05);
+        drawPaperGrain(c, 0.6);
+      }
+
+      function drawScene7OpeningBud(c, localT, globalT) {
+        const p = easeInOut(localT / 17);
+        drawWatercolorSky(c, "#8FB8CA", "#DDEAE6", "#FAF6EE", globalT, [1080, 110, 72]);
+        drawSunRays(c, globalT, 1080, 110, 0.16);
+        drawGardenBackdrop(c, globalT, { groundY: 575 });
+
+        // Close-up of the tall stem & bud gently opening its golden petals
+        drawSunflower(c, 670, 690, 415, globalT, {
+          leafScale: 1.15,
+          bloomOpen: lerp(0.12, 0.78, p),
+          headRadius: 112,
+          swayAmp: 9,
+          lookAngle: 0.14,
+        });
+
+        // Gentle striped bee hovering in a calm figure-8 near the opening flower
+        const beeEnter = easeOut(clamp((localT - 6.5) / 4.5));
+        if (beeEnter > 0.01) {
+          const bx = lerp(1320, 875, beeEnter) + Math.sin(globalT * 0.9) * 34;
+          const by = 235 + Math.sin(globalT * 1.8) * 18;
+          drawGentleBee(c, bx, by, globalT);
+        }
+
+        // Tina peeking warmly in lower-left foreground
+        drawTina(c, 280, 645, 0.98, globalT, { facing: 1, lookUp: 0.9 });
+        drawSunlightMotes(c, globalT, 0.85, 1.15);
+        drawPaperGrain(c, 0.6);
+      }
+
+      function drawScene8FullBloom(c, localT, globalT) {
+        const p = easeInOut(localT / 20);
+        drawWatercolorSky(c, "#8FB8CA", "#E7E8D8", "#FAF6EE", globalT, [1030, 118, 84]);
+        drawSunRays(c, globalT, 1030, 118, 0.24);
+        drawGardenBackdrop(c, globalT, { groundY: 535, warmTint: 0.35 });
+
+        // Soft dappled shade under the tall sunflower where Tina rests
+        c.save();
+        c.fillStyle = "rgba(36, 79, 68, 0.18)";
+        c.beginPath();
+        c.ellipse(540, 610, 180, 38, 0, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+
+        // Radiant full-bloom sunflower turning gently toward the warm sun
+        drawSunflower(c, 740, 600, 395, globalT, {
+          leafScale: 1.18,
+          bloomOpen: 1.0,
+          headRadius: 112,
+          swayAmp: 12,
+          lookAngle: lerp(0.18, 0.34, p),
+        });
+
+        // Tina resting peacefully in its cool shade
+        drawTina(c, 485, 605, 1.12, globalT, { facing: 1, lookUp: 0.25, resting: localT > 11 });
+        drawSunlightMotes(c, globalT, 1.0, 1.2);
+        drawPaperGrain(c, 0.6);
+      }
+
+      function drawScene9GoldenAfternoon(c, localT, globalT) {
+        // Warm golden afternoon garden stillness
+        drawWatercolorSky(c, "#A9C0BE", "#F1D9A8", "#FAF2DE", globalT, [980, 165, 92]);
+        drawSunRays(c, globalT, 980, 165, 0.28);
+        drawGardenBackdrop(c, globalT, { groundY: 530, warmTint: 0.85 });
+
+        // Tina & her tall sunflower swaying softly together in the golden breeze
+        drawSunflower(c, 765, 592, 385, globalT, {
+          leafScale: 1.15,
+          bloomOpen: 1.0,
+          headRadius: 108,
+          swayAmp: 15,
+          lookAngle: 0.26,
+        });
+        drawTina(c, 455, 600, 1.1, globalT, { facing: 1, lookUp: 0.35, resting: localT > 14 });
+
+        // Friendly bee resting gently on a petal
+        const sway = Math.sin(globalT * 0.75) * 15;
+        drawGentleBee(c, 765 + sway + 76, 592 - 385 - 48, globalT * 0.4);
+
+        // Warm golden afternoon wash
+        c.fillStyle = "rgba(233, 196, 106, 0.08)";
+        c.fillRect(0, 0, W, H);
+        drawSunlightMotes(c, globalT, 1.0, 1.3);
+        drawPaperGrain(c, 0.6);
+      }
+
+      function drawPage(c, page, localT, globalT) {
+        if (page.kind === "image") {
+          drawImagePage(c, page, localT, globalT);
+        } else if (page.sceneId === "growing-stem") {
+          drawScene6GrowingStem(c, localT, globalT);
+        } else if (page.sceneId === "opening-bud") {
+          drawScene7OpeningBud(c, localT, globalT);
+        } else if (page.sceneId === "full-bloom") {
+          drawScene8FullBloom(c, localT, globalT);
+        } else {
+          drawScene9GoldenAfternoon(c, localT, globalT);
+        }
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#FAF6EE";
+        ctx.fillRect(0, 0, W, H);
+
+        // Find active page(s) for smooth 1s crossfades
+        const active = pageWindows.filter((pw) => t >= pw.start && t <= pw.end);
+        if (active.length === 0) {
+          const fallback = t < 0 ? pageWindows[0] : pageWindows[pageWindows.length - 1];
+          drawPage(ctx, fallback, clamp(t - fallback.start, 0, fallback.duration), t);
+        } else if (active.length === 1) {
+          const pw = active[0];
+          drawPage(ctx, pw, t - pw.start, t);
+        } else {
+          const prev = active[0];
+          const next = active[1];
+          const fade = easeInOut((t - next.start) / XFADE);
+          drawPage(ctx, prev, t - prev.start, t);
+          ctxA.clearRect(0, 0, W, H);
+          drawPage(ctxA, next, t - next.start, t);
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.drawImage(bufA, 0, 0);
+          ctx.restore();
+        }
+
+        // Soft 1.2s fade in at start, 2.0s warm cream fade out at end
+        if (t < 1.2) {
+          ctx.fillStyle = `rgba(250, 246, 238, ${1 - easeInOut(t / 1.2)})`;
+          ctx.fillRect(0, 0, W, H);
+        } else if (t > TOTAL_DURATION - 2.0) {
+          const fadeOut = easeInOut((t - (TOTAL_DURATION - 2.0)) / 2.0);
+          ctx.fillStyle = `rgba(250, 246, 238, ${fadeOut})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      };
+
+      // Interactive browser preview loop when not rendering via CDP
+      const isRenderMode = new URLSearchParams(location.search).get("render") === "1";
+      if (!isRenderMode) {
+        window.__miraluReady.then(() => {
+          const t0 = performance.now();
+          function loop(now) {
+            const elapsed = ((now - t0) / 1000) % TOTAL_DURATION;
+            window.renderFrame(elapsed);
+            requestAnimationFrame(loop);
+          }
+          requestAnimationFrame(loop);
+        });
+      }
+    </script>
+  </body>
+</html>
