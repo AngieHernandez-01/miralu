@@ -1,4 +1,5 @@
 import luloStoryVideo from "./assets/lulo-el-caracol.mp4?no-inline";
+import lunitaStoryVideo from "./assets/el-viaje-de-la-lunita.mp4?no-inline";
 import seedAwakensVideo from "./assets/la-semilla-que-despierta.mp4?no-inline";
 import caterpillarVideo from "./assets/la-oruga-y-la-mariposa.mp4?no-inline";
 import woodenShapesVideo from "./assets/tres-formas-de-madera.mp4?no-inline";
@@ -9,6 +10,7 @@ import countingFiveVideo from "./assets/contamos-del-uno-al-cinco.mp4?no-inline"
 import goodnightMoonVideo from "./assets/buenas-noches-lunita.mp4?no-inline";
 import forestSoundsVideo from "./assets/los-sonidos-del-bosque.mp4?no-inline";
 import luloStoryCover from "./assets/covers/lulo-el-caracol.jpg";
+import lunitaStoryCover from "./assets/covers/el-viaje-de-la-lunita.jpg";
 import seedAwakensCover from "./assets/covers/la-semilla-que-despierta.jpg";
 import caterpillarCover from "./assets/covers/la-oruga-y-la-mariposa.jpg";
 import woodenShapesCover from "./assets/covers/tres-formas-de-madera.jpg";
@@ -70,6 +72,26 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
       "¿Por qué le gustaba a Lulo caminar despacito en vez de correr?",
       "¿Dónde se refugió Lulo cuando empezó la lluvia y qué apareció en el cielo después?",
       "Pueden jugar a caminar muy despacito como caracoles y escuchar los sonidos suaves de la casa.",
+    ],
+  },
+  {
+    id: "miralu-story-lunita",
+    title: "El viaje de la lunita",
+    activityPrompt: "Respira suave tres veces y dibuja a la lunita brillando sobre un cielo azul.",
+    videoUrl: lunitaStoryVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "sky",
+    coverImageUrl: lunitaStoryCover,
+    durationLabel: "3:00 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 2,
+    parentGuide: [
+      "¿Qué lugares visitó la lunita en su paseo por el cielo? (colinas, montañas, río, búho, pradera y casita).",
+      "¿Dónde vio la lunita su reflejo brillante?",
+      "Antes de dormir, hagan juntos tres respiraciones lentas mirando la ventana o imaginando la luna.",
     ],
   },
   {

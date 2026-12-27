@@ -1,0 +1,80 @@
+{
+  "id": "el-viaje-de-la-lunita",
+  "title": "El viaje de la lunita",
+  "tempo": 0.92,
+  "mood": "sky",
+  "crossfadeSeconds": 1.0,
+  "pages": [
+    {
+      "image": "page-01.jpg",
+      "duration": 26,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.2, "text": "El viaje de la lunita." },
+        { "start": 5.8, "text": "Cuando el sol tibio se despide detrás de las colinas, el cielo se pinta de azul suave." },
+        { "start": 14.5, "text": "Muy despacio, asoma una pequeña lunita redonda y brillante que comienza su paseo nocturno." }
+      ]
+    },
+    {
+      "image": "page-02.jpg",
+      "duration": 26,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "La lunita flota tranquila junto a una nube algodonosa de color crema." },
+        { "start": 9.8, "text": "El viento de la tarde la acompaña con mucha suavidad por el cielo despejado." },
+        { "start": 17.5, "text": "¿Ves la nube blandita descansando junto a la luna?" }
+      ]
+    },
+    {
+      "image": "page-03.jpg",
+      "duration": 26,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "Al pasar sobre las montañas altas, la lunita ilumina los pinos verdes con luz plateada." },
+        { "start": 10.5, "text": "En la cima, las piedras redondas descansan en silencio después de un día lleno de sol." },
+        { "start": 19.0, "text": "Buenas noches, montañas tranquilas." }
+      ]
+    },
+    {
+      "image": "page-04.jpg",
+      "duration": 27,
+      "motion": "pan-left",
+      "cues": [
+        { "start": 1.5, "text": "Más abajo corre un río sereno que canta una canción bajita al pasar entre las flores." },
+        { "start": 10.5, "text": "La lunita se asoma sobre el agua y ve su propio reflejo bailar despacito." },
+        { "start": 18.8, "text": "¿Puedes ver la luna reflejada en el río?" }
+      ]
+    },
+    {
+      "image": "page-05.jpg",
+      "duration": 26,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.5, "text": "En una rama tibia del bosque, un pequeño búho de ojos redondos mira hacia el cielo." },
+        { "start": 10.2, "text": "El búho saluda a la lunita con un sonido muy dulce y sereno." },
+        { "start": 18.2, "text": "Uuu, uuu, qué noche tan tranquila." }
+      ]
+    },
+    {
+      "image": "page-06.jpg",
+      "duration": 26,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "Sobre la pradera de flores dormidas, pequeñas luciérnagas encienden sus lucecitas tibias." },
+        { "start": 10.5, "text": "Se mueven muy lento, como gotitas doradas que bailan sobre el pasto bajo la luna." },
+        { "start": 18.8, "text": "¿Cuántas lucecitas doradas puedes encontrar?" }
+      ]
+    },
+    {
+      "image": "page-07.jpg",
+      "duration": 29,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "Al final de su viaje, la lunita pasa sobre una casita tibia con techo de teja." },
+        { "start": 9.8, "text": "Desde la ventana sale una luz dorada bajita, mientras el jardín entero duerme en paz." },
+        { "start": 17.5, "text": "Buenas noches, lunita. Buenas noches, estrellitas." },
+        { "start": 21.8, "text": "Ahora tú: respira suave tres veces y dibuja la luna sobre un cielo azul." }
+      ]
+    }
+  ]
+}
