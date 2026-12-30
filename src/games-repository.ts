@@ -1,5 +1,6 @@
 import { EXTRA_SAMPLE_FAMILY_GAMES } from "./montessori/family-games-extra";
 import { BATCH2_SAMPLE_FAMILY_GAMES } from "./montessori/family-games-batch2";
+import { BATCH3_SAMPLE_FAMILY_GAMES } from "./montessori/family-games-batch3";
 
 const FAMILY_GAMES_STORAGE_KEY = "miralu.games.family.v1";
 const DISABLED_BUILTIN_STORAGE_KEY = "miralu.games.disabled-builtin.v1";
@@ -73,7 +74,13 @@ export type BuiltinGameId =
   | "recycling-sort"
   | "animal-tracks"
   | "color-mixing"
-  | "compass-directions";
+  | "compass-directions"
+  | "animal-families"
+  | "transport-paths"
+  | "rhythm-clap"
+  | "tool-helpers"
+  | "night-constellations"
+  | "breathing-shapes";
 
 export type BuiltinAreaGroup =
   | "math-logic"
@@ -138,7 +145,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Lenguaje · Montessori",
     title: "Tarjetas en 3 pasos",
     subtitle: "Aprende vocabulario real al estilo Montessori: nombrar, reconocer y recordar",
-    badge: "24 colecciones · 3 pasos",
+    badge: "30 colecciones · 3 pasos",
     difficulty: "medium",
     hasLevels: true,
     tone: "plum",
@@ -344,8 +351,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Vida práctica",
     title: "Ponemos la mesa",
     subtitle: "Coloca plato, vaso, cubiertos y servilleta sobre el mantel Montessori",
-    badge: "5 utensilios · Autonomía",
+    badge: "3 niveles · Autonomía",
     difficulty: "easy",
+    hasLevels: true,
     tone: "terracotta",
   },
   {
@@ -420,8 +428,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Biología · Botánica",
     title: "Partes de la planta",
     subtitle: "Descubre qué hacen la raíz, el tallo, la hoja y la flor",
-    badge: "4 partes · Botánica",
+    badge: "3 niveles · Botánica",
     difficulty: "medium",
+    hasLevels: true,
     tone: "sage",
   },
   {
@@ -452,8 +461,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Astronomía",
     title: "El sistema solar",
     subtitle: "Descubre el Sol, la Tierra, la Luna, Saturno y las estrellas",
-    badge: "5 astros · Espacio",
+    badge: "3 niveles · Espacio",
     difficulty: "advanced",
+    hasLevels: true,
     tone: "sky",
   },
   {
@@ -462,8 +472,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Astronomía · Cielo",
     title: "Las fases de la luna",
     subtitle: "Ordena el ciclo lunar desde luna nueva hasta cuarto menguante",
-    badge: "4 fases · Ciclo lunar",
+    badge: "3 niveles · Ciclo lunar",
     difficulty: "advanced",
+    hasLevels: true,
     tone: "plum",
   },
   {
@@ -857,6 +868,72 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     title: "Arriba, abajo, izquierda y derecha",
     subtitle: "Ubica elementos del paisaje natural alrededor de un árbol central",
     badge: "3 niveles · Direcciones",
+    difficulty: "easy",
+    hasLevels: true,
+    tone: "sky",
+  },
+  {
+    id: "animal-families",
+    areaGroup: "science",
+    area: "Zoología · Familias",
+    title: "Mamás, papás y crías",
+    subtitle: "Acompaña a terneros, pollitos, patitos y corderitos con su familia",
+    badge: "2 niveles · 6 familias",
+    difficulty: "easy",
+    hasLevels: true,
+    tone: "sage",
+  },
+  {
+    id: "transport-paths",
+    areaGroup: "calm-life",
+    area: "Comunidad · Viajes",
+    title: "Caminos y transportes",
+    subtitle: "Relaciona tren, barco, bicicleta y avión con su ruta natural",
+    badge: "2 niveles · 6 rutas",
+    difficulty: "easy",
+    hasLevels: true,
+    tone: "sky",
+  },
+  {
+    id: "rhythm-clap",
+    areaGroup: "sensorial",
+    area: "Música · Ritmo",
+    title: "Ritmos con palmas",
+    subtitle: "Escucha pulsos suaves de madera y repítelos a tu propio paso",
+    badge: "3 niveles · 3 a 5 pulsos",
+    difficulty: "medium",
+    hasLevels: true,
+    tone: "honey",
+  },
+  {
+    id: "tool-helpers",
+    areaGroup: "calm-life",
+    area: "Comunidad · Oficios",
+    title: "Oficios y herramientas",
+    subtitle: "Descubre qué herramienta usa jardinero, panadera, doctora y carpintero",
+    badge: "2 niveles · 6 oficios",
+    difficulty: "easy",
+    hasLevels: true,
+    tone: "terracotta",
+  },
+  {
+    id: "night-constellations",
+    areaGroup: "science",
+    area: "Astronomía · Estrellas",
+    title: "Estrellas y constelaciones",
+    subtitle: "Observa estrellas unidas en el cielo nocturno y descubre qué figura forman",
+    badge: "2 niveles · 5 figuras",
+    difficulty: "medium",
+    hasLevels: true,
+    tone: "plum",
+  },
+  {
+    id: "breathing-shapes",
+    areaGroup: "calm-life",
+    area: "Calma · Respiración",
+    title: "Respirar con formas",
+    subtitle: "Sigue un triángulo, cuadrado o estrella para inhalar y exhalar en paz",
+    badge: "3 figuras · Calma",
     difficulty: "easy",
     hasLevels: true,
     tone: "sky",
@@ -1452,6 +1529,7 @@ export const SAMPLE_FAMILY_GAMES: readonly FamilyGame[] = [
   },
   ...EXTRA_SAMPLE_FAMILY_GAMES,
   ...BATCH2_SAMPLE_FAMILY_GAMES,
+  ...BATCH3_SAMPLE_FAMILY_GAMES,
 ];
 
 export class GameValidationError extends Error {

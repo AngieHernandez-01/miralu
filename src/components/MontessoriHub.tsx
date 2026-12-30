@@ -30,6 +30,7 @@ import {
   Grains,
   GridFour,
   Hand,
+  HandsClapping,
   Heart,
   HouseLine,
   Leaf,
@@ -57,13 +58,17 @@ import {
   Smiley,
   SquaresFour,
   Stack,
+  Star,
   Sun,
   SunHorizon,
   Swatches,
   TextAa,
   TextColumns,
+  Train,
   Tree,
   Umbrella,
+  Wind,
+  Wrench,
 } from "@phosphor-icons/react";
 import {
   BUILTIN_AREA_FILTERS,
@@ -291,6 +296,28 @@ const ColorMixingGame = lazy(() =>
 const CompassDirectionsGame = lazy(() =>
   import("./montessori/CompassDirectionsGame").then((m) => ({ default: m.CompassDirectionsGame })),
 );
+const AnimalFamiliesGame = lazy(() =>
+  import("./montessori/AnimalFamiliesGame").then((m) => ({ default: m.AnimalFamiliesGame })),
+);
+const TransportPathsGame = lazy(() =>
+  import("./montessori/TransportPathsGame").then((m) => ({ default: m.TransportPathsGame })),
+);
+const RhythmClapGame = lazy(() =>
+  import("./montessori/RhythmClapGame").then((m) => ({ default: m.RhythmClapGame })),
+);
+const ToolHelpersGame = lazy(() =>
+  import("./montessori/ToolHelpersGame").then((m) => ({ default: m.ToolHelpersGame })),
+);
+const NightSkyConstellationsGame = lazy(() =>
+  import("./montessori/NightSkyConstellationsGame").then((m) => ({
+    default: m.NightSkyConstellationsGame,
+  })),
+);
+const CalmBreathingShapesGame = lazy(() =>
+  import("./montessori/CalmBreathingShapesGame").then((m) => ({
+    default: m.CalmBreathingShapesGame,
+  })),
+);
 
 type AreaFilterId = "all" | BuiltinAreaGroup;
 
@@ -366,6 +393,12 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "animal-tracks": PawPrint,
   "color-mixing": Palette,
   "compass-directions": Compass,
+  "animal-families": Heart,
+  "transport-paths": Train,
+  "rhythm-clap": HandsClapping,
+  "tool-helpers": Wrench,
+  "night-constellations": Star,
+  "breathing-shapes": Wind,
 };
 
 export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId }) {
@@ -440,6 +473,12 @@ export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId })
       {gameId === "animal-tracks" && <AnimalTracksGame />}
       {gameId === "color-mixing" && <ColorMixingGame />}
       {gameId === "compass-directions" && <CompassDirectionsGame />}
+      {gameId === "animal-families" && <AnimalFamiliesGame />}
+      {gameId === "transport-paths" && <TransportPathsGame />}
+      {gameId === "rhythm-clap" && <RhythmClapGame />}
+      {gameId === "tool-helpers" && <ToolHelpersGame />}
+      {gameId === "night-constellations" && <NightSkyConstellationsGame />}
+      {gameId === "breathing-shapes" && <CalmBreathingShapesGame />}
     </Suspense>
   );
 }

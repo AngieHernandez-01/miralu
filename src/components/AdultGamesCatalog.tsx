@@ -30,6 +30,7 @@ import {
   Grains,
   GridFour,
   Hand,
+  HandsClapping,
   Heart,
   HouseLine,
   Leaf,
@@ -59,14 +60,18 @@ import {
   Smiley,
   SquaresFour,
   Stack,
+  Star,
   Sun,
   SunHorizon,
   Swatches,
   TextAa,
   TextColumns,
+  Train,
   Trash,
   Tree,
   Umbrella,
+  Wind,
+  Wrench,
   X,
 } from "@phosphor-icons/react";
 import type { CatalogItem } from "../catalog-repository";
@@ -161,6 +166,12 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "animal-tracks": PawPrint,
   "color-mixing": Palette,
   "compass-directions": Compass,
+  "animal-families": Heart,
+  "transport-paths": Train,
+  "rhythm-clap": HandsClapping,
+  "tool-helpers": Wrench,
+  "night-constellations": Star,
+  "breathing-shapes": Wind,
 };
 
 const KIND_LABELS: Record<FamilyGameKind, string> = {

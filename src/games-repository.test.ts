@@ -8,9 +8,9 @@ import {
 } from "./games-repository";
 
 describe("GamesRepository", () => {
-  it("exposes all 69 built-in Montessori activities across all 6 Montessori areas with difficulty levels", () => {
+  it("exposes all 75 built-in Montessori activities across all 6 Montessori areas with difficulty levels", () => {
     const repo = createMemoryGamesRepository(["profile-1", "profile-2"]);
-    expect(MONTESSORI_GAME_CATALOG).toHaveLength(69);
+    expect(MONTESSORI_GAME_CATALOG).toHaveLength(75);
     expect(BUILTIN_DIFFICULTY_FILTERS.map((f) => f.id)).toEqual(["all", "easy", "medium", "advanced"]);
     const validDifficulties = new Set(["easy", "medium", "advanced"]);
     for (const game of MONTESSORI_GAME_CATALOG) {
