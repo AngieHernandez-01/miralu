@@ -15,6 +15,7 @@ import {
   ChartPie,
   ClockAfternoon,
   Cloud,
+  Compass,
   Drop,
   Ear,
   Eye,
@@ -26,6 +27,7 @@ import {
   FlowerLotus,
   ForkKnife,
   GlobeHemisphereWest,
+  Grains,
   GridFour,
   Hand,
   Heart,
@@ -48,6 +50,7 @@ import {
   PlusCircle,
   PottedPlant,
   PuzzlePiece,
+  Recycle,
   Ruler,
   Scales,
   Shapes,
@@ -273,6 +276,21 @@ const ClockHoursGame = lazy(() =>
 const FractionCirclesGame = lazy(() =>
   import("./montessori/FractionCirclesGame").then((m) => ({ default: m.FractionCirclesGame })),
 );
+const SeedToTableGame = lazy(() =>
+  import("./montessori/SeedToTableGame").then((m) => ({ default: m.SeedToTableGame })),
+);
+const RecyclingSortGame = lazy(() =>
+  import("./montessori/RecyclingSortGame").then((m) => ({ default: m.RecyclingSortGame })),
+);
+const AnimalTracksGame = lazy(() =>
+  import("./montessori/AnimalTracksGame").then((m) => ({ default: m.AnimalTracksGame })),
+);
+const ColorMixingGame = lazy(() =>
+  import("./montessori/ColorMixingGame").then((m) => ({ default: m.ColorMixingGame })),
+);
+const CompassDirectionsGame = lazy(() =>
+  import("./montessori/CompassDirectionsGame").then((m) => ({ default: m.CompassDirectionsGame })),
+);
 
 type AreaFilterId = "all" | BuiltinAreaGroup;
 
@@ -343,6 +361,11 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "musical-instruments": MusicNotes,
   "clock-hours": ClockAfternoon,
   "fraction-circles": ChartPie,
+  "seed-to-table": Grains,
+  "recycling-sort": Recycle,
+  "animal-tracks": PawPrint,
+  "color-mixing": Palette,
+  "compass-directions": Compass,
 };
 
 export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId }) {
@@ -412,6 +435,11 @@ export function BuiltinMontessoriActivity({ gameId }: { gameId: BuiltinGameId })
       {gameId === "musical-instruments" && <MusicalInstrumentsGame />}
       {gameId === "clock-hours" && <ClockHoursGame />}
       {gameId === "fraction-circles" && <FractionCirclesGame />}
+      {gameId === "seed-to-table" && <SeedToTableGame />}
+      {gameId === "recycling-sort" && <RecyclingSortGame />}
+      {gameId === "animal-tracks" && <AnimalTracksGame />}
+      {gameId === "color-mixing" && <ColorMixingGame />}
+      {gameId === "compass-directions" && <CompassDirectionsGame />}
     </Suspense>
   );
 }

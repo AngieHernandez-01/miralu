@@ -1,4 +1,5 @@
 import { EXTRA_SAMPLE_FAMILY_GAMES } from "./montessori/family-games-extra";
+import { BATCH2_SAMPLE_FAMILY_GAMES } from "./montessori/family-games-batch2";
 
 const FAMILY_GAMES_STORAGE_KEY = "miralu.games.family.v1";
 const DISABLED_BUILTIN_STORAGE_KEY = "miralu.games.disabled-builtin.v1";
@@ -67,7 +68,12 @@ export type BuiltinGameId =
   | "continents-map"
   | "musical-instruments"
   | "clock-hours"
-  | "fraction-circles";
+  | "fraction-circles"
+  | "seed-to-table"
+  | "recycling-sort"
+  | "animal-tracks"
+  | "color-mixing"
+  | "compass-directions";
 
 export type BuiltinAreaGroup =
   | "math-logic"
@@ -132,7 +138,7 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Lenguaje · Montessori",
     title: "Tarjetas en 3 pasos",
     subtitle: "Aprende vocabulario real al estilo Montessori: nombrar, reconocer y recordar",
-    badge: "18 colecciones · 3 pasos",
+    badge: "24 colecciones · 3 pasos",
     difficulty: "medium",
     hasLevels: true,
     tone: "plum",
@@ -306,8 +312,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Geografía · Montessori",
     title: "Tierra, agua o aire",
     subtitle: "Clasifica animales y transportes en las tres bandejas clásicas",
-    badge: "9 tarjetas · 3 medios",
+    badge: "3 niveles · 3 medios",
     difficulty: "medium",
+    hasLevels: true,
     tone: "sage",
   },
   {
@@ -347,8 +354,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Cultura y naturaleza",
     title: "Las cuatro estaciones",
     subtitle: "Descubre flores, sol, hojas doradas y lluvia en cada estación del año",
-    badge: "4 estaciones · 8 tarjetas",
+    badge: "3 niveles · 4 estaciones",
     difficulty: "medium",
+    hasLevels: true,
     tone: "plum",
   },
   {
@@ -484,8 +492,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Zoología · Montessori",
     title: "Pelo, plumas o escamas",
     subtitle: "Clasifica animales reales según cómo está protegido su cuerpo",
-    badge: "9 animales · 3 grupos",
+    badge: "3 niveles · 3 grupos",
     difficulty: "medium",
+    hasLevels: true,
     tone: "honey",
   },
   {
@@ -494,8 +503,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Ciencias de la Tierra",
     title: "Tesoros de la Tierra",
     subtitle: "Explora montañas, ríos, nubes y bosques de nuestro planeta",
-    badge: "4 esferas · 8 tesoros",
+    badge: "3 niveles · 4 esferas",
     difficulty: "advanced",
+    hasLevels: true,
     tone: "sky",
   },
   {
@@ -504,8 +514,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Biología · Cuerpo",
     title: "Nuestro cuerpo",
     subtitle: "Descubre qué hacen los ojos, los oídos, las manos, la nariz y el corazón",
-    badge: "5 partes · Cuidado",
+    badge: "3 niveles · Cuerpo",
     difficulty: "easy",
+    hasLevels: true,
     tone: "terracotta",
   },
   {
@@ -514,8 +525,9 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     area: "Sensorial · 5 sentidos",
     title: "Los cinco sentidos",
     subtitle: "Relaciona vista, oído, olfato, gusto y tacto con experiencias reales",
-    badge: "5 sentidos · Exploración",
+    badge: "3 niveles · 5 sentidos",
     difficulty: "easy",
+    hasLevels: true,
     tone: "honey",
   },
   {
@@ -793,6 +805,61 @@ export const MONTESSORI_GAME_CATALOG: readonly BuiltinGameMetadata[] = [
     difficulty: "advanced",
     hasLevels: true,
     tone: "terracotta",
+  },
+  {
+    id: "seed-to-table",
+    areaGroup: "calm-life",
+    area: "Vida práctica · Huerto",
+    title: "Del campo a la mesa",
+    subtitle: "Descubre de dónde viene cada alimento natural: trigo, árbol, tierra y abejas",
+    badge: "2 niveles · 6 alimentos",
+    difficulty: "easy",
+    hasLevels: true,
+    tone: "sage",
+  },
+  {
+    id: "recycling-sort",
+    areaGroup: "calm-life",
+    area: "Vida práctica · Ecología",
+    title: "Cuidamos la Tierra",
+    subtitle: "Separa composta orgánica, papel limpio y envases reutilizables con calma",
+    badge: "2 niveles · 3 canastas",
+    difficulty: "easy",
+    hasLevels: true,
+    tone: "sage",
+  },
+  {
+    id: "animal-tracks",
+    areaGroup: "science",
+    area: "Zoología · Observación",
+    title: "Huellas en el bosque",
+    subtitle: "Observa huellas ilustradas en el sendero y descubre qué animal pasó",
+    badge: "2 niveles · 6 huellas",
+    difficulty: "medium",
+    hasLevels: true,
+    tone: "honey",
+  },
+  {
+    id: "color-mixing",
+    areaGroup: "art",
+    area: "Arte · Acuarela",
+    title: "Mezcla de colores",
+    subtitle: "Combina gotitas de pintura Montessori para descubrir tonos secundarios y suaves",
+    badge: "2 niveles · 6 mezclas",
+    difficulty: "medium",
+    hasLevels: true,
+    tone: "terracotta",
+  },
+  {
+    id: "compass-directions",
+    areaGroup: "math-logic",
+    area: "Espacial · Orientación",
+    title: "Arriba, abajo, izquierda y derecha",
+    subtitle: "Ubica elementos del paisaje natural alrededor de un árbol central",
+    badge: "3 niveles · Direcciones",
+    difficulty: "easy",
+    hasLevels: true,
+    tone: "sky",
   },
 ];
 
@@ -1384,6 +1451,7 @@ export const SAMPLE_FAMILY_GAMES: readonly FamilyGame[] = [
     ],
   },
   ...EXTRA_SAMPLE_FAMILY_GAMES,
+  ...BATCH2_SAMPLE_FAMILY_GAMES,
 ];
 
 export class GameValidationError extends Error {

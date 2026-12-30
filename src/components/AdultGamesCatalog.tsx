@@ -15,6 +15,7 @@ import {
   CheckCircle,
   ClockAfternoon,
   Cloud,
+  Compass,
   Drop,
   Ear,
   Eye,
@@ -26,6 +27,7 @@ import {
   FlowerLotus,
   ForkKnife,
   GlobeHemisphereWest,
+  Grains,
   GridFour,
   Hand,
   Heart,
@@ -50,6 +52,7 @@ import {
   PlusCircle,
   PottedPlant,
   PuzzlePiece,
+  Recycle,
   Ruler,
   Scales,
   Shapes,
@@ -153,6 +156,11 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "musical-instruments": MusicNotes,
   "clock-hours": ClockAfternoon,
   "fraction-circles": ChartPie,
+  "seed-to-table": Grains,
+  "recycling-sort": Recycle,
+  "animal-tracks": PawPrint,
+  "color-mixing": Palette,
+  "compass-directions": Compass,
 };
 
 const KIND_LABELS: Record<FamilyGameKind, string> = {
