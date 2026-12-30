@@ -9,11 +9,13 @@ import {
 } from "../../montessori/three-period-data";
 import { EXTRA_THREE_PERIOD_DECKS } from "../../montessori/montessori-three-period-extra";
 import { BATCH2_THREE_PERIOD_DECKS } from "../../montessori/montessori-three-period-batch2";
+import { BATCH3_THREE_PERIOD_DECKS } from "../../montessori/montessori-three-period-batch3";
 
 const ALL_THREE_PERIOD_COLLECTIONS = [
   ...THREE_PERIOD_COLLECTIONS,
   ...EXTRA_THREE_PERIOD_DECKS,
   ...BATCH2_THREE_PERIOD_DECKS,
+  ...BATCH3_THREE_PERIOD_DECKS,
 ];
 
 export function ThreePeriodLessonGame() {
