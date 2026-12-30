@@ -2,6 +2,8 @@ import luloStoryVideo from "./assets/lulo-el-caracol.mp4?no-inline";
 import lunitaStoryVideo from "./assets/el-viaje-de-la-lunita.mp4?no-inline";
 import tinaStoryVideo from "./assets/tina-y-el-girasol.mp4?no-inline";
 import bosqueNumerosVideo from "./assets/el-bosque-de-los-numeros.mp4?no-inline";
+import miloStoryVideo from "./assets/milo-y-las-hojas-del-viento.mp4?no-inline";
+import pacoStoryVideo from "./assets/paco-el-barquito-de-papel.mp4?no-inline";
 import seedAwakensVideo from "./assets/la-semilla-que-despierta.mp4?no-inline";
 import caterpillarVideo from "./assets/la-oruga-y-la-mariposa.mp4?no-inline";
 import woodenShapesVideo from "./assets/tres-formas-de-madera.mp4?no-inline";
@@ -15,6 +17,8 @@ import luloStoryCover from "./assets/covers/lulo-el-caracol.jpg";
 import lunitaStoryCover from "./assets/covers/el-viaje-de-la-lunita.jpg";
 import tinaStoryCover from "./assets/covers/tina-y-el-girasol.jpg";
 import bosqueNumerosCover from "./assets/covers/el-bosque-de-los-numeros.jpg";
+import miloStoryCover from "./assets/covers/milo-y-las-hojas-del-viento.jpg";
+import pacoStoryCover from "./assets/covers/paco-el-barquito-de-papel.jpg";
 import seedAwakensCover from "./assets/covers/la-semilla-que-despierta.jpg";
 import caterpillarCover from "./assets/covers/la-oruga-y-la-mariposa.jpg";
 import woodenShapesCover from "./assets/covers/tres-formas-de-madera.jpg";
@@ -135,6 +139,46 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
     parentGuide: [
       "¿Qué tesoros del bosque recuerdan haber contado del uno al diez?",
       "Jueguen a contar con los deditos o con objetos suaves de casa del 1 al 10 sin afán.",
+    ],
+  },
+  {
+    id: "miralu-story-milo",
+    title: "Milo y las hojas del viento",
+    activityPrompt: "Busca tres hojas de colores en un paseo o dibuja hojas tibias cayendo despacito.",
+    videoUrl: miloStoryVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "nature",
+    coverImageUrl: miloStoryCover,
+    durationLabel: "3:00 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 5,
+    parentGuide: [
+      "¿De qué colores eran las hojas que Milo vio caer del árbol?",
+      "¿Qué amiga del bosque compartió una hoja rojita con Milo?",
+      "Pueden contar juntos hasta cinco tocando objetos suaves o dibujando hojas de otoño.",
+    ],
+  },
+  {
+    id: "miralu-story-paco",
+    title: "Paco, el barquito de papel",
+    activityPrompt: "Dobla una hoja de papel con un adulto para armar un barquito y observarlo flotar.",
+    videoUrl: pacoStoryVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "sky",
+    coverImageUrl: pacoStoryCover,
+    durationLabel: "3:00 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 6,
+    parentGuide: [
+      "¿Qué animales saludó Paco mientras navegaba por el arroyo? (ranita, patito y libélula).",
+      "¿Dónde descansó el barquito cuando llegó el atardecer?",
+      "Si quieren, doblen juntos un barquito de papel y jueguen a soplar despacito como la brisa.",
     ],
   },
   {

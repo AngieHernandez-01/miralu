@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Paco, el barquito de papel</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 1280px; height: 720px; overflow: hidden; background: #FAF6EE; }
+      canvas { display: block; width: 1280px; height: 720px; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const W = 1280, H = 720;
+      window.__miraluReady = Promise.resolve(true);
+
+      const grainCanvas = document.createElement("canvas");
+      grainCanvas.width = 160; grainCanvas.height = 160;
+      const gctx = grainCanvas.getContext("2d");
+      let seed = 108;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+      for (let i = 0; i < 900; i++) {
+        gctx.fillStyle = rand() > 0.5 ? "rgba(36,79,68,0.02)" : "rgba(255,253,249,0.035)";
+        gctx.fillRect(rand() * 160, rand() * 160, 2, 2);
+      }
+      const grainPattern = ctx.createPattern(grainCanvas, "repeat");
+
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const ease = (x) => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+
+      function drawPaperBoat(x, y, scale, t) {
+        ctx.save();
+        ctx.translate(x, y + Math.sin(t * 1.8) * 5);
+        ctx.rotate(Math.sin(t * 1.2) * 0.045);
+        ctx.scale(scale, scale);
+
+        // Soft water ripples under boat
+        ctx.strokeStyle = "rgba(255,253,249,0.55)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(0, 34, 72 + Math.sin(t * 2) * 6, 10, 0, 0, Math.PI * 2); ctx.stroke();
+
+        // Sail
+        ctx.fillStyle = "#FFFDF7";
+        ctx.beginPath(); ctx.moveTo(0, -56); ctx.lineTo(-34, 6); ctx.lineTo(34, 6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#F0E5D1";
+        ctx.beginPath(); ctx.moveTo(0, -56); ctx.lineTo(0, 6); ctx.lineTo(34, 6); ctx.closePath(); ctx.fill();
+
+        // Hull
+        ctx.fillStyle = "#FAF2E3";
+        ctx.beginPath();
+        ctx.moveTo(-64, 0); ctx.lineTo(64, 0); ctx.lineTo(42, 30); ctx.lineTo(-42, 30); ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#CBBBA0"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawScene(idx, localT, p) {
+        const golden = idx === 6;
+        const dusk = idx >= 7;
+
+        // Sky
+        const sky = ctx.createLinearGradient(0, 0, 0, 440);
+        if (dusk) {
+          sky.addColorStop(0, "#374D66"); sky.addColorStop(1, "#8CA7BE");
+        } else if (golden) {
+          sky.addColorStop(0, "#7FA3BD"); sky.addColorStop(0.55, "#F2C686"); sky.addColorStop(1, "#FCE6B8");
+        } else {
+          sky.addColorStop(0, "#BDD7E6"); sky.addColorStop(1, "#FAF6EE");
+        }
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 440);
+
+        // Clouds or twilight star
+        if (dusk) {
+          ctx.fillStyle = "#FFF7DC";
+          ctx.beginPath(); ctx.arc(980, 130, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(820, 170, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(1090, 195, 3, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = "rgba(255,253,249,0.78)";
+          [220, 740, 1080].forEach((cx, i) => {
+            const dx = cx + localT * 6 + i * 20;
+            ctx.beginPath(); ctx.arc(dx, 120 + i * 24, 42, 0, Math.PI * 2);
+            ctx.arc(dx + 38, 114 + i * 24, 52, 0, Math.PI * 2);
+            ctx.arc(dx + 80, 124 + i * 24, 38, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+
+        // Distant hills
+        ctx.fillStyle = dusk ? "#4A6659" : "#89A993";
+        ctx.beginPath();
+        ctx.moveTo(0, 410); ctx.quadraticCurveTo(360, 310, 720, 390);
+        ctx.quadraticCurveTo(1040, 450, W, 350); ctx.lineTo(W, 470); ctx.lineTo(0, 470); ctx.fill();
+
+        // Water body
+        const water = ctx.createLinearGradient(0, 430, 0, H);
+        if (dusk) {
+          water.addColorStop(0, "#4B6E85"); water.addColorStop(1, "#2F4A5E");
+        } else if (golden) {
+          water.addColorStop(0, "#EAB877"); water.addColorStop(1, "#7EA5B8");
+        } else {
+          water.addColorStop(0, "#9CC3D6"); water.addColorStop(1, "#6C9BB2");
+        }
+        ctx.fillStyle = water; ctx.fillRect(0, 430, W, H - 430);
+
+        // Soft grassy banks
+        ctx.fillStyle = dusk ? "#3B594B" : "#6F9479";
+        ctx.beginPath(); ctx.ellipse(110, 455, 220, 48, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(1180, 460, 220, 52, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Scene-specific elements
+        if (idx === 0) {
+          // Garden puddle after soft rain
+          drawPaperBoat(640, 540, 1.25, localT);
+        } else if (idx === 1) {
+          drawPaperBoat(320 + p * 560, 545, 1.15, localT);
+        } else if (idx === 2) {
+          // Wooden footbridge
+          ctx.fillStyle = "#9E7352";
+          ctx.beginPath(); ctx.moveTo(260, 455); ctx.quadraticCurveTo(640, 345, 1020, 455);
+          ctx.lineTo(1020, 495); ctx.quadraticCurveTo(640, 390, 260, 495); ctx.closePath(); ctx.fill();
+          drawPaperBoat(340 + p * 580, 565, 1.1, localT);
+        } else if (idx === 3) {
+          // Lily pads & friendly frog
+          ctx.fillStyle = "#5F8D6A";
+          ctx.beginPath(); ctx.ellipse(880, 565, 86, 30, 0, 0.2, Math.PI * 1.9); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(320, 610, 68, 22, 0, 0.3, Math.PI * 1.9); ctx.fill();
+          // Cute frog
+          ctx.fillStyle = "#6CA667";
+          ctx.beginPath(); ctx.ellipse(880, 542, 32, 24, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(866, 518, 10, 0, Math.PI * 2); ctx.arc(894, 518, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#243528";
+          ctx.beginPath(); ctx.arc(866, 518, 4, 0, Math.PI * 2); ctx.arc(894, 518, 4, 0, Math.PI * 2); ctx.fill();
+          drawPaperBoat(400 + p * 260, 550, 1.15, localT);
+        } else if (idx === 4) {
+          // Yellow duckling swimming alongside Paco
+          const bx = 360 + p * 440;
+          drawPaperBoat(bx, 555, 1.15, localT);
+          ctx.save(); ctx.translate(bx + 165, 565 + Math.sin(localT * 2.1) * 4);
+          ctx.fillStyle = "#F0CA65";
+          ctx.beginPath(); ctx.ellipse(0, 8, 34, 22, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(24, -14, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#DF7A57";
+          ctx.beginPath(); ctx.ellipse(42, -12, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#2E241E"; ctx.beginPath(); ctx.arc(28, -17, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else if (idx === 5) {
+          // Dragonfly resting on boat tip
+          const bx = 560 + p * 160;
+          drawPaperBoat(bx, 555, 1.2, localT);
+          const lift = localT > 11 ? (localT - 11) * 28 : 0;
+          const dx = bx + 56 + lift * 1.4;
+          const dy = 545 - lift - Math.sin(localT * 3) * 4;
+          ctx.strokeStyle = "#4A7D8C"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(dx - 16, dy); ctx.lineTo(dx + 16, dy); ctx.stroke();
+          ctx.fillStyle = "rgba(180,224,242,0.82)";
+          ctx.beginPath(); ctx.ellipse(dx - 2, dy - 10, 14, 6, -0.4, 0, Math.PI * 2);
+          ctx.ellipse(dx + 8, dy - 10, 14, 6, 0.4, 0, Math.PI * 2); ctx.fill();
+        } else if (idx === 6) {
+          // Golden pond sunset
+          ctx.fillStyle = "rgba(252,226,158,0.9)";
+          ctx.beginPath(); ctx.arc(640, 390, 62, 0, Math.PI * 2); ctx.fill();
+          drawPaperBoat(500 + p * 260, 555, 1.15, localT);
+        } else {
+          // Mossy stone resting at dusk
+          ctx.fillStyle = "#6F7873";
+          ctx.beginPath(); ctx.ellipse(860, 585, 130, 54, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#5B8064";
+          ctx.beginPath(); ctx.ellipse(860, 558, 108, 28, 0, 0, Math.PI * 2); ctx.fill();
+          drawPaperBoat(idx === 7 ? 520 + p * 170 : 690, 565, 1.18, localT);
+        }
+      }
+
+      const PAGE_DUR = 21;
+      const XFADE = 1.0;
+      const STEP = PAGE_DUR - XFADE;
+
+      window.renderFrame = function renderFrame(t) {
+        ctx.clearRect(0, 0, W, H);
+        const sceneIdx = clamp(Math.floor(t / STEP), 0, 8);
+        const localT = t - sceneIdx * STEP;
+        const p = clamp(localT / PAGE_DUR, 0, 1);
+
+        drawScene(sceneIdx, localT, p);
+        if (sceneIdx > 0 && localT < XFADE) {
+          ctx.save(); ctx.globalAlpha = 1 - ease(localT / XFADE);
+          drawScene(sceneIdx - 1, STEP + localT, 1);
+          ctx.restore();
+        }
+
+        ctx.fillStyle = grainPattern;
+        ctx.fillRect(0, 0, W, H);
+
+        if (t < 1.2) {
+          ctx.fillStyle = `rgba(250,246,238,${1 - t / 1.2})`;
+          ctx.fillRect(0, 0, W, H);
+        } else if (t > 179.0) {
+          ctx.fillStyle = `rgba(36,52,66,${clamp((t - 179.0) / 2.2, 0, 1)})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      };
+
+      if (!location.search.includes("render=1")) {
+        const start = performance.now();
+        function loop(now) {
+          window.renderFrame(((now - start) / 1000) % 181.5);
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      }
+    </script>
+  </body>
+</html>
