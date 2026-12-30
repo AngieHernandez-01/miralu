@@ -1,81 +1,101 @@
 import { useState } from "react";
-import { ArrowCounterClockwise, CheckCircle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CheckCircle, SpeakerHigh } from "@phosphor-icons/react";
 import { speakCalmSpanish } from "../../montessori/calm-speech";
-import { PLANT_PARTS, type PlantPartItem } from "../../montessori/montessori-curriculum-plus";
+import {
+  PLANT_PARTS_LEVELS,
+  type PlantPartCard,
+} from "../../montessori/progressive-levels-batch3";
 
 export function PlantPartsGame() {
-  const [discovered, setDiscovered] = useState<readonly PlantPartItem["id"][]>([]);
-  const [targetIdx, setTargetIdx] = useState(0);
-  const [feedback, setFeedback] = useState("Descubre las cuatro partes de una planta: flor, hoja, tallo y raíz.");
+  const [levelIdx, setLevelIdx] = useState(0);
+  const [idx, setIdx] = useState(0);
+  const [feedback, setFeedback] = useState("Lee o escucha la pista y elige la parte de la planta.");
 
-  const target = PLANT_PARTS[targetIdx] ?? null;
-  const done = discovered.length >= PLANT_PARTS.length;
+  const level = PLANT_PARTS_LEVELS[levelIdx] ?? PLANT_PARTS_LEVELS[0];
+  const current = level.parts[idx] ?? null;
+  const done = idx >= level.parts.length;
 
-  const choose = (part: PlantPartItem) => {
-    if (!target || done) return;
-    if (part.id === target.id) {
-      const msg = `¡Sí! La ${part.label.toLowerCase()}: ${part.role}`;
-      setDiscovered((prev) => [...prev, part.id]);
-      setTargetIdx((i) => i + 1);
-      setFeedback(msg);
-      speakCalmSpanish(msg);
+  const resetForLevel = (nextIdx: number) => {
+    setLevelIdx(nextIdx);
+    setIdx(0);
+    setFeedback("Lee o escucha la pista y elige la parte de la planta.");
+  };
+
+  const choose = (part: PlantPartCard) => {
+    if (!current) return;
+    if (part.id === current.id) {
+      setFeedback(part.fact);
+      speakCalmSpanish(part.fact);
+      setIdx((i) => i + 1);
     } else {
-      const msg = `Esa es ${part.label.toLowerCase()}. Busquemos: ${target.role}`;
+      const msg = `Esa parte es: ${part.label}. Escuchemos la pista con calma.`;
       setFeedback(msg);
       speakCalmSpanish(msg);
     }
   };
 
-  const reset = () => {
-    setDiscovered([]);
-    setTargetIdx(0);
-    setFeedback("Descubre las cuatro partes de una planta: flor, hoja, tallo y raíz.");
-  };
-
   return (
     <div className="discovery-game">
-      {!done && target ? (
+      <div className="level-pills" role="group" aria-label="Nivel de Partes de la planta">
+        {PLANT_PARTS_LEVELS.map((lvl) => (
+          <button
+            key={lvl.id}
+            type="button"
+            className={`level-pill${levelIdx === lvl.index ? " level-pill--active" : ""}`}
+            aria-pressed={levelIdx === lvl.index}
+            onClick={() => resetForLevel(lvl.index)}
+          >
+            {lvl.label}
+          </button>
+        ))}
+      </div>
+
+      {done || !current ? (
+        <div className="three-period-done">
+          <CheckCircle size={36} weight="duotone" aria-hidden="true" />
+          <h3>¡Excelente trabajo de botánica!</h3>
+          <p>Reconociste cómo cada parte ayuda a la planta a crecer sana.</p>
+          <button type="button" className="btn-primary" onClick={() => resetForLevel(levelIdx)}>
+            <ArrowCounterClockwise size={18} weight="duotone" aria-hidden="true" />
+            Explorar otra vez
+          </button>
+        </div>
+      ) : (
         <>
           <div className="discovery-prompt-card">
-            <span className="discovery-bowl-tag">Botánica Montessori</span>
-            <p className="three-period-prompt-text">
-              ¿Qué parte de la planta «{target.role.charAt(0).toLowerCase() + target.role.slice(1)}»?
-            </p>
+            <span className="discovery-bowl-tag">
+              Parte {idx + 1} de {level.parts.length}
+            </span>
+            <strong>{current.clue}</strong>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => speakCalmSpanish(current.clue)}
+            >
+              <SpeakerHigh size={16} weight="duotone" aria-hidden="true" />
+              Escuchar pista
+            </button>
             <p className="discovery-feedback" role="status" aria-live="polite">
               {feedback}
             </p>
           </div>
 
-          <div className="discovery-trays discovery-trays--two">
-            {PLANT_PARTS.map((part) => {
-              const found = discovered.includes(part.id);
-              return (
-                <button
-                  key={part.id}
-                  type="button"
-                  className={`discovery-sound-card${found ? " discovery-slot--placed" : ""}`}
-                  disabled={found}
-                  onClick={() => choose(part)}
-                >
-                  <span className="discovery-tray-emoji" aria-hidden="true">
-                    {part.emoji}
-                  </span>
-                  <strong>{part.label}</strong>
-                </button>
-              );
-            })}
+          <div className="discovery-trays discovery-trays--three">
+            {level.parts.map((part) => (
+              <button
+                key={part.id}
+                type="button"
+                className="discovery-sound-card"
+                onClick={() => choose(part)}
+              >
+                <span className="discovery-tray-emoji" aria-hidden="true">
+                  {part.emoji}
+                </span>
+                <strong>{part.label}</strong>
+              </button>
+            ))}
           </div>
         </>
-      ) : (
-        <div className="three-period-done">
-          <CheckCircle size={36} weight="duotone" aria-hidden="true" />
-          <h3>¡Pequeño botánico!</h3>
-          <p>Conociste la raíz, el tallo, la hoja y la flor.</p>
-          <button type="button" className="btn-primary" onClick={reset}>
-            <ArrowCounterClockwise size={18} weight="duotone" aria-hidden="true" />
-            Explorar otra vez
-          </button>
-        </div>
       )}
     </div>
   );
