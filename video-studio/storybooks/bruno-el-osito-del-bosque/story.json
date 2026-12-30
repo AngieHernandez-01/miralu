@@ -1,0 +1,99 @@
+{
+  "id": "bruno-el-osito-del-bosque",
+  "title": "Bruno, el osito que escuchó el bosque",
+  "tempo": 0.92,
+  "mood": "garden",
+  "crossfadeSeconds": 1.0,
+  "pages": [
+    {
+      "image": "scene-01",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.2, "text": "Bruno, el osito que escuchó el bosque." },
+        { "start": 5.8, "text": "En un bosque tibio lleno de pinos altos vive Bruno, un pequeño osito de color miel." },
+        { "start": 14.5, "text": "Hoy Bruno quiere caminar muy despacio y escuchar todos los sonidos de la naturaleza." }
+      ]
+    },
+    {
+      "image": "scene-02",
+      "duration": 21,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "Bruno sale de su cueva acogedora, se sienta en el pasto y guarda un poquito de silencio." },
+        { "start": 10.0, "text": "Arriba, entre las ramas verdes, un pajarito azul canta una melodía cortita y dulce." },
+        { "start": 16.5, "text": "¿Ves al pajarito cantando en la rama alta?" }
+      ]
+    },
+    {
+      "image": "scene-03",
+      "duration": 21,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "Más adelante por el sendero, Bruno camina sobre hojas secas que suenan suavecito." },
+        { "start": 9.8, "text": "Cruj, cruj, hacen sus patitas mientras avanza sin prisa entre los árboles." },
+        { "start": 16.8, "text": "Qué divertido es escuchar cada paso." }
+      ]
+    },
+    {
+      "image": "scene-04",
+      "duration": 21,
+      "motion": "pan-left",
+      "cues": [
+        { "start": 1.5, "text": "Pronto llega a un arroyo transparente lleno de piedritas lisas y brillantes." },
+        { "start": 9.5, "text": "El agua corre cantando una canción bajita que refresca todo el bosque." },
+        { "start": 16.2, "text": "Bruno mete una patita despacio y siente el agua fresca." }
+      ]
+    },
+    {
+      "image": "scene-05",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.5, "text": "Junto a unas flores amarillas de manzanilla, una abejita rayada pasa zumbando bajito." },
+        { "start": 10.0, "text": "Zzz, zzz, va de flor en flor recogiendo néctar dulce con mucho cuidado." },
+        { "start": 16.5, "text": "¿Puedes hacer el zumbido suave de la abejita?" }
+      ]
+    },
+    {
+      "image": "scene-06",
+      "duration": 21,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "De pronto pasa la brisa tibia moviendo las copas de los árboles grandes." },
+        { "start": 9.5, "text": "Las hojas verdes se mecen de un lado a otro haciendo un susurro largo y sereno." },
+        { "start": 16.5, "text": "Shhh, shhh, respira el bosque entero." }
+      ]
+    },
+    {
+      "image": "scene-07",
+      "duration": 21,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "Bruno se sienta junto a un tronco cubierto de musgo y encuentra tres moras dulces." },
+        { "start": 9.8, "text": "Comparte una con un pequeño conejito gris que llegó saltando en silencio." },
+        { "start": 16.5, "text": "Los dos amigos disfrutan la tarde juntos." }
+      ]
+    },
+    {
+      "image": "scene-08",
+      "duration": 21,
+      "motion": "pan-left",
+      "cues": [
+        { "start": 1.5, "text": "Cuando el sol baja detrás de las montañas, el cielo se llena de luz tibia color durazno." },
+        { "start": 10.0, "text": "Los pajaritos vuelven a sus nidos y los grillos comienzan una canción nocturna muy bajita." },
+        { "start": 16.8, "text": "Es hora de volver a casa en calma." }
+      ]
+    },
+    {
+      "image": "scene-09",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.5, "text": "Bruno se acurruca feliz en su camita tibia recordando la música suave del bosque." },
+        { "start": 9.5, "text": "Escuchar con calma nos llena de paz." },
+        { "start": 14.0, "text": "Ahora tú: cierra un momento los ojos y escucha tres sonidos suaves a tu alrededor." }
+      ]
+    }
+  ]
+}

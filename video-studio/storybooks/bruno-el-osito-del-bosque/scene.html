@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Bruno, el osito que escuchó el bosque</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 1280px; height: 720px; overflow: hidden; background: #FAF6EE; }
+      canvas { display: block; width: 1280px; height: 720px; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const W = 1280, H = 720;
+      window.__miraluReady = Promise.resolve(true);
+
+      const grainCanvas = document.createElement("canvas");
+      grainCanvas.width = 160; grainCanvas.height = 160;
+      const gctx = grainCanvas.getContext("2d");
+      let seed = 33;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+      for (let i = 0; i < 900; i++) {
+        gctx.fillStyle = rand() > 0.5 ? "rgba(92,71,56,0.025)" : "rgba(255,253,249,0.03)";
+        gctx.fillRect(rand() * 160, rand() * 160, 2, 2);
+      }
+      const grainPattern = ctx.createPattern(grainCanvas, "repeat");
+
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const ease = (x) => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+
+      function drawBearBruno(x, y, scale, sleeping = false, t = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        const breath = Math.sin(t * 1.5) * 2.5;
+        // Body
+        ctx.fillStyle = "#B37A4C";
+        ctx.beginPath(); ctx.ellipse(0, 26, 56, 48 + breath * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#DFB98E";
+        ctx.beginPath(); ctx.ellipse(0, 32, 30, 32, 0, 0, Math.PI * 2); ctx.fill();
+        // Ears
+        ctx.fillStyle = "#B37A4C";
+        ctx.beginPath(); ctx.arc(-30, -48 + breath * 0.4, 15, 0, Math.PI * 2); ctx.arc(30, -48 + breath * 0.4, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#DFB98E";
+        ctx.beginPath(); ctx.arc(-30, -48 + breath * 0.4, 8, 0, Math.PI * 2); ctx.arc(30, -48 + breath * 0.4, 8, 0, Math.PI * 2); ctx.fill();
+        // Head
+        ctx.fillStyle = "#B37A4C";
+        ctx.beginPath(); ctx.arc(0, -24 + breath * 0.4, 38, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#F0D5B2";
+        ctx.beginPath(); ctx.ellipse(0, -14 + breath * 0.4, 18, 13, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#3E2D23";
+        ctx.beginPath(); ctx.ellipse(0, -19 + breath * 0.4, 6, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        if (sleeping) {
+          ctx.strokeStyle = "#3E2D23"; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(-14, -28 + breath * 0.4, 5, 0.2, Math.PI - 0.2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(14, -28 + breath * 0.4, 5, 0.2, Math.PI - 0.2); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.arc(-14, -29 + breath * 0.4, 3.8, 0, Math.PI * 2); ctx.arc(14, -29 + breath * 0.4, 3.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawForest(dusk = false, sway = 0) {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        if (dusk) {
+          sky.addColorStop(0, "#495E73"); sky.addColorStop(0.55, "#E8AE82"); sky.addColorStop(1, "#F6DFB8");
+        } else {
+          sky.addColorStop(0, "#C3DCE8"); sky.addColorStop(0.6, "#F3F6EE"); sky.addColorStop(1, "#E7EFE6");
+        }
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+        // Tall pine trees
+        [120, 290, 990, 1160].forEach((tx, i) => {
+          ctx.save();
+          ctx.translate(tx, 520);
+          ctx.rotate(sway * (i % 2 === 0 ? 0.03 : -0.025));
+          ctx.fillStyle = "#6E4F3A";
+          ctx.fillRect(-14, -180, 28, 180);
+          ctx.fillStyle = dusk ? "#3B594B" : "#4E7A5F";
+          for (let tier = 0; tier < 3; tier++) {
+            const y = -150 - tier * 72;
+            const w = 88 - tier * 16;
+            ctx.beginPath(); ctx.moveTo(0, y - 92); ctx.lineTo(-w, y); ctx.lineTo(w, y); ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        // Forest floor
+        ctx.fillStyle = dusk ? "#4A6250" : "#789C7C";
+        ctx.beginPath();
+        ctx.moveTo(0, 520); ctx.quadraticCurveTo(420, 480, 860, 520);
+        ctx.quadraticCurveTo(1100, 540, W, 505); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+      }
+
+      function drawScene(idx, localT, p) {
+        const dusk = idx >= 7;
+        const sway = idx === 5 ? Math.sin(localT * 1.4) : Math.sin(localT * 0.5) * 0.3;
+        drawForest(dusk, sway);
+
+        if (idx === 1) {
+          // Blue bird singing on branch
+          ctx.strokeStyle = "#6E4F3A"; ctx.lineWidth = 14; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(760, 270); ctx.quadraticCurveTo(960, 250, 1280, 290); ctx.stroke();
+          ctx.fillStyle = "#6A9EC2";
+          ctx.beginPath(); ctx.ellipse(900, 240, 26, 18, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(878, 224, 14, 0, Math.PI * 2); ctx.fill();
+          drawBearBruno(480, 520, 1.15, false, localT);
+        } else if (idx === 2) {
+          // Dry leaves along path
+          [380, 520, 680, 830, 960].forEach((lx, i) => {
+            ctx.fillStyle = i % 2 === 0 ? "#D68A4C" : "#C46D4B";
+            ctx.beginPath(); ctx.ellipse(lx, 610 + (i % 2) * 16, 22, 11, i * 0.3, 0, Math.PI * 2); ctx.fill();
+          });
+          drawBearBruno(420 + p * 380, 525, 1.1, false, localT);
+        } else if (idx === 3) {
+          // Clear brook with smooth stones
+          ctx.fillStyle = "#8BB8CC";
+          ctx.beginPath(); ctx.moveTo(0, 590); ctx.quadraticCurveTo(640, 555, W, 615);
+          ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+          drawBearBruno(560, 515, 1.15, false, localT);
+        } else if (idx === 4) {
+          // Chamomile flowers + gentle bee
+          [740, 840, 940].forEach((fx) => {
+            ctx.fillStyle = "#FFFDF9"; ctx.beginPath(); ctx.arc(fx, 560, 18, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#F2CE6D"; ctx.beginPath(); ctx.arc(fx, 560, 8, 0, Math.PI * 2); ctx.fill();
+          });
+          const bx = 790 + Math.sin(localT * 1.8) * 65;
+          const by = 450 + Math.cos(localT * 2.2) * 24;
+          ctx.fillStyle = "#F2CE6D"; ctx.beginPath(); ctx.ellipse(bx, by, 16, 11, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#3E2D23"; ctx.fillRect(bx - 4, by - 10, 4, 20); ctx.fillRect(bx + 4, by - 9, 4, 18);
+          drawBearBruno(460, 520, 1.15, false, localT);
+        } else if (idx === 6) {
+          // Mossy log + little grey rabbit friend
+          ctx.fillStyle = "#6E4F3A"; ctx.beginPath(); ctx.roundRect(420, 545, 440, 54, 24); ctx.fill();
+          drawBearBruno(540, 505, 1.08, false, localT);
+          ctx.fillStyle = "#B5B8B4";
+          ctx.beginPath(); ctx.ellipse(760, 530, 26, 20, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(746, 505, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(742, 480, 5, 16, -0.1, 0, Math.PI * 2); ctx.ellipse(754, 480, 5, 16, 0.1, 0, Math.PI * 2); ctx.fill();
+        } else if (idx === 8) {
+          // Sleeping cozy Bruno
+          ctx.fillStyle = "#FFF7DC"; ctx.beginPath(); ctx.arc(1030, 130, 38, 0, Math.PI * 2); ctx.fill();
+          drawBearBruno(640, 530, 1.25, true, localT);
+        } else {
+          drawBearBruno(640, 520, 1.18, false, localT);
+        }
+      }
+
+      const PAGE_DUR = 21, XFADE = 1.0, STEP = PAGE_DUR - XFADE;
+      window.renderFrame = function renderFrame(t) {
+        ctx.clearRect(0, 0, W, H);
+        const idx = clamp(Math.floor(t / STEP), 0, 8);
+        const localT = t - idx * STEP;
+        const p = clamp(localT / PAGE_DUR, 0, 1);
+        drawScene(idx, localT, p);
+        if (idx > 0 && localT < XFADE) {
+          ctx.save(); ctx.globalAlpha = 1 - ease(localT / XFADE);
+          drawScene(idx - 1, STEP + localT, 1);
+          ctx.restore();
+        }
+        ctx.fillStyle = grainPattern; ctx.fillRect(0, 0, W, H);
+        if (t < 1.2) { ctx.fillStyle = `rgba(250,246,238,${1 - t / 1.2})`; ctx.fillRect(0, 0, W, H); }
+        else if (t > 179.0) { ctx.fillStyle = `rgba(36,52,66,${clamp((t - 179.0) / 2.2, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
+      };
+    </script>
+  </body>
+</html>

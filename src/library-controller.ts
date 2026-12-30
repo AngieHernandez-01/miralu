@@ -4,6 +4,8 @@ import tinaStoryVideo from "./assets/tina-y-el-girasol.mp4?no-inline";
 import bosqueNumerosVideo from "./assets/el-bosque-de-los-numeros.mp4?no-inline";
 import miloStoryVideo from "./assets/milo-y-las-hojas-del-viento.mp4?no-inline";
 import pacoStoryVideo from "./assets/paco-el-barquito-de-papel.mp4?no-inline";
+import ninaStoryVideo from "./assets/nina-la-nube-arcoiris.mp4?no-inline";
+import brunoStoryVideo from "./assets/bruno-el-osito-del-bosque.mp4?no-inline";
 import seedAwakensVideo from "./assets/la-semilla-que-despierta.mp4?no-inline";
 import caterpillarVideo from "./assets/la-oruga-y-la-mariposa.mp4?no-inline";
 import woodenShapesVideo from "./assets/tres-formas-de-madera.mp4?no-inline";
@@ -19,6 +21,8 @@ import tinaStoryCover from "./assets/covers/tina-y-el-girasol.jpg";
 import bosqueNumerosCover from "./assets/covers/el-bosque-de-los-numeros.jpg";
 import miloStoryCover from "./assets/covers/milo-y-las-hojas-del-viento.jpg";
 import pacoStoryCover from "./assets/covers/paco-el-barquito-de-papel.jpg";
+import ninaStoryCover from "./assets/covers/nina-la-nube-arcoiris.jpg";
+import brunoStoryCover from "./assets/covers/bruno-el-osito-del-bosque.jpg";
 import seedAwakensCover from "./assets/covers/la-semilla-que-despierta.jpg";
 import caterpillarCover from "./assets/covers/la-oruga-y-la-mariposa.jpg";
 import woodenShapesCover from "./assets/covers/tres-formas-de-madera.jpg";
@@ -179,6 +183,46 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
       "¿Qué animales saludó Paco mientras navegaba por el arroyo? (ranita, patito y libélula).",
       "¿Dónde descansó el barquito cuando llegó el atardecer?",
       "Si quieren, doblen juntos un barquito de papel y jueguen a soplar despacito como la brisa.",
+    ],
+  },
+  {
+    id: "miralu-story-nina",
+    title: "Nina, la nube que pintó un arcoíris",
+    activityPrompt: "Dibuja una nube blandita y un arcoíris con tus colores favoritos.",
+    videoUrl: ninaStoryVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "sky",
+    coverImageUrl: ninaStoryCover,
+    durationLabel: "3:00 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 7,
+    parentGuide: [
+      "¿Qué necesitó Nina junto al sol tibio para dibujar el arcoíris?",
+      "¿Cuál de los colores del arcoíris les gustó más?",
+      "Conversen sobre cómo la lluvia suave ayuda a las plantas y luego vuelve el sol.",
+    ],
+  },
+  {
+    id: "miralu-story-bruno",
+    title: "Bruno, el osito que escuchó el bosque",
+    activityPrompt: "Cierra un momento los ojos y escucha tres sonidos suaves a tu alrededor.",
+    videoUrl: brunoStoryVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "nature",
+    coverImageUrl: brunoStoryCover,
+    durationLabel: "3:00 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 8,
+    parentGuide: [
+      "¿Qué sonidos escuchó Bruno en su paseo? (pajarito, hojas secas, arroyo, abejita y brisa).",
+      "¿Con qué amigo compartió Bruno las moras del bosque?",
+      "Jueguen al juego del silencio durante un minuto para descubrir sonidos suaves en casa.",
     ],
   },
   {
