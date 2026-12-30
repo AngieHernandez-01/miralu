@@ -1,98 +1,127 @@
 import { useState } from "react";
-import { ArrowCounterClockwise, CheckCircle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CheckCircle, SpeakerHigh } from "@phosphor-icons/react";
 import { speakCalmSpanish } from "../../montessori/calm-speech";
 import {
-  EARTH_SPHERES,
-  EARTH_TREASURES,
-  isCorrectEarthSphere,
-  type EarthSphereId,
-  type EarthTreasure,
-} from "../../montessori/montessori-cosmic";
+  BATCH2_EARTH_SPHERES,
+  EARTH_TREASURES_LEVELS,
+  getEarthTreasuresLevel,
+  isCorrectProgressiveEarthSphere,
+  type Batch2EarthSphereId,
+  type ProgressiveEarthTreasure,
+} from "../../montessori/progressive-levels-batch2";
 
 export function EarthTreasuresGame() {
+  const [levelIdx, setLevelIdx] = useState(0);
   const [idx, setIdx] = useState(0);
-  const [sorted, setSorted] = useState<readonly EarthTreasure[]>([]);
-  const [feedback, setFeedback] = useState("¿A qué parte de nuestro planeta Tierra pertenece este tesoro natural?");
+  const [placed, setPlaced] = useState<Record<Batch2EarthSphereId, ProgressiveEarthTreasure[]>>({
+    rocks: [],
+    water: [],
+    air: [],
+    life: [],
+  });
+  const [feedback, setFeedback] = useState("Elige a qué tesoro de nuestro planeta pertenece cada tarjeta.");
 
-  const current = EARTH_TREASURES[idx] ?? null;
-  const done = sorted.length >= EARTH_TREASURES.length;
+  const level = getEarthTreasuresLevel(levelIdx);
+  const current = level.items[idx] ?? null;
+  const done = idx >= level.items.length;
 
-  const choose = (sphereId: EarthSphereId) => {
-    if (!current || done) return;
-    if (isCorrectEarthSphere(current.id, sphereId)) {
-      const sp = EARTH_SPHERES.find((s) => s.id === sphereId);
-      const msg = `¡Exacto! ${current.label} pertenece a ${sp?.label.toLowerCase()}.`;
-      setSorted((prev) => [...prev, current]);
+  const resetForLevel = (nextIdx: number) => {
+    setLevelIdx(nextIdx);
+    setIdx(0);
+    setPlaced({ rocks: [], water: [], air: [], life: [] });
+    setFeedback("Elige a qué tesoro de nuestro planeta pertenece cada tarjeta.");
+  };
+
+  const choose = (sphereId: Batch2EarthSphereId) => {
+    if (!current) return;
+    if (isCorrectProgressiveEarthSphere(current, sphereId)) {
+      setPlaced((prev) => ({ ...prev, [sphereId]: [...prev[sphereId], current] }));
+      setFeedback(current.fact);
+      speakCalmSpanish(current.fact);
       setIdx((i) => i + 1);
-      setFeedback(msg);
-      speakCalmSpanish(msg);
     } else {
-      const msg = `Observa bien ${current.label.toLowerCase()}: ¿es roca, agua, aire o vida?`;
+      const msg = `Observa con calma: ¿en qué parte de la Tierra encontramos ${current.label.toLowerCase()}?`;
       setFeedback(msg);
       speakCalmSpanish(msg);
     }
   };
 
-  const reset = () => {
-    setIdx(0);
-    setSorted([]);
-    setFeedback("¿A qué parte de nuestro planeta Tierra pertenece este tesoro natural?");
-  };
-
   return (
     <div className="discovery-game">
-      {!done && current && (
-        <div className="discovery-prompt-card">
-          <div className="discovery-active-item">
-            <span className="discovery-active-emoji" aria-hidden="true">
-              {current.emoji}
-            </span>
-            <strong>{current.label}</strong>
-          </div>
-          <p className="discovery-feedback" role="status" aria-live="polite">
-            {feedback}
-          </p>
-        </div>
-      )}
-
-      <div className="discovery-trays discovery-trays--two">
-        {EARTH_SPHERES.map((sp) => {
-          const items = sorted.filter((i) => i.sphereId === sp.id);
-          return (
-            <button
-              key={sp.id}
-              type="button"
-              className="discovery-tray-btn"
-              style={{ backgroundColor: sp.tint }}
-              disabled={done}
-              onClick={() => choose(sp.id)}
-            >
-              <span className="discovery-tray-emoji" aria-hidden="true">
-                {sp.emoji}
-              </span>
-              <strong>{sp.label}</strong>
-              <div className="discovery-tray-pills">
-                {items.map((item) => (
-                  <span key={item.id} className="discovery-mini-chip">
-                    {item.emoji}
-                  </span>
-                ))}
-              </div>
-            </button>
-          );
-        })}
+      <div className="level-pills" role="group" aria-label="Nivel de Tesoros de la Tierra">
+        {EARTH_TREASURES_LEVELS.map((lvl) => (
+          <button
+            key={lvl.id}
+            type="button"
+            className={`level-pill${levelIdx === lvl.index ? " level-pill--active" : ""}`}
+            aria-pressed={levelIdx === lvl.index}
+            onClick={() => resetForLevel(lvl.index)}
+          >
+            {lvl.label}
+          </button>
+        ))}
       </div>
 
-      {done && (
+      {done || !current ? (
         <div className="three-period-done">
           <CheckCircle size={36} weight="duotone" aria-hidden="true" />
-          <h3>¡Explorador del planeta Tierra!</h3>
-          <p>Descubriste montañas, aguas, vientos y bosques de nuestro hogar.</p>
-          <button type="button" className="btn-primary" onClick={reset}>
+          <h3>¡Exploraste todos los tesoros de la Tierra!</h3>
+          <p>Rocas, aguas, cielo y bosques trabajan juntos en nuestro planeta.</p>
+          <button type="button" className="btn-primary" onClick={() => resetForLevel(levelIdx)}>
             <ArrowCounterClockwise size={18} weight="duotone" aria-hidden="true" />
             Explorar otra vez
           </button>
         </div>
+      ) : (
+        <>
+          <div className="discovery-prompt-card">
+            <span className="discovery-bowl-tag">
+              Tesoro {idx + 1} de {level.items.length}
+            </span>
+            <span className="discovery-active-emoji" aria-hidden="true">
+              {current.emoji}
+            </span>
+            <strong>{current.label}</strong>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => speakCalmSpanish(`${current.label}. ¿A qué esfera de la Tierra pertenece?`)}
+            >
+              <SpeakerHigh size={16} weight="duotone" aria-hidden="true" />
+              Escuchar tesoro
+            </button>
+            <p className="discovery-feedback" role="status" aria-live="polite">
+              {feedback}
+            </p>
+          </div>
+
+          <div className="discovery-trays discovery-trays--two">
+            {BATCH2_EARTH_SPHERES.map((sphere) => (
+              <button
+                key={sphere.id}
+                type="button"
+                className="discovery-sound-card"
+                style={{ backgroundColor: sphere.tint }}
+                onClick={() => choose(sphere.id)}
+              >
+                <span className="discovery-tray-emoji" aria-hidden="true">
+                  {sphere.emoji}
+                </span>
+                <strong>{sphere.label}</strong>
+                {placed[sphere.id].length > 0 && (
+                  <div className="discovery-tray-pills">
+                    {placed[sphere.id].map((item) => (
+                      <span key={item.id} className="discovery-token">
+                        <span aria-hidden="true">{item.emoji}</span>
+                        <small>{item.label}</small>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

@@ -1,60 +1,98 @@
 import { useState } from "react";
-import { ArrowCounterClockwise, CheckCircle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CheckCircle, SpeakerHigh } from "@phosphor-icons/react";
 import { speakCalmSpanish } from "../../montessori/calm-speech";
 import {
-  FIVE_SENSES,
-  isCorrectSenseMatch,
-  SENSE_EXPERIENCES,
-  type SenseId,
-} from "../../montessori/montessori-batch-extra";
+  BATCH2_FIVE_SENSES,
+  FIVE_SENSES_LEVELS,
+  getFiveSensesLevel,
+  isCorrectProgressiveSenseMatch,
+  type Batch2SenseId,
+} from "../../montessori/progressive-levels-batch2";
 
 export function FiveSensesGame() {
+  const [levelIdx, setLevelIdx] = useState(0);
   const [idx, setIdx] = useState(0);
-  const [feedback, setFeedback] = useState("¿Qué sentido usamos principalmente en cada momento?");
+  const [feedback, setFeedback] = useState("Elige qué sentido usamos en cada experiencia del día.");
 
-  const current = SENSE_EXPERIENCES[idx] ?? null;
-  const done = idx >= SENSE_EXPERIENCES.length;
+  const level = getFiveSensesLevel(levelIdx);
+  const current = level.experiences[idx] ?? null;
+  const done = idx >= level.experiences.length;
 
-  const choose = (senseId: SenseId, label: string) => {
-    if (!current || done) return;
-    if (isCorrectSenseMatch(current.id, senseId)) {
-      const msg = `¡Exacto! Para ${current.label.toLowerCase()} usamos el sentido de ${label.toLowerCase()}.`;
-      setFeedback(msg);
-      speakCalmSpanish(msg);
+  const resetForLevel = (nextIdx: number) => {
+    setLevelIdx(nextIdx);
+    setIdx(0);
+    setFeedback("Elige qué sentido usamos en cada experiencia del día.");
+  };
+
+  const choose = (senseId: Batch2SenseId) => {
+    if (!current) return;
+    if (isCorrectProgressiveSenseMatch(current, senseId)) {
+      setFeedback(current.note);
+      speakCalmSpanish(current.note);
       setIdx((i) => i + 1);
     } else {
-      const msg = `Piensa con calma: para ${current.label.toLowerCase()}, ¿qué sentido nos ayuda?`;
+      const msg = `Pensemos con calma: ¿qué sentido usamos para ${current.label.toLowerCase()}?`;
       setFeedback(msg);
       speakCalmSpanish(msg);
     }
   };
 
-  const reset = () => {
-    setIdx(0);
-    setFeedback("¿Qué sentido usamos principalmente en cada momento?");
-  };
-
   return (
     <div className="discovery-game">
-      {!done && current ? (
+      <div className="level-pills" role="group" aria-label="Nivel de Los cinco sentidos">
+        {FIVE_SENSES_LEVELS.map((lvl) => (
+          <button
+            key={lvl.id}
+            type="button"
+            className={`level-pill${levelIdx === lvl.index ? " level-pill--active" : ""}`}
+            aria-pressed={levelIdx === lvl.index}
+            onClick={() => resetForLevel(lvl.index)}
+          >
+            {lvl.label}
+          </button>
+        ))}
+      </div>
+
+      {done || !current ? (
+        <div className="three-period-done">
+          <CheckCircle size={36} weight="duotone" aria-hidden="true" />
+          <h3>¡Qué bien usas tus cinco sentidos!</h3>
+          <p>Vista, oído, olfato, gusto y tacto nos conectan con el mundo.</p>
+          <button type="button" className="btn-primary" onClick={() => resetForLevel(levelIdx)}>
+            <ArrowCounterClockwise size={18} weight="duotone" aria-hidden="true" />
+            Explorar otra vez
+          </button>
+        </div>
+      ) : (
         <>
           <div className="discovery-prompt-card">
+            <span className="discovery-bowl-tag">
+              Experiencia {idx + 1} de {level.experiences.length}
+            </span>
             <span className="discovery-active-emoji" aria-hidden="true">
               {current.emoji}
             </span>
             <strong>{current.label}</strong>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => speakCalmSpanish(`${current.label}. ¿Qué sentido usamos?`)}
+            >
+              <SpeakerHigh size={16} weight="duotone" aria-hidden="true" />
+              Escuchar experiencia
+            </button>
             <p className="discovery-feedback" role="status" aria-live="polite">
               {feedback}
             </p>
           </div>
 
-          <div className="discovery-sound-grid">
-            {FIVE_SENSES.map((sense) => (
+          <div className="discovery-trays discovery-trays--three">
+            {BATCH2_FIVE_SENSES.map((sense) => (
               <button
                 key={sense.id}
                 type="button"
                 className="discovery-sound-card"
-                onClick={() => choose(sense.id, sense.label)}
+                onClick={() => choose(sense.id)}
               >
                 <span className="discovery-tray-emoji" aria-hidden="true">
                   {sense.emoji}
@@ -64,16 +102,6 @@ export function FiveSensesGame() {
             ))}
           </div>
         </>
-      ) : (
-        <div className="three-period-done">
-          <CheckCircle size={36} weight="duotone" aria-hidden="true" />
-          <h3>¡Los cinco sentidos completos!</h3>
-          <p>Vista, oído, olfato, gusto y tacto nos conectan con el mundo.</p>
-          <button type="button" className="btn-primary" onClick={reset}>
-            <ArrowCounterClockwise size={18} weight="duotone" aria-hidden="true" />
-            Jugar de nuevo
-          </button>
-        </div>
       )}
     </div>
   );
