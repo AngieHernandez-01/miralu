@@ -8,10 +8,12 @@ import {
   type ThreePeriodCard,
 } from "../../montessori/three-period-data";
 import { EXTRA_THREE_PERIOD_DECKS } from "../../montessori/montessori-three-period-extra";
+import { BATCH2_THREE_PERIOD_DECKS } from "../../montessori/montessori-three-period-batch2";
 
 const ALL_THREE_PERIOD_COLLECTIONS = [
   ...THREE_PERIOD_COLLECTIONS,
   ...EXTRA_THREE_PERIOD_DECKS,
+  ...BATCH2_THREE_PERIOD_DECKS,
 ];
 
 export function ThreePeriodLessonGame() {
