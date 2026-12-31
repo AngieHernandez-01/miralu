@@ -1,18 +1,32 @@
 import { useState } from "react";
 import { ArrowCounterClockwise, CheckCircle, SpeakerHigh } from "@phosphor-icons/react";
 import { speakCalmSpanish } from "../../montessori/calm-speech";
-import { isCorrectRhyme, RHYME_ROUNDS } from "../../montessori/montessori-batch-extra";
+import {
+  getRhymeLevel,
+  isCorrectRhymeChoice,
+  RHYME_LEVELS,
+} from "../../montessori/progressive-levels-data";
+
+const INITIAL_FEEDBACK = "Escucha el sonido final y elige la palabra que rima.";
 
 export function RhymingWordsGame() {
+  const [levelIndex, setLevelIndex] = useState(0);
   const [idx, setIdx] = useState(0);
-  const [feedback, setFeedback] = useState("Escucha el sonido final y elige la palabra que rima.");
+  const [feedback, setFeedback] = useState(INITIAL_FEEDBACK);
 
-  const round = RHYME_ROUNDS[idx] ?? null;
-  const done = idx >= RHYME_ROUNDS.length;
+  const level = getRhymeLevel(levelIndex);
+  const round = level.rounds[idx] ?? null;
+  const done = idx >= level.rounds.length;
+
+  const switchLevel = (nextIndex: number) => {
+    setLevelIndex(nextIndex);
+    setIdx(0);
+    setFeedback(INITIAL_FEEDBACK);
+  };
 
   const choose = (optionId: string, label: string) => {
     if (!round) return;
-    if (isCorrectRhyme(round.id, optionId)) {
+    if (isCorrectRhymeChoice(round, optionId)) {
       const msg = `¡Sí! ${round.word} rima con ${label.toLowerCase()}.`;
       setFeedback(msg);
       speakCalmSpanish(msg);
@@ -26,12 +40,29 @@ export function RhymingWordsGame() {
 
   const reset = () => {
     setIdx(0);
-    setFeedback("Escucha el sonido final y elige la palabra que rima.");
+    setFeedback(INITIAL_FEEDBACK);
   };
+
+  const levelSelector = (
+    <div className="level-pills" role="group" aria-label="Nivel de rimas">
+      {RHYME_LEVELS.map((lvl) => (
+        <button
+          key={lvl.id}
+          type="button"
+          className={`level-pill${levelIndex === lvl.index ? " level-pill--active" : ""}`}
+          aria-pressed={levelIndex === lvl.index}
+          onClick={() => switchLevel(lvl.index)}
+        >
+          {lvl.label}
+        </button>
+      ))}
+    </div>
+  );
 
   if (done || !round) {
     return (
       <div className="discovery-game">
+        {levelSelector}
         <div className="three-period-done">
           <CheckCircle size={36} weight="duotone" aria-hidden="true" />
           <h3>¡Qué buen oído para las rimas!</h3>
@@ -45,9 +76,19 @@ export function RhymingWordsGame() {
     );
   }
 
+  const trayClass =
+    round.options.length === 2
+      ? "discovery-trays discovery-trays--two"
+      : "discovery-trays discovery-trays--three";
+
   return (
     <div className="discovery-game">
+      {levelSelector}
+
       <div className="discovery-prompt-card">
+        <span className="discovery-bowl-tag">
+          Rima {idx + 1} de {level.rounds.length}
+        </span>
         <span className="discovery-active-emoji" aria-hidden="true">
           {round.emoji}
         </span>
@@ -65,7 +106,7 @@ export function RhymingWordsGame() {
         </p>
       </div>
 
-      <div className="discovery-trays discovery-trays--three">
+      <div className={trayClass}>
         {round.options.map((opt) => (
           <button
             key={opt.id}

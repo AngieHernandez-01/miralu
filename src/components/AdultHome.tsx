@@ -17,7 +17,7 @@ import {
   type CloudSyncStatus,
 } from "./FamilyAccountCard";
 
-export type AdultSection = "home" | "videos" | "games" | "add" | "profiles" | "devices";
+export type AdultSection = "home" | "videos" | "add" | "profiles" | "devices";
 
 export interface AdultHomeProps {
   state: LibrarySnapshot;

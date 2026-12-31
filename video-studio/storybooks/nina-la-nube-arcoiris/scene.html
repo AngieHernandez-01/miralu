@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Nina, la nube que pintó un arcoíris</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 1280px; height: 720px; overflow: hidden; background: #FAF6EE; }
+      canvas { display: block; width: 1280px; height: 720px; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const W = 1280, H = 720;
+      window.__miraluReady = Promise.resolve(true);
+
+      const grainCanvas = document.createElement("canvas");
+      grainCanvas.width = 160; grainCanvas.height = 160;
+      const gctx = grainCanvas.getContext("2d");
+      let seed = 77;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+      for (let i = 0; i < 900; i++) {
+        gctx.fillStyle = rand() > 0.5 ? "rgba(36,79,68,0.02)" : "rgba(255,253,249,0.035)";
+        gctx.fillRect(rand() * 160, rand() * 160, 2, 2);
+      }
+      const grainPattern = ctx.createPattern(grainCanvas, "repeat");
+
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const ease = (x) => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+
+      function drawCloudNina(x, y, scale, grey = false, t = 0) {
+        ctx.save();
+        ctx.translate(x, y + Math.sin(t * 1.4) * 6);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = grey ? "#C5D4DE" : "#FFFDF8";
+        ctx.beginPath();
+        ctx.arc(-52, 8, 42, 0, Math.PI * 2);
+        ctx.arc(0, -14, 56, 0, Math.PI * 2);
+        ctx.arc(56, 6, 44, 0, Math.PI * 2);
+        ctx.arc(0, 22, 46, 0, Math.PI * 2);
+        ctx.fill();
+        // Gentle face
+        ctx.fillStyle = "#3E4D54";
+        ctx.beginPath(); ctx.arc(-16, 4, 3.8, 0, Math.PI * 2); ctx.arc(16, 4, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#3E4D54"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(0, 10, 10, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+        ctx.fillStyle = "rgba(223,122,87,0.35)";
+        ctx.beginPath(); ctx.ellipse(-28, 13, 8, 5, 0, 0, Math.PI * 2); ctx.ellipse(28, 13, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawRainbow(progress) {
+        const colors = ["#DF7A57", "#E9A25B", "#F2CE6D", "#78A883", "#7AA8C4", "#9882B3"];
+        ctx.save();
+        ctx.lineCap = "round";
+        colors.forEach((col, i) => {
+          const r = 470 - i * 24;
+          const endAngle = Math.PI + Math.PI * clamp(progress, 0, 1);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 22;
+          ctx.globalAlpha = 0.78;
+          ctx.beginPath();
+          ctx.arc(640, 560, r, Math.PI, endAngle);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function drawScene(idx, localT, p) {
+        const warmEnd = idx === 8;
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        if (warmEnd) {
+          sky.addColorStop(0, "#9EBDD1"); sky.addColorStop(0.55, "#F6DFB5"); sky.addColorStop(1, "#FAF6EE");
+        } else if (idx === 3) {
+          sky.addColorStop(0, "#99B3C4"); sky.addColorStop(1, "#DCE7EE");
+        } else {
+          sky.addColorStop(0, "#A9CDE2"); sky.addColorStop(0.6, "#EBF4F8"); sky.addColorStop(1, "#FAF6EE");
+        }
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+        // Warm sun when present
+        if (idx >= 4 || idx <= 1) {
+          const sunX = idx === 4 ? 950 - p * 60 : 1030;
+          ctx.fillStyle = "rgba(246,210,139,0.92)";
+          ctx.beginPath(); ctx.arc(sunX, 145, 58, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Rainbow progression
+        if (idx === 5) drawRainbow(0.2 + p * 0.45);
+        if (idx === 6) drawRainbow(0.65 + p * 0.35);
+        if (idx === 7) drawRainbow(1.0);
+
+        // Hills
+        ctx.fillStyle = "#8EB197";
+        ctx.beginPath();
+        ctx.moveTo(0, 520); ctx.quadraticCurveTo(360, 420, 720, 500);
+        ctx.quadraticCurveTo(1040, 560, W, 470); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+        ctx.fillStyle = "#6E9478";
+        ctx.beginPath();
+        ctx.moveTo(0, 590); ctx.quadraticCurveTo(440, 530, 880, 580);
+        ctx.quadraticCurveTo(1120, 605, W, 560); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+
+        // Field flowers
+        if (idx === 1 || idx >= 6) {
+          const flowers = [180, 310, 460, 760, 920, 1080];
+          flowers.forEach((fx, i) => {
+            ctx.fillStyle = i % 2 === 0 ? "#DF7A57" : "#F2CE6D";
+            ctx.beginPath(); ctx.arc(fx, 610 + (i % 3) * 18, 12, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#5C4738";
+            ctx.beginPath(); ctx.arc(fx, 610 + (i % 3) * 18, 4.5, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+
+        // Gentle raindrops on scenes 3 & 4
+        if (idx === 3 || idx === 4) {
+          ctx.strokeStyle = "rgba(110,158,186,0.6)";
+          ctx.lineWidth = 3; ctx.lineCap = "round";
+          for (let i = 0; i < 18; i++) {
+            const rx = 440 + (i % 9) * 52;
+            const ry = 290 + ((localT * 110 + i * 47) % 280);
+            ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 14); ctx.stroke();
+          }
+        }
+
+        // Nina cloud position
+        const nx = idx === 0 ? 640 : idx === 1 ? 420 + p * 380 : idx === 2 ? 360 + p * 460 : idx === 3 ? 640 : idx === 4 ? 540 : idx >= 5 && idx <= 7 ? 320 + p * 120 : 640;
+        const ny = idx === 8 ? 330 : 210;
+        drawCloudNina(nx, ny, idx === 0 ? 1.3 : 1.12, idx === 3, localT);
+      }
+
+      const PAGE_DUR = 21, XFADE = 1.0, STEP = PAGE_DUR - XFADE;
+      window.renderFrame = function renderFrame(t) {
+        ctx.clearRect(0, 0, W, H);
+        const idx = clamp(Math.floor(t / STEP), 0, 8);
+        const localT = t - idx * STEP;
+        const p = clamp(localT / PAGE_DUR, 0, 1);
+        drawScene(idx, localT, p);
+        if (idx > 0 && localT < XFADE) {
+          ctx.save(); ctx.globalAlpha = 1 - ease(localT / XFADE);
+          drawScene(idx - 1, STEP + localT, 1);
+          ctx.restore();
+        }
+        ctx.fillStyle = grainPattern; ctx.fillRect(0, 0, W, H);
+        if (t < 1.2) { ctx.fillStyle = `rgba(250,246,238,${1 - t / 1.2})`; ctx.fillRect(0, 0, W, H); }
+        else if (t > 179.0) { ctx.fillStyle = `rgba(36,52,66,${clamp((t - 179.0) / 2.2, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
+      };
+    </script>
+  </body>
+</html>

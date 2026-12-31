@@ -5,12 +5,18 @@ import {
   expectedSubtractionResult,
   isCorrectAnimalHome,
   isCorrectComparison,
+  MORE_LESS_LEVELS,
   MORE_LESS_ROUNDS,
+  MOVABLE_ALPHABET_LEVELS,
   MOVABLE_ALPHABET_WORDS,
+  ODD_ONE_LEVELS,
   ODD_ONE_ROUNDS,
   PLANT_PARTS,
   SHADOW_MATCH_ITEMS,
+  SHADOW_MATCH_LEVELS,
+  SUBTRACTION_LEVELS,
   SUBTRACTION_ROUNDS,
+  TRAY_MEMORY_LEVELS,
   TRAY_MEMORY_ROUNDS,
 } from "./montessori-curriculum-plus";
 
@@ -54,5 +60,39 @@ describe("montessori curriculum plus (math, logic, memory, biology, literacy, sp
     expect(isCorrectAnimalHome("whale", "ocean")).toBe(true);
     expect(isCorrectAnimalHome("whale", "farm")).toBe(false);
     expect(SHADOW_MATCH_ITEMS).toHaveLength(6);
+  });
+
+  it("provides 3 progressive difficulty levels (Fácil, Medio, Avanzado) for spatial, memory, logic, math, and literacy games", () => {
+    expect(SHADOW_MATCH_LEVELS).toHaveLength(3);
+    expect(SHADOW_MATCH_LEVELS[0].hideLabels).toBe(false);
+    expect(SHADOW_MATCH_LEVELS[2].hideLabels).toBe(true);
+    expect(SHADOW_MATCH_LEVELS[2].items.length).toBeGreaterThan(SHADOW_MATCH_LEVELS[0].items.length);
+
+    expect(TRAY_MEMORY_LEVELS).toHaveLength(3);
+    expect(TRAY_MEMORY_LEVELS[2].rounds[0].items.length).toBeGreaterThan(
+      TRAY_MEMORY_LEVELS[0].rounds[0].items.length,
+    );
+
+    expect(ODD_ONE_LEVELS).toHaveLength(3);
+    expect(ODD_ONE_LEVELS[2].hidePromptHint).toBe(true);
+
+    expect(MORE_LESS_LEVELS).toHaveLength(3);
+    expect(MORE_LESS_LEVELS[2].hideCountNumbers).toBe(true);
+
+    expect(SUBTRACTION_LEVELS).toHaveLength(3);
+    for (const lvl of SUBTRACTION_LEVELS) {
+      for (const round of lvl.rounds) {
+        expect(round.options).toContain(expectedSubtractionResult(round));
+      }
+    }
+
+    expect(MOVABLE_ALPHABET_LEVELS).toHaveLength(3);
+    for (const lvl of MOVABLE_ALPHABET_LEVELS) {
+      for (const entry of lvl.words) {
+        for (const ch of entry.word) {
+          expect(entry.letterPool).toContain(ch);
+        }
+      }
+    }
   });
 });

@@ -31,6 +31,9 @@ export interface ShapeInsetItem {
 export interface ShapeLevel {
   index: number;
   title: string;
+  difficultyLabel: string;
+  hideSlotLabels: boolean;
+  rotatePieces: boolean;
   shapes: readonly ShapeInsetItem[];
 }
 
@@ -38,6 +41,32 @@ export interface ShapeInsetState {
   levelIndex: number;
   shapes: readonly ShapeInsetItem[];
   placedIds: readonly ShapeId[];
+}
+
+export interface ShapeCompositionSlot {
+  slotId: string;
+  shapeId: ShapeId;
+  label: string;
+  /** Position and scale inside a 320x220 SVG scene */
+  x: number;
+  y: number;
+  size: number;
+  rotation?: number;
+  fill: string;
+}
+
+export interface ShapeCompositionDef {
+  id: string;
+  title: string;
+  subtitle: string;
+  skyTint: string;
+  groundTint: string;
+  slots: readonly ShapeCompositionSlot[];
+}
+
+export interface ShapeCompositionState {
+  composition: ShapeCompositionDef;
+  placedSlotIds: readonly string[];
 }
 
 export interface ColorBowl {
@@ -104,7 +133,10 @@ const ALL_SHAPES: Record<ShapeId, ShapeInsetItem> = {
 export const SHAPE_LEVELS: readonly ShapeLevel[] = [
   {
     index: 0,
-    title: "Nivel 1 · 4 formas",
+    title: "Fácil · 4 formas",
+    difficultyLabel: "Fácil",
+    hideSlotLabels: false,
+    rotatePieces: false,
     shapes: [
       ALL_SHAPES.circle,
       ALL_SHAPES.triangle,
@@ -114,7 +146,10 @@ export const SHAPE_LEVELS: readonly ShapeLevel[] = [
   },
   {
     index: 1,
-    title: "Nivel 2 · 6 formas",
+    title: "Medio · 6 siluetas",
+    difficultyLabel: "Medio",
+    hideSlotLabels: true,
+    rotatePieces: false,
     shapes: [
       ALL_SHAPES.star,
       ALL_SHAPES.heart,
@@ -126,7 +161,10 @@ export const SHAPE_LEVELS: readonly ShapeLevel[] = [
   },
   {
     index: 2,
-    title: "Nivel 3 · 8 formas",
+    title: "Avanzado · 8 rotadas",
+    difficultyLabel: "Avanzado",
+    hideSlotLabels: true,
+    rotatePieces: true,
     shapes: [
       ALL_SHAPES.circle,
       ALL_SHAPES.triangle,
@@ -136,6 +174,48 @@ export const SHAPE_LEVELS: readonly ShapeLevel[] = [
       ALL_SHAPES.leaf,
       ALL_SHAPES.diamond,
       ALL_SHAPES.semicircle,
+    ],
+  },
+];
+
+export const SHAPE_COMPOSITIONS: readonly ShapeCompositionDef[] = [
+  {
+    id: "comp-house",
+    title: "Casita soleada",
+    subtitle: "Une techo, pared, sol y arbusto",
+    skyTint: "#E7F1F6",
+    groundTint: "#DCEAD9",
+    slots: [
+      { slotId: "house-roof", shapeId: "triangle", label: "Techo (Triángulo)", x: 112, y: 36, size: 96, fill: "#D47555" },
+      { slotId: "house-wall", shapeId: "square", label: "Pared (Cuadrado)", x: 116, y: 112, size: 88, fill: "#E7C58E" },
+      { slotId: "house-sun", shapeId: "circle", label: "Sol (Círculo)", x: 234, y: 20, size: 58, fill: "#EAB95B" },
+      { slotId: "house-bush", shapeId: "semicircle", label: "Arbusto (Semicírculo)", x: 28, y: 132, size: 68, fill: "#67967A" },
+    ],
+  },
+  {
+    id: "comp-boat",
+    title: "Barco en calma",
+    subtitle: "Arma vela, casco, estrella y nube",
+    skyTint: "#EAF2F7",
+    groundTint: "#CFE3EE",
+    slots: [
+      { slotId: "boat-sail", shapeId: "triangle", label: "Vela (Triángulo)", x: 118, y: 34, size: 90, fill: "#F2E4CC" },
+      { slotId: "boat-hull", shapeId: "semicircle", label: "Casco (Semicírculo)", x: 108, y: 110, size: 108, rotation: 180, fill: "#C96D50" },
+      { slotId: "boat-cloud", shapeId: "oval", label: "Nube (Óvalo)", x: 28, y: 26, size: 68, fill: "#FFFFFF" },
+      { slotId: "boat-star", shapeId: "star", label: "Estrella", x: 234, y: 22, size: 56, fill: "#E6B85C" },
+    ],
+  },
+  {
+    id: "comp-flower",
+    title: "Flor del jardín",
+    subtitle: "Combina centro, hojas, tallo y estrella",
+    skyTint: "#F5F1E8",
+    groundTint: "#DDE9D7",
+    slots: [
+      { slotId: "flower-center", shapeId: "circle", label: "Centro (Círculo)", x: 120, y: 32, size: 80, fill: "#E5B454" },
+      { slotId: "flower-petal-l", shapeId: "leaf", label: "Hoja (Hoja)", x: 64, y: 114, size: 70, fill: "#5F9275" },
+      { slotId: "flower-pot", shapeId: "pentagon", label: "Maceta (Pentágono)", x: 124, y: 120, size: 76, fill: "#C97253" },
+      { slotId: "flower-bud", shapeId: "diamond", label: "Brote (Rombo)", x: 214, y: 84, size: 64, fill: "#8C6B9E" },
     ],
   },
 ];
@@ -151,13 +231,13 @@ export const ALL_COLOR_BOWLS: Record<SortingColorId, ColorBowl> = {
 export const COLOR_LEVELS: readonly ColorLevel[] = [
   {
     index: 0,
-    title: "Nivel 1 · 3 colores",
+    title: "Fácil · 3 colores",
     bowls: [ALL_COLOR_BOWLS.sage, ALL_COLOR_BOWLS.honey, ALL_COLOR_BOWLS.terracotta],
     tokensPerBowl: 3,
   },
   {
     index: 1,
-    title: "Nivel 2 · 5 colores",
+    title: "Medio · 5 colores",
     bowls: [
       ALL_COLOR_BOWLS.sage,
       ALL_COLOR_BOWLS.honey,
@@ -166,6 +246,18 @@ export const COLOR_LEVELS: readonly ColorLevel[] = [
       ALL_COLOR_BOWLS.plum,
     ],
     tokensPerBowl: 2,
+  },
+  {
+    index: 2,
+    title: "Avanzado · 15 fichas",
+    bowls: [
+      ALL_COLOR_BOWLS.sage,
+      ALL_COLOR_BOWLS.honey,
+      ALL_COLOR_BOWLS.terracotta,
+      ALL_COLOR_BOWLS.sky,
+      ALL_COLOR_BOWLS.plum,
+    ],
+    tokensPerBowl: 3,
   },
 ];
 
@@ -225,6 +317,37 @@ export function placeShapeInSlot(
 
 export function isShapeInsetComplete(state: ShapeInsetState): boolean {
   return state.shapes.every((item) => state.placedIds.includes(item.id));
+}
+
+export function createShapeCompositionState(compositionId: string): ShapeCompositionState {
+  const composition =
+    SHAPE_COMPOSITIONS.find((item) => item.id === compositionId) ?? SHAPE_COMPOSITIONS[0];
+  return {
+    composition,
+    placedSlotIds: [],
+  };
+}
+
+export function placeCompositionPiece(
+  state: ShapeCompositionState,
+  shapeId: ShapeId,
+  slotId: string,
+): { outcome: "matched" | "mismatch"; state: ShapeCompositionState } {
+  const slot = state.composition.slots.find((item) => item.slotId === slotId);
+  if (!slot || slot.shapeId !== shapeId) {
+    return { outcome: "mismatch", state };
+  }
+  if (state.placedSlotIds.includes(slotId)) {
+    return { outcome: "matched", state };
+  }
+  return {
+    outcome: "matched",
+    state: { ...state, placedSlotIds: [...state.placedSlotIds, slotId] },
+  };
+}
+
+export function isShapeCompositionComplete(state: ShapeCompositionState): boolean {
+  return state.composition.slots.every((slot) => state.placedSlotIds.includes(slot.slotId));
 }
 
 export function createColorSortingState(levelIndex = 0): ColorSortingState {

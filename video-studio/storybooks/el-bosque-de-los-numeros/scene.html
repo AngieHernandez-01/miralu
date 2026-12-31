@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miralú Storybook — El bosque de los diez tesoros</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #faf6ee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        object-fit: contain;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <script>
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const W = 1280;
+      const H = 720;
+      const XFADE = 1.0;
+
+      const PAGES = [
+        { id: "sol-y-nubes", duration: 21 },
+        { id: "pajaritos", duration: 21 },
+        { id: "mariposas", duration: 21 },
+        { id: "manzanilla", duration: 21 },
+        { id: "hojas", duration: 21 },
+        { id: "piedritas", duration: 21 },
+        { id: "bellotas", duration: 21 },
+        { id: "luciernagas", duration: 21 },
+        { id: "estrellas", duration: 21 },
+      ];
+
+      const pageWindows = [];
+      let cursor = 0;
+      for (let i = 0; i < PAGES.length; i++) {
+        const start = cursor;
+        const end = start + PAGES[i].duration;
+        pageWindows.push({ index: i, start, end, ...PAGES[i] });
+        cursor = end - (i < PAGES.length - 1 ? XFADE : 0);
+      }
+      const TOTAL_DURATION = 181.5;
+      window.__miraluReady = Promise.resolve(true);
+
+      // Deterministic PRNG
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Warm watercolor paper grain texture
+      const paperCanvas = document.createElement("canvas");
+      paperCanvas.width = 256;
+      paperCanvas.height = 256;
+      const pctx = paperCanvas.getContext("2d");
+      const pImg = pctx.createImageData(256, 256);
+      const prng = mulberry32(42071);
+      for (let i = 0; i < pImg.data.length; i += 4) {
+        const v = 236 + Math.floor((prng() - 0.5) * 26);
+        pImg.data[i] = v;
+        pImg.data[i + 1] = v - 4;
+        pImg.data[i + 2] = v - 12;
+        pImg.data[i + 3] = 28;
+      }
+      pctx.putImageData(pImg, 0, 0);
+      const paperPattern = ctx.createPattern(paperCanvas, "repeat");
+
+      const bufA = document.createElement("canvas");
+      bufA.width = W;
+      bufA.height = H;
+      const ctxA = bufA.getContext("2d");
+
+      const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * clamp(t);
+      const easeInOut = (t) => {
+        const x = clamp(t);
+        return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      };
+      const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+
+      // ================================================================
+      // SHARED WATERCOLOR FOREST & MONTESSORI MEDALLION HELPERS
+      // ================================================================
+      function drawPaperGrain(c, alpha = 0.55) {
+        c.save();
+        c.globalAlpha = alpha;
+        c.fillStyle = paperPattern;
+        c.fillRect(0, 0, W, H);
+        c.restore();
+      }
+
+      function drawSky(c, top, mid, bot) {
+        const g = c.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, top);
+        g.addColorStop(0.58, mid);
+        g.addColorStop(1, bot);
+        c.fillStyle = g;
+        c.fillRect(0, 0, W, H);
+      }
+
+      function drawRollingHills(c, t, palette, groundY = 520) {
+        const [farCol, midCol, nearCol] = palette;
+        // Far misty ridge
+        c.fillStyle = farCol;
+        c.beginPath();
+        c.moveTo(0, H);
+        for (let x = 0; x <= W; x += 64) {
+          const y = groundY - 120 + Math.sin(x * 0.0042 + 0.8) * 44 + Math.cos(x * 0.009) * 18;
+          c.lineTo(x, y);
+        }
+        c.lineTo(W, H);
+        c.closePath();
+        c.fill();
+
+        // Mid rolling hill with soft pine silhouettes
+        c.fillStyle = midCol;
+        c.beginPath();
+        c.moveTo(0, H);
+        for (let x = 0; x <= W; x += 64) {
+          const y = groundY - 48 + Math.sin(x * 0.0052 + 2.4) * 30;
+          c.lineTo(x, y);
+        }
+        c.lineTo(W, H);
+        c.closePath();
+        c.fill();
+
+        // Soft distant pines
+        const pinePositions = [110, 175, 250, 960, 1045, 1140, 1210];
+        for (let i = 0; i < pinePositions.length; i++) {
+          const px = pinePositions[i];
+          const py = groundY - 45 + Math.sin(px * 0.0052 + 2.4) * 26;
+          const ph = 54 + (i % 3) * 18;
+          const sway = Math.sin(t * 0.6 + i) * 2;
+          c.fillStyle = midCol;
+          c.beginPath();
+          c.moveTo(px + sway, py - ph);
+          c.lineTo(px - ph * 0.36, py + 8);
+          c.lineTo(px + ph * 0.36, py + 8);
+          c.closePath();
+          c.fill();
+        }
+
+        // Foreground meadow
+        c.fillStyle = nearCol;
+        c.beginPath();
+        c.moveTo(0, groundY);
+        c.quadraticCurveTo(W * 0.32, groundY - 26, W * 0.65, groundY - 4);
+        c.quadraticCurveTo(W * 0.86, groundY + 12, W, groundY - 10);
+        c.lineTo(W, H);
+        c.lineTo(0, H);
+        c.closePath();
+        c.fill();
+      }
+
+      // Warm Montessori wooden number medallion (1..10)
+      function drawNumberMedallion(c, num, x, y, appear, darkMode = false) {
+        if (appear <= 0.01) return;
+        const s = lerp(0.82, 1.0, easeOut(appear));
+        c.save();
+        c.globalAlpha = easeOut(appear);
+        c.translate(x, y);
+        c.scale(s, s);
+
+        // Soft warm shadow
+        c.fillStyle = darkMode ? "rgba(10, 22, 24, 0.35)" : "rgba(36, 79, 68, 0.18)";
+        c.beginPath();
+        c.arc(0, 6, 52, 0, Math.PI * 2);
+        c.fill();
+
+        // Wooden disc body
+        const wg = c.createRadialGradient(-14, -14, 6, 0, 0, 52);
+        wg.addColorStop(0, "#F5E7CE");
+        wg.addColorStop(0.7, "#E3C99F");
+        wg.addColorStop(1, "#C8A474");
+        c.fillStyle = wg;
+        c.beginPath();
+        c.arc(0, 0, 50, 0, Math.PI * 2);
+        c.fill();
+
+        // Subtle wooden ring
+        c.strokeStyle = "rgba(140, 102, 60, 0.45)";
+        c.lineWidth = 3;
+        c.beginPath();
+        c.arc(0, 0, 44, 0, Math.PI * 2);
+        c.stroke();
+
+        // Clean warm numeral
+        c.fillStyle = "#244F44";
+        c.font = "700 46px Georgia, 'Times New Roman', serif";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(String(num), 0, 2);
+        c.restore();
+      }
+
+      function drawSoftCloud(c, x, y, scale, alpha = 0.92) {
+        c.save();
+        c.globalAlpha = alpha;
+        c.translate(x, y);
+        c.scale(scale, scale);
+        c.fillStyle = "#FAF6EE";
+        c.beginPath();
+        c.ellipse(0, 0, 74, 30, 0, 0, Math.PI * 2);
+        c.ellipse(-44, 6, 48, 24, 0, 0, Math.PI * 2);
+        c.ellipse(46, 8, 52, 25, 0, 0, Math.PI * 2);
+        c.ellipse(-10, -18, 42, 26, 0, 0, Math.PI * 2);
+        c.ellipse(24, -14, 34, 22, 0, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      // ================================================================
+      // SCENE 1: 1 SOL TIBIO + 2 NUBES BLANCAS
+      // ================================================================
+      function drawScene1(c, localT, globalT) {
+        drawSky(c, "#8FB8CA", "#CFE3E4", "#FAF6EE");
+        drawRollingHills(c, globalT, ["#8CA9A0", "#6B9080", "#8DA87B"], 525);
+
+        // Winding cream forest path
+        c.fillStyle = "rgba(233, 212, 174, 0.58)";
+        c.beginPath();
+        c.moveTo(570, 520);
+        c.quadraticCurveTo(640, 600, 510, 720);
+        c.lineTo(750, 720);
+        c.quadraticCurveTo(690, 595, 650, 520);
+        c.closePath();
+        c.fill();
+
+        // 1 Warm Sun (gentle breathing glow)
+        const sunPulse = 1 + Math.sin(globalT * 0.7) * 0.04;
+        const sx = 350;
+        const sy = 195;
+        const sg = c.createRadialGradient(sx, sy, 20, sx, sy, 185 * sunPulse);
+        sg.addColorStop(0, "rgba(255, 244, 198, 0.95)");
+        sg.addColorStop(0.45, "rgba(233, 196, 106, 0.52)");
+        sg.addColorStop(1, "rgba(233, 196, 106, 0)");
+        c.fillStyle = sg;
+        c.beginPath();
+        c.arc(sx, sy, 185 * sunPulse, 0, Math.PI * 2);
+        c.fill();
+
+        // Sun rays
+        c.save();
+        c.translate(sx, sy);
+        c.rotate(globalT * 0.06);
+        c.strokeStyle = "rgba(233, 196, 106, 0.65)";
+        c.lineWidth = 4;
+        c.lineCap = "round";
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          c.beginPath();
+          c.moveTo(Math.cos(a) * 68, Math.sin(a) * 68);
+          c.lineTo(Math.cos(a) * 92, Math.sin(a) * 92);
+          c.stroke();
+        }
+        c.restore();
+
+        c.fillStyle = "#E9C46A";
+        c.beginPath();
+        c.arc(sx, sy, 56, 0, Math.PI * 2);
+        c.fill();
+
+        // 2 Soft white clouds drifting calmly
+        const drift = localT * 6;
+        drawSoftCloud(c, 740 + drift * 0.6, 175 + Math.sin(globalT * 0.5) * 6, 1.15);
+        drawSoftCloud(c, 985 + drift * 0.4, 245 + Math.cos(globalT * 0.45) * 6, 0.96);
+
+        // Wooden medallions 1 and 2 appear cleanly with narration
+        drawNumberMedallion(c, 1, 95, 92, clamp((localT - 12.2) / 1.0));
+        drawNumberMedallion(c, 2, 215, 92, clamp((localT - 15.2) / 1.0));
+        drawPaperGrain(c, 0.55);
+      }
+
+      // ================================================================
+      // SCENE 2: 3 PAJARITOS
+      // ================================================================
+      function drawBird(c, x, y, col, t, phase, appear) {
+        if (appear <= 0.01) return;
+        const bob = Math.sin(t * 1.8 + phase) * 3;
+        c.save();
+        c.globalAlpha = easeOut(appear);
+        c.translate(x, y + bob);
+        // Tail
+        c.fillStyle = col;
+        c.beginPath();
+        c.moveTo(-26, 2);
+        c.lineTo(-54, -10);
+        c.lineTo(-48, 8);
+        c.closePath();
+        c.fill();
+        // Round plump body
+        c.fillStyle = col;
+        c.strokeStyle = "rgba(36, 79, 68, 0.45)";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.ellipse(0, 0, 34, 25, -0.08, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        // Cream belly
+        c.fillStyle = "#FAF6EE";
+        c.beginPath();
+        c.ellipse(8, 8, 22, 14, 0, 0, Math.PI * 2);
+        c.fill();
+        // Soft wing
+        c.fillStyle = "rgba(36, 79, 68, 0.16)";
+        c.beginPath();
+        c.ellipse(-6, 0, 20, 11, 0.15, 0, Math.PI * 2);
+        c.fill();
+        // Beak
+        c.fillStyle = "#E9C46A";
+        c.beginPath();
+        c.moveTo(31, -8);
+        c.lineTo(45, -4);
+        c.lineTo(31, 1);
+        c.closePath();
+        c.fill();
+        // Gentle eye
+        c.fillStyle = "#24342F";
+        c.beginPath();
+        c.arc(19, -9, 3.6, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = "#FAF6EE";
+        c.beginPath();
+        c.arc(20.3, -10.3, 1.3, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      function drawScene2(c, localT, globalT) {
+        drawSky(c, "#8FB8CA", "#D8E9E6", "#FAF6EE");
+        drawRollingHills(c, globalT, ["#8CA9A0", "#6B9080", "#8DA87B"], 585);
+
+        // Warm oak branch across midground
+        c.save();
+        c.strokeStyle = "#7C5B3E";
+        c.lineWidth = 24;
+        c.lineCap = "round";
+        c.beginPath();
+        c.moveTo(-20, 420);
+        c.quadraticCurveTo(420, 355, 860, 385);
+        c.quadraticCurveTo(1060, 400, 1190, 350);
+        c.stroke();
+
+        // Soft sage leaves along the branch
+        const leaves = [
+          [160, 388, -0.6], [280, 372, 0.4], [520, 368, -0.5],
+          [740, 378, 0.5], [960, 388, -0.4], [1120, 362, 0.3],
+        ];
+        for (let i = 0; i < leaves.length; i++) {
+          const [lx, ly, rot] = leaves[i];
+          c.save();
+          c.translate(lx, ly);
+          c.rotate(rot + Math.sin(globalT * 0.9 + i) * 0.06);
+          c.fillStyle = i % 2 === 0 ? "#6B9080" : "#8AA67A";
+          c.beginPath();
+          c.ellipse(0, -18, 16, 30, 0, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        }
+        c.restore();
+
+        // 3 gentle songbirds appearing sequentially as counted
+        drawBird(c, 370, 344, "#DF7A57", globalT, 0, clamp((localT - 5.2) / 1.0));
+        drawBird(c, 635, 340, "#8FB8CA", globalT, 2.1, clamp((localT - 7.6) / 1.0));
+        drawBird(c, 900, 355, "#E9C46A", globalT, 4.2, clamp((localT - 9.4) / 1.0));
+
+        drawNumberMedallion(c, 3, 95, 92, clamp((localT - 5.0) / 1.0));
+        drawPaperGrain(c, 0.55);
+      }
+
+      // ================================================================
+      // SCENE 3: 4 MARIPOSAS
+      // ================================================================
+      function drawButterfly(c, x, y, col, t, phase, appear) {
+        if (appear <= 0.01) return;
+        const flap = 0.55 + 0.45 * Math.sin(t * 4.5 + phase);
+        c.save();
+        c.globalAlpha = easeOut(appear);
+        c.translate(x, y);
+        c.rotate(Math.sin(t * 0.9 + phase) * 0.14);
+
+        for (const side of [-1, 1]) {
+          c.save();
+          c.scale(side * flap, 1);
+          c.fillStyle = col;
+          c.strokeStyle = "rgba(84, 52, 30, 0.4)";
+          c.lineWidth = 1.6;
+          // Upper wing
+          c.beginPath();
+          c.ellipse(22, -14, 26, 19, -0.35, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          // Lower wing
+          c.beginPath();
+          c.ellipse(16, 12, 18, 14, 0.35, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          // Cream accent dot
+          c.fillStyle = "rgba(250, 246, 238, 0.72)";
+          c.beginPath();
+          c.arc(24, -14, 5, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        }
+        // Body
+        c.fillStyle = "#4A3628";
+        c.beginPath();
+        c.ellipse(0, 0, 3.8, 18, 0, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      function drawScene3(c, localT, globalT) {
+        drawSky(c, "#95BDCB", "#DFEBE5", "#FAF6EE");
+        drawRollingHills(c, globalT, ["#8CA9A0", "#6B9080", "#8DA87B"], 505);
+
+        // Tall swaying meadow grasses in foreground
+        c.save();
+        for (let i = 0; i < 34; i++) {
+          const gx = 20 + i * 38;
+          const gh = 75 + (i % 4) * 24;
+          const sway = Math.sin(globalT * 0.9 + i * 0.6) * 8;
+          c.strokeStyle = i % 2 === 0 ? "#597F68" : "#769A72";
+          c.lineWidth = 4;
+          c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(gx, H);
+          c.quadraticCurveTo(gx + sway * 0.4, H - gh * 0.5, gx + sway, H - gh);
+          c.stroke();
+        }
+        c.restore();
+
+        // 4 gentle butterflies gliding in soft figure-8s
+        const bData = [
+          [320, 280, "#E9C46A", 0, 7.5],
+          [560, 225, "#DF7A57", 1.5, 9.2],
+          [805, 300, "#E9C46A", 3.1, 10.6],
+          [1010, 235, "#D98E6A", 4.6, 12.0],
+        ];
+        for (const [bx, by, col, ph, st] of bData) {
+          const fx = bx + Math.sin(globalT * 0.55 + ph) * 32;
+          const fy = by + Math.sin(globalT * 1.1 + ph) * 18;
+          drawButterfly(c, fx, fy, col, globalT, ph, clamp((localT - st) / 1.2));
+        }
+
+        drawNumberMedallion(c, 4, 95, 92, clamp((localT - 7.5) / 1.0));
+        drawPaperGrain(c, 0.55);
+      }
+
+      // ================================================================
+      // SCENE 4: 5 FLORES DE MANZANILLA
+      // ================================================================
+      function drawChamomile(c, x, baseY, stemH, t, phase, appear) {
+        if (appear <= 0.01) return;
+        const grow = easeOut(appear);
+        const sway = Math.sin(t * 0.9 + phase) * 8;
+        const tx = x + sway;
+        const ty = baseY - stemH * grow;
+
+        c.save();
+        c.globalAlpha = grow;
+        // Stem
+        c.strokeStyle = "#487359";
+        c.lineWidth = 6;
+        c.lineCap = "round";
+        c.beginPath();
+        c.moveTo(x, baseY);
+        c.quadraticCurveTo(x + sway * 0.4, baseY - stemH * 0.5 * grow, tx, ty);
+        c.stroke();
+
+        // Soft leaves
+        c.fillStyle = "#6B9080";
+        c.beginPath();
+        c.ellipse(x - 16, baseY - stemH * 0.35 * grow, 18, 7, -0.4, 0, Math.PI * 2);
+        c.ellipse(x + 18, baseY - stemH * 0.45 * grow, 18, 7, 0.4, 0, Math.PI * 2);
+        c.fill();
+
+        // Chamomile petals
+        c.save();
+        c.translate(tx, ty);
+        c.rotate(Math.sin(t * 0.7 + phase) * 0.05);
+        const pCount = 12;
+        for (let i = 0; i < pCount; i++) {
+          const a = (i / pCount) * Math.PI * 2;
+          c.save();
+          c.rotate(a);
+          c.fillStyle = "#FAF6EE";
+          c.strokeStyle = "rgba(180, 175, 160, 0.55)";
+          c.lineWidth = 1.4;
+          c.beginPath();
+          c.ellipse(34, 0, 22, 9.5, 0, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          c.restore();
+        }
+        // Golden dome center
+        const cg = c.createRadialGradient(-4, -4, 2, 0, 0, 22);
+        cg.addColorStop(0, "#F6DC8C");
+        cg.addColorStop(1, "#D89E3C");
+        c.fillStyle = cg;
+        c.beginPath();
+        c.arc(0, 0, 21, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+        c.restore();
+      }
+
+      function drawScene4(c, localT, globalT) {
+        drawSky(c, "#95BDCB", "#E2ECE5", "#FAF6EE");
+        drawRollingHills(c, globalT, ["#8CA9A0", "#6B9080", "#82A074"], 485);
+
+        const flowers = [
+          [240, 650, 215, 0.0, 7.2],
+          [440, 675, 255, 1.1, 8.6],
+          [640, 645, 235, 2.2, 9.8],
+          [840, 675, 260, 3.3, 11.0],
+          [1040, 650, 215, 4.4, 12.2],
+        ];
+        for (const [fx, fy, fh, ph, st] of flowers) {
+          drawChamomile(c, fx, fy, fh, globalT, ph, clamp((localT - st) / 1.2));
+        }
+
+        drawNumberMedallion(c, 5, 95, 92, clamp((localT - 7.2) / 1.0));
+        drawPaperGrain(c, 0.55);
+      }
+
+      // ================================================================
+      // SCENE 5: 6 HOJAS DORADAS
+      // ================================================================
+      function drawGoldenLeaf(c, x, y, rot, col, appear) {
+        if (appear <= 0.01) return;
+        c.save();
+        c.globalAlpha = easeOut(appear);
+        c.translate(x, y);
+        c.rotate(rot);
+        c.fillStyle = col;
+        c.strokeStyle = "rgba(120, 76, 36, 0.55)";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(-42, 0);
+        c.bezierCurveTo(-18, -32, 22, -30, 44, 0);
+        c.bezierCurveTo(22, 30, -18, 32, -42, 0);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        // Stem + central vein
+        c.beginPath();
+        c.moveTo(-54, 0);
+        c.lineTo(36, 0);
+        c.stroke();
+        c.restore();
+      }
+
+      function drawScene5(c, localT, globalT) {
+        drawSky(c, "#A2C2C6", "#EBE6D2", "#FAF6EE");
+        drawRollingHills(c, globalT, ["#9AA88E", "#7C9776", "#96AA72"], 495);
+
+        const leaves = [
+          [235, 470, -0.25, "#E9C46A", 7.2],
+          [405, 530, 0.22, "#DF9A57", 8.4],
+          [575, 465, -0.18, "#E9C46A", 9.5],
+          [745, 540, 0.28, "#DF7A57", 10.6],
+          [915, 475, -0.22, "#E9C46A", 11.7],
+          [1065, 535, 0.16, "#DF9A57", 12.8],
+        ];
+        for (let i = 0; i < leaves.length; i++) {
+          const [tx, ty, rot, col, st] = leaves[i];
+          const fallP = easeOut(clamp((localT - st) / 2.2));
+          const x = tx + Math.sin(fallP * Math.PI * 2 + i) * 28 * (1 - fallP);
+          const y = lerp(ty - 240, ty, fallP);
+          const r = rot + (1 - fallP) * 0.65;
+          drawGoldenLeaf(c, x, y, r, col, clamp((localT - st) / 0.8));
+        }
+
+        drawNumberMedallion(c, 6, 95, 92, clamp((localT - 7.2) / 1.0));
+        drawPaperGrain(c, 0.55);
+      }
+
+      // ================================================================
+      // SCENE 6: 7 PIEDRITAS LISAS
+      // ================================================================
+      function drawPebble(c, x, y, rx, ry, col, appear) {
+        if (appear <= 0.01) return;
+        const s = lerp(0.75, 1.0, easeOut(appear));
+        c.save();
+        c.globalAlpha = easeOut(appear);
+        c.translate(x, y);
+        c.scale(s, s);
+        // Contact shadow
+        c.fillStyle = "rgba(36, 79, 68, 0.22)";
+        c.beginPath();
+        c.ellipse(2, ry * 0.65, rx * 0.95, ry * 0.45, 0, 0, Math.PI * 2);
+        c.fill();
+        // Smooth river stone
+        c.fillStyle = col;
+        c.strokeStyle = "rgba(60, 56, 50, 0.35)";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.ellipse(0, 0, rx, ry, -0.06, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        // Soft water sheen highlight
+        c.fillStyle = "rgba(250, 246, 238, 0.45)";
+        c.beginPath();
+        c.ellipse(-rx * 0.28, -ry * 0.28, rx * 0.32, ry * 0.2, -0.2, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      function drawScene6(c, localT, globalT) {
+        drawSky(c, "#8FB8CA", "#D8E8E6", "#FAF6EE");
+        drawRollingHills(c, globalT, ["#8CA9A0", "#6B9080", "#8DA87B"], 420);
+
+        // Gentle clear woodland stream
+        const sg = c.createLinearGradient(0, 400, 0, 565);
+        sg.addColorStop(0, "#8FB8CA");
+        sg.addColorStop(1, "#A8CCD9");
+        c.fillStyle = sg;
+        c.beginPath();
+        c.moveTo(0, 435);
+        c.quadraticCurveTo(W * 0.4, 395, W, 440);
+        c.lineTo(W, 560);
+        c.quadraticCurveTo(W * 0.5, 520, 0, 565);
+        c.closePath();
+        c.fill();
+
+        // Soft drifting water ripples
+        c.strokeStyle = "rgba(250, 246, 238, 0.55)";
+        c.lineWidth = 2.5;
+        c.lineCap = "round";
+        for (let i = 0; i < 8; i++) {
+          const rx = ((i * 190 + globalT * 24) % (W + 120)) - 60;
+          const ry = 455 + (i % 3) * 28;
+          c.beginPath();
+          c.moveTo(rx, ry);
+          c.quadraticCurveTo(rx + 36, ry - 4, rx + 72, ry);
+          c.stroke();
+        }
+
+        // Sandy mossy bank
+        c.fillStyle = "#D4C29E";
+        c.beginPath();
+        c.moveTo(0, 545);
+        c.quadraticCurveTo(W * 0.5, 508, W, 548);
+        c.lineTo(W, H);
+        c.lineTo(0, H);
+        c.closePath();
+        c.fill();
+
+        // 7 smooth rounded river pebbles
+        const pebbles = [
+          [200, 615, 42, 28, "#C7B299", 7.2],
+          [340, 590, 38, 25, "#9EB3B8", 8.2],
+          [490, 622, 46, 30, "#DF9A7A", 9.2],
+          [640, 595, 40, 27, "#E8DEC8", 10.2],
+          [790, 622, 44, 29, "#8EA698", 11.2],
+          [940, 594, 39, 26, "#D4B88C", 12.2],
+          [1085, 616, 43, 28, "#A7B9C0", 13.2],
+        ];
+        for (const [px, py, rx, ry, col, st] of pebbles) {
+          drawPebble(c, px, py, rx, ry, col, clamp((localT - st) / 0.9));
+        }
+
+        drawNumberMedallion(c, 7, 95, 92, clamp((localT - 7.2) / 1.0));
+        drawPaperGrain(c, 0.55);
+      }
+
+      // ================================================================
+      // SCENE 7: 8 BELLOTAS
+      // ================================================================
+      function drawAcorn(c, x, y, rot, appear) {
+        if (appear <= 0.01) return;
+        const s = lerp(0.75, 1.0, easeOut(appear));
+        c.save();
+        c.globalAlpha = easeOut(appear);
+        c.translate(x, y);
+        c.rotate(rot);
+        c.scale(s, s);
+        // Shadow
+        c.fillStyle = "rgba(36, 79, 68, 0.22)";
+        c.beginPath();
+        c.ellipse(0, 28, 26, 10, 0, 0, Math.PI * 2);
+        c.fill();
+        // Smooth nut body
+        const ng = c.createRadialGradient(-8, 0, 4, 0, 6, 30);
+        ng.addColorStop(0, "#D8A568");
+        ng.addColorStop(1, "#9B6738");
+        c.fillStyle = ng;
+        c.strokeStyle = "#5E3B1D";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(-22, -4);
+        c.bezierCurveTo(-24, 22, -6, 30, 0, 34);
+        c.bezierCurveTo(6, 30, 24, 22, 22, -4);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        // Textured wooden cap
+        c.fillStyle = "#7D522D";
+        c.beginPath();
+        c.ellipse(0, -6, 26, 13, 0, Math.PI, Math.PI * 2);
+        c.quadraticCurveTo(0, 2, -26, -6);
+        c.fill();
+        c.stroke();
+        // Stem
+        c.strokeStyle = "#5E3B1D";
+        c.lineWidth = 4;
+        c.lineCap = "round";
+        c.beginPath();
+        c.moveTo(0, -18);
+        c.lineTo(3, -29);
+        c.stroke();
+        c.restore();
+      }
+
+      function drawScene7(c, localT, globalT) {
+        drawSky(c, "#9AB8B4", "#E6DFC8", "#FAF6EE");
+        drawRollingHills(c, globalT, ["#8CA08A", "#6B8B74", "#7C9B6E"], 480);
+
+        // Warm sheltering oak trunk on left
+        c.fillStyle = "#8C6849";
+        c.beginPath();
+        c.moveTo(-10, 0);
+        c.lineTo(220, 0);
+        c.quadraticCurveTo(195, 360, 275, 540);
+        c.lineTo(-10, 560);
+        c.closePath();
+        c.fill();
+
+        // Soft mossy cushion
+        c.fillStyle = "#6E9168";
+        c.beginPath();
+        c.ellipse(680, 610, 560, 115, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // 8 charming acorns arranged clearly in two calm rows
+        const acorns = [
+          [320, 545, -0.15, 7.2],
+          [510, 535, 0.12, 8.1],
+          [700, 540, -0.1, 9.0],
+          [890, 535, 0.14, 9.9],
+          [405, 625, 0.1, 10.8],
+          [595, 630, -0.12, 11.7],
+          [785, 625, 0.15, 12.6],
+          [975, 622, -0.1, 13.5],
+        ];
+        for (const [ax, ay, rot, st] of acorns) {
+          drawAcorn(c, ax, ay, rot, clamp((localT - st) / 0.9));
+        }
+
+        drawNumberMedallion(c, 8, 95, 92, clamp((localT - 7.2) / 1.0));
+        drawPaperGrain(c, 0.55);
+      }
+
+      // ================================================================
+      // SCENE 8: 9 LUCIÉRNAGAS (WARM TWILIGHT)
+      // ================================================================
+      function drawFirefly(c, x, y, t, phase, appear) {
+        if (appear <= 0.01) return;
+        const pulse = 0.6 + 0.4 * Math.sin(t * 2.2 + phase);
+        const a = easeOut(appear) * pulse;
+        c.save();
+        const g = c.createRadialGradient(x, y, 2, x, y, 36);
+        g.addColorStop(0, `rgba(255, 245, 185, ${0.95 * a})`);
+        g.addColorStop(0.35, `rgba(233, 196, 106, ${0.55 * a})`);
+        g.addColorStop(1, "rgba(233, 196, 106, 0)");
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(x, y, 36, 0, Math.PI * 2);
+        c.fill();
+
+        c.fillStyle = `rgba(255, 250, 224, ${easeOut(appear)})`;
+        c.beginPath();
+        c.arc(x, y, 5.5, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      function drawScene8(c, localT, globalT) {
+        drawSky(c, "#3D5A68", "#6F919A", "#E9C488");
+        drawRollingHills(c, globalT, ["#4B6968", "#355550", "#244F44"], 510);
+
+        const fireflies = [
+          [240, 320, 0.2, 7.2],
+          [380, 230, 1.3, 8.0],
+          [510, 370, 2.4, 8.8],
+          [640, 260, 3.5, 9.6],
+          [770, 390, 4.6, 10.4],
+          [890, 245, 5.7, 11.2],
+          [1020, 355, 0.9, 12.0],
+          [440, 465, 2.0, 12.8],
+          [860, 465, 3.1, 13.6],
+        ];
+        for (const [fx, fy, ph, st] of fireflies) {
+          const x = fx + Math.sin(globalT * 0.6 + ph) * 18;
+          const y = fy + Math.cos(globalT * 0.75 + ph) * 14;
+          drawFirefly(c, x, y, globalT, ph, clamp((localT - st) / 1.0));
+        }
+
+        drawNumberMedallion(c, 9, 95, 92, clamp((localT - 7.2) / 1.0), true);
+        drawPaperGrain(c, 0.4);
+      }
+
+      // ================================================================
+      // SCENE 9: 10 ESTRELLAS SUAVES + CALM STILLNESS
+      // ================================================================
+      function drawSoftStar(c, x, y, r, t, phase, appear) {
+        if (appear <= 0.01) return;
+        const twinkle = 0.78 + 0.22 * Math.sin(t * 1.5 + phase);
+        const a = easeOut(appear) * twinkle;
+        c.save();
+        c.translate(x, y);
+        const g = c.createRadialGradient(0, 0, 2, 0, 0, r * 2.4);
+        g.addColorStop(0, `rgba(255, 246, 200, ${0.9 * a})`);
+        g.addColorStop(0.45, `rgba(233, 196, 106, ${0.38 * a})`);
+        g.addColorStop(1, "rgba(233, 196, 106, 0)");
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(0, 0, r * 2.4, 0, Math.PI * 2);
+        c.fill();
+
+        // Rounded 5-point storybook star
+        c.fillStyle = `rgba(253, 242, 194, ${easeOut(appear)})`;
+        c.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const ang = (i / 10) * Math.PI * 2 - Math.PI / 2;
+          const rad = i % 2 === 0 ? r : r * 0.48;
+          const px = Math.cos(ang) * rad;
+          const py = Math.sin(ang) * rad;
+          if (i === 0) c.moveTo(px, py);
+          else c.lineTo(px, py);
+        }
+        c.closePath();
+        c.fill();
+        c.restore();
+      }
+
+      function drawScene9(c, localT, globalT) {
+        drawSky(c, "#1C323B", "#26474D", "#3B6264");
+        drawRollingHills(c, globalT, ["#224344", "#1B3A38", "#17322E"], 545);
+
+        // Gentle crescent moon on right
+        c.save();
+        c.fillStyle = "#F5E2A6";
+        c.beginPath();
+        c.arc(1120, 125, 42, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = "#1E3740";
+        c.beginPath();
+        c.arc(1136, 114, 38, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+
+        // 10 warm stars appearing calmly 1..10
+        const stars = [
+          [245, 165, 16, 0.2, 2.2],
+          [385, 240, 15, 1.1, 2.9],
+          [490, 130, 18, 2.0, 3.6],
+          [615, 220, 16, 2.9, 4.3],
+          [735, 135, 17, 3.8, 5.0],
+          [860, 225, 16, 4.7, 5.7],
+          [970, 145, 17, 5.6, 6.4],
+          [320, 345, 15, 6.5, 7.1],
+          [660, 340, 16, 7.4, 7.8],
+          [935, 345, 18, 8.3, 8.5],
+        ];
+        for (const [sx, sy, sr, ph, st] of stars) {
+          drawSoftStar(c, sx, sy, sr, globalT, ph, clamp((localT - st) / 0.9));
+        }
+
+        drawNumberMedallion(c, 10, 95, 92, clamp((localT - 2.0) / 1.0), true);
+        drawPaperGrain(c, 0.35);
+      }
+
+      const RENDERERS = {
+        "sol-y-nubes": drawScene1,
+        "pajaritos": drawScene2,
+        "mariposas": drawScene3,
+        "manzanilla": drawScene4,
+        "hojas": drawScene5,
+        "piedritas": drawScene6,
+        "bellotas": drawScene7,
+        "luciernagas": drawScene8,
+        "estrellas": drawScene9,
+      };
+
+      window.renderFrame = function renderFrame(t) {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#FAF6EE";
+        ctx.fillRect(0, 0, W, H);
+
+        const active = pageWindows.filter((pw) => t >= pw.start && t <= pw.end);
+        if (active.length === 0) {
+          const fallback = t < 0 ? pageWindows[0] : pageWindows[pageWindows.length - 1];
+          RENDERERS[fallback.id](ctx, clamp(t - fallback.start, 0, fallback.duration), t);
+        } else if (active.length === 1) {
+          const pw = active[0];
+          RENDERERS[pw.id](ctx, t - pw.start, t);
+        } else {
+          const prev = active[0];
+          const next = active[1];
+          const fade = easeInOut((t - next.start) / XFADE);
+          RENDERERS[prev.id](ctx, t - prev.start, t);
+          ctxA.clearRect(0, 0, W, H);
+          RENDERERS[next.id](ctxA, t - next.start, t);
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.drawImage(bufA, 0, 0);
+          ctx.restore();
+        }
+
+        // Soft 1.2s fade in & 2.2s calm fade out
+        if (t < 1.2) {
+          ctx.fillStyle = `rgba(250, 246, 238, ${1 - easeInOut(t / 1.2)})`;
+          ctx.fillRect(0, 0, W, H);
+        } else if (t > TOTAL_DURATION - 2.2) {
+          const fadeOut = easeInOut((t - (TOTAL_DURATION - 2.2)) / 2.2);
+          ctx.fillStyle = `rgba(28, 50, 59, ${fadeOut})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      };
+
+      const isRenderMode = new URLSearchParams(location.search).get("render") === "1";
+      if (!isRenderMode) {
+        const t0 = performance.now();
+        function loop(now) {
+          const elapsed = ((now - t0) / 1000) % TOTAL_DURATION;
+          window.renderFrame(elapsed);
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      }
+    </script>
+  </body>
+</html>

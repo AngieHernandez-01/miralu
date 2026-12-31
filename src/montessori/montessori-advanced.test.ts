@@ -5,6 +5,7 @@ import {
   expectedNextTowerSize,
   isPinkTowerComplete,
   isPracticalLifeComplete,
+  PINK_TOWER_LEVELS,
   placePinkTowerBlock,
   placePracticalItem,
   PRACTICAL_ROOMS,
@@ -12,7 +13,10 @@ import {
 } from "./montessori-advanced";
 
 describe("Montessori Pink Tower (seriation by size)", () => {
-  it("builds from largest block at the base to smallest at the top with control of error", () => {
+  it("builds from largest block at the base to smallest at the top with 3 progressive levels (4, 6, 8 blocks)", () => {
+    expect(PINK_TOWER_LEVELS).toHaveLength(3);
+    expect(createPinkTowerState(2).totalBlocks).toBe(8);
+
     let state = createPinkTowerState(0);
     expect(expectedNextTowerSize(state)).toBe(4);
     expect(placePinkTowerBlock(state, 1).outcome).toBe("mismatch");

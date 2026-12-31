@@ -124,10 +124,10 @@ describe("local approval library UI", () => {
     expect(markup).not.toMatch(/<(?:video|source)\b/i);
   });
 
-  it("assigns distinct local clip URLs across the 10 original Miralú videos", () => {
-    expect(SAMPLE_CATALOG).toHaveLength(10);
+  it("assigns distinct local clip URLs across the 17 original Miralú videos", () => {
+    expect(SAMPLE_CATALOG).toHaveLength(17);
     const urls = new Set(SAMPLE_CATALOG.map((item) => item.videoUrl));
-    expect(urls.size).toBe(10);
+    expect(urls.size).toBe(17);
     expect(SAMPLE_CATALOG[0].title).toBe("Lulo, el caracol que escuchó la lluvia");
   });
 
@@ -188,5 +188,26 @@ describe("local approval library UI", () => {
     expect(markup).toContain("Generar código");
     expect(markup).toContain("Vincular dispositivo");
     expect(markup).toContain("Dispositivos vinculados");
+  });
+
+  it("unifies Videos, Actividades, and Juegos inside Catálogo and removes standalone Juegos nav", () => {
+    const videosMarkup = renderToStaticMarkup(
+      createElement(App, {
+        repository: memoryRepository(),
+        initialAdultSection: "videos",
+        initialCatalogTab: "videos",
+      }),
+    );
+
+    const sidebarNav =
+      videosMarkup.match(/<nav class="sidebar-nav"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    expect(sidebarNav).toContain("Catálogo");
+    expect(sidebarNav).not.toContain("Juegos");
+
+    const catalogTabs =
+      videosMarkup.match(/aria-label="Divisiones del catálogo"[\s\S]*?<\/div>/)?.[0] ?? "";
+    expect(catalogTabs).toContain("Videos");
+    expect(catalogTabs).toContain("Actividades");
+    expect(catalogTabs).toContain("Juegos");
   });
 });

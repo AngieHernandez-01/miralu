@@ -2,26 +2,36 @@ import { useState } from "react";
 import { ArrowCounterClockwise, CheckCircle } from "@phosphor-icons/react";
 import { speakCalmSpanish } from "../../montessori/calm-speech";
 import {
-  ANIMAL_HOME_ITEMS,
-  ANIMAL_HOMES,
-  isCorrectAnimalHome,
-  type AnimalHomeId,
-  type AnimalHomeItem,
-} from "../../montessori/montessori-curriculum-plus";
+  ANIMAL_HOMES_LEVELS,
+  getAnimalHomesLevel,
+  isCorrectProgressiveAnimalHome,
+  type ProgressiveAnimalItem,
+  type ProgressiveHabitatId,
+} from "../../montessori/progressive-levels-data";
+
+const INITIAL_FEEDBACK = "¿En qué hogar natural vive cada animal?";
 
 export function AnimalHomesGame() {
+  const [levelIndex, setLevelIndex] = useState(0);
   const [idx, setIdx] = useState(0);
-  const [sorted, setSorted] = useState<readonly AnimalHomeItem[]>([]);
-  const [feedback, setFeedback] = useState("¿En qué hogar natural vive cada animal?");
+  const [sorted, setSorted] = useState<readonly ProgressiveAnimalItem[]>([]);
+  const [feedback, setFeedback] = useState(INITIAL_FEEDBACK);
 
-  const current = ANIMAL_HOME_ITEMS[idx] ?? null;
-  const done = sorted.length >= ANIMAL_HOME_ITEMS.length;
+  const level = getAnimalHomesLevel(levelIndex);
+  const current = level.animals[idx] ?? null;
+  const done = sorted.length >= level.animals.length;
 
-  const pickHome = (homeId: AnimalHomeId) => {
+  const switchLevel = (nextIndex: number) => {
+    setLevelIndex(nextIndex);
+    setIdx(0);
+    setSorted([]);
+    setFeedback(INITIAL_FEEDBACK);
+  };
+
+  const pickHome = (homeId: ProgressiveHabitatId) => {
     if (!current || done) return;
-    if (isCorrectAnimalHome(current.id, homeId)) {
-      const home = ANIMAL_HOMES.find((h) => h.id === homeId);
-      const msg = `¡Sí! ${current.label} vive en ${home?.label.toLowerCase()}.`;
+    if (isCorrectProgressiveAnimalHome(current, homeId)) {
+      const msg = `¡Sí! ${current.fact}`;
       setSorted((prev) => [...prev, current]);
       setIdx((i) => i + 1);
       setFeedback(msg);
@@ -36,13 +46,30 @@ export function AnimalHomesGame() {
   const reset = () => {
     setIdx(0);
     setSorted([]);
-    setFeedback("¿En qué hogar natural vive cada animal?");
+    setFeedback(INITIAL_FEEDBACK);
   };
 
   return (
     <div className="discovery-game">
+      <div className="level-pills" role="group" aria-label="Nivel de hogares de animales">
+        {ANIMAL_HOMES_LEVELS.map((lvl) => (
+          <button
+            key={lvl.id}
+            type="button"
+            className={`level-pill${levelIndex === lvl.index ? " level-pill--active" : ""}`}
+            aria-pressed={levelIndex === lvl.index}
+            onClick={() => switchLevel(lvl.index)}
+          >
+            {lvl.label}
+          </button>
+        ))}
+      </div>
+
       {!done && current && (
         <div className="discovery-prompt-card">
+          <span className="discovery-bowl-tag">
+            Animal {idx + 1} de {level.animals.length}
+          </span>
           <div className="discovery-active-item">
             <span className="discovery-active-emoji" aria-hidden="true">
               {current.emoji}
@@ -56,7 +83,7 @@ export function AnimalHomesGame() {
       )}
 
       <div className="discovery-trays discovery-trays--two">
-        {ANIMAL_HOMES.map((home) => {
+        {level.habitats.map((home) => {
           const items = sorted.filter((a) => a.homeId === home.id);
           return (
             <button

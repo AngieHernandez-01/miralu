@@ -1,0 +1,99 @@
+{
+  "id": "tina-y-el-girasol",
+  "title": "Tina, la tortuga que sembró un girasol",
+  "tempo": 0.92,
+  "mood": "garden",
+  "crossfadeSeconds": 1.0,
+  "pages": [
+    {
+      "image": "page-01.jpg",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.2, "text": "Tina, la tortuga que sembró un girasol." },
+        { "start": 6.0, "text": "En un huerto soleado y tranquilo vive Tina, una pequeña tortuga de caparazón verde." },
+        { "start": 14.5, "text": "A Tina le encanta cuidar las plantas con mucha paciencia." }
+      ]
+    },
+    {
+      "image": "page-02.jpg",
+      "duration": 21,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "Una mañana tibia, Tina encuentra una semilla rayadita de girasol." },
+        { "start": 9.2, "text": "Con sus patitas suaves abre un huequito pequeño en la tierra oscura y blanda." },
+        { "start": 16.2, "text": "¿Ves qué pequeñita es la semilla?" }
+      ]
+    },
+    {
+      "image": "page-03.jpg",
+      "duration": 21,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "Tina guarda la semilla debajo de la tierra y la arropa con mucho cuidado." },
+        { "start": 9.8, "text": "Luego trae una regadera pequeña y deja caer gotitas frescas de agua." },
+        { "start": 16.5, "text": "Bebe despacito, pequeña semilla." }
+      ]
+    },
+    {
+      "image": "page-04.jpg",
+      "duration": 21,
+      "motion": "pan-left",
+      "cues": [
+        { "start": 1.5, "text": "Pasan los días con sol tibio y tardes de lluvia suavecita." },
+        { "start": 9.0, "text": "Tina visita su huerta cada mañana y espera sin afán, porque las plantas crecen a su ritmo." },
+        { "start": 16.2, "text": "¿Qué crees que saldrá de la tierra?" }
+      ]
+    },
+    {
+      "image": "page-05.jpg",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.5, "text": "Una mañana luminosa, Tina ve asomarse un pequeño brote verde con dos hojitas tiernas." },
+        { "start": 10.0, "text": "Tina sonríe despacito y saluda a la nueva plantita con alegría." },
+        { "start": 16.2, "text": "¡Hola, pequeña plantita!" }
+      ]
+    },
+    {
+      "image": "page-06.jpg",
+      "duration": 21,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "Con el sol de cada mañana y el agua fresca, el tallo crece alto y fuerte." },
+        { "start": 9.8, "text": "Sus hojas verdes se abren anchas para recibir la luz tibia del día." },
+        { "start": 16.5, "text": "Mira cuánto ha crecido ya." }
+      ]
+    },
+    {
+      "image": "page-07.jpg",
+      "duration": 21,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "Arriba del tallo aparece un botón redondo que empieza a abrir sus pétalos amarillos." },
+        { "start": 10.2, "text": "Una pequeña abeja rayada llega zumbando bajito a visitar la flor." },
+        { "start": 16.5, "text": "¿Ves a la abejita amiga cerca del girasol?" }
+      ]
+    },
+    {
+      "image": "page-08.jpg",
+      "duration": 21,
+      "motion": "pan-left",
+      "cues": [
+        { "start": 1.5, "text": "El girasol florece grande y dorado, mirando siempre hacia el sol tibio del jardín." },
+        { "start": 10.0, "text": "Tina descansa a su sombra fresca, orgullosa de haberlo cuidado con amor." },
+        { "start": 16.8, "text": "La paciencia hace crecer cosas maravillosas." }
+      ]
+    },
+    {
+      "image": "page-09.jpg",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.5, "text": "En el huerto tranquilo, Tina y su girasol disfrutan juntos la brisa de la tarde." },
+        { "start": 9.5, "text": "Todo crece mejor cuando lo cuidamos con calma." },
+        { "start": 14.0, "text": "Ahora tú: siembra una semillita en casa o dibuja a Tina junto a su girasol." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "id": "nina-la-nube-arcoiris",
+  "title": "Nina, la nube que pintó un arcoíris",
+  "tempo": 0.92,
+  "mood": "sky",
+  "crossfadeSeconds": 1.0,
+  "pages": [
+    {
+      "image": "scene-01",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.2, "text": "Nina, la nube que pintó un arcoíris." },
+        { "start": 5.8, "text": "Muy alto en un cielo azul clarito flota Nina, una pequeña nube redonda y blandita." },
+        { "start": 14.5, "text": "A Nina le gusta viajar despacio y mirar los colores del mundo allá abajo." }
+      ]
+    },
+    {
+      "image": "scene-02",
+      "duration": 21,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "Por la mañana, Nina pasa sobre un campo grande lleno de amapolas rojas y girasoles tibios." },
+        { "start": 10.0, "text": "Las flores levantan sus pétalos hacia el cielo saludando a la nube." },
+        { "start": 16.2, "text": "¿Qué colores ves en el campo debajo de Nina?" }
+      ]
+    },
+    {
+      "image": "scene-03",
+      "duration": 21,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "Más adelante, Nina se encuentra con el viento suave que le canta una melodía bajita." },
+        { "start": 9.8, "text": "El viento la empuja sin prisa hacia unas colinas verdes que tienen sed." },
+        { "start": 16.5, "text": "Las hojas esperan un poquito de agua fresca." }
+      ]
+    },
+    {
+      "image": "scene-04",
+      "duration": 21,
+      "motion": "pan-left",
+      "cues": [
+        { "start": 1.5, "text": "Nina respira hondo y se vuelve un poquito más gris y esponjosa." },
+        { "start": 9.2, "text": "Poco a poco deja caer gotitas suaves de lluvia sobre el pasto y las semillas dormidas." },
+        { "start": 16.2, "text": "¡Plip! ¡Plop! Qué fresca se siente la lluvia." }
+      ]
+    },
+    {
+      "image": "scene-05",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.5, "text": "Mientras caen las últimas gotitas transparentes, su amigo el sol tibio asoma entre el cielo." },
+        { "start": 10.2, "text": "Los rayos dorados del sol abrazan con cariño las gotitas de Nina." },
+        { "start": 16.5, "text": "¿Qué crees que va a aparecer en el cielo?" }
+      ]
+    },
+    {
+      "image": "scene-06",
+      "duration": 21,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "De pronto comienza a dibujarse un gran arco de colores suaves sobre las colinas." },
+        { "start": 9.8, "text": "Primero aparece el rojo tibio, luego el naranja dulce y el amarillo del sol." },
+        { "start": 16.5, "text": "Mira cómo se pintan despacio en el aire." }
+      ]
+    },
+    {
+      "image": "scene-07",
+      "duration": 21,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "Junto a ellos brillan el verde de las hojas, el azul del cielo y un morado suavecito." },
+        { "start": 10.0, "text": "Un arcoíris completo abraza el jardín mojado de punta a punta." },
+        { "start": 16.5, "text": "¿Cuál es tu color favorito del arcoíris?" }
+      ]
+    },
+    {
+      "image": "scene-08",
+      "duration": 21,
+      "motion": "pan-left",
+      "cues": [
+        { "start": 1.5, "text": "Los pajaritos cantan alegres y las mariposas salen a volar bajo el puente de colores." },
+        { "start": 10.0, "text": "Nina sonríe ligera y blanca otra vez, feliz de haber regado el jardín." },
+        { "start": 16.8, "text": "La lluvia y el sol trabajan juntos en paz." }
+      ]
+    },
+    {
+      "image": "scene-09",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.5, "text": "Al llegar la tarde tibia, Nina descansa tranquila sobre las colinas verdes." },
+        { "start": 9.5, "text": "Todo en el cielo y la tierra respira en calma." },
+        { "start": 14.0, "text": "Ahora tú: dibuja una nube blandita y un arcoíris con tus colores favoritos." }
+      ]
+    }
+  ]
+}

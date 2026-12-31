@@ -1,17 +1,32 @@
 import { useState } from "react";
 import { ArrowCounterClockwise, CheckCircle } from "@phosphor-icons/react";
 import { speakCalmSpanish } from "../../montessori/calm-speech";
-import { HEALTHY_FOODS, type HealthyFoodItem } from "../../montessori/montessori-batch-extra";
+import {
+  getHealthyPlateLevel,
+  HEALTHY_PLATE_LEVELS,
+  isHealthyPlateComplete,
+  type ProgressiveHealthyFood,
+} from "../../montessori/progressive-levels-data";
 
 export function HealthyPlateGame() {
-  const [served, setServed] = useState<readonly HealthyFoodItem[]>([]);
-  const [feedback, setFeedback] = useState(
-    "Arma una merienda equilibrada tocando fruta, verdura, cereal y agua fresca.",
+  const [levelIndex, setLevelIndex] = useState(0);
+  const [served, setServed] = useState<readonly ProgressiveHealthyFood[]>([]);
+  const [feedback, setFeedback] = useState(() => getHealthyPlateLevel(0).prompt);
+
+  const level = getHealthyPlateLevel(levelIndex);
+  const done = isHealthyPlateComplete(
+    level,
+    served.map((item) => item.id),
   );
 
-  const done = served.length >= HEALTHY_FOODS.length;
+  const switchLevel = (nextIndex: number) => {
+    const nextLevel = getHealthyPlateLevel(nextIndex);
+    setLevelIndex(nextIndex);
+    setServed([]);
+    setFeedback(nextLevel.prompt);
+  };
 
-  const addFood = (item: HealthyFoodItem) => {
+  const addFood = (item: ProgressiveHealthyFood) => {
     if (served.some((f) => f.id === item.id)) return;
     setServed((prev) => [...prev, item]);
     setFeedback(`${item.label}: ${item.note}`);
@@ -20,13 +35,34 @@ export function HealthyPlateGame() {
 
   const reset = () => {
     setServed([]);
-    setFeedback("Arma una merienda equilibrada tocando fruta, verdura, cereal y agua fresca.");
+    setFeedback(level.prompt);
   };
+
+  const trayClass =
+    level.foods.length === 3
+      ? "discovery-trays discovery-trays--three"
+      : "discovery-trays discovery-trays--two";
 
   return (
     <div className="discovery-game">
+      <div className="level-pills" role="group" aria-label="Nivel de plato saludable">
+        {HEALTHY_PLATE_LEVELS.map((lvl) => (
+          <button
+            key={lvl.id}
+            type="button"
+            className={`level-pill${levelIndex === lvl.index ? " level-pill--active" : ""}`}
+            aria-pressed={levelIndex === lvl.index}
+            onClick={() => switchLevel(lvl.index)}
+          >
+            {lvl.label}
+          </button>
+        ))}
+      </div>
+
       <div className="discovery-prompt-card">
-        <span className="discovery-bowl-tag">Mi plato de colores ({served.length} de 4)</span>
+        <span className="discovery-bowl-tag">
+          Mi plato de colores ({served.length} de {level.foods.length})
+        </span>
         <div className="discovery-tray-pills">
           {served.length === 0 ? (
             <span className="discovery-token">🍽️ Plato listo para servir</span>
@@ -47,16 +83,16 @@ export function HealthyPlateGame() {
       {done ? (
         <div className="three-period-done">
           <CheckCircle size={36} weight="duotone" aria-hidden="true" />
-          <h3>¡Qué merienda tan colorida!</h3>
-          <p>Fruta, verdura, cereal y agua fresca ayudan a crecer sanos y fuertes.</p>
+          <h3>{level.completionTitle}</h3>
+          <p>{level.completionText}</p>
           <button type="button" className="btn-primary" onClick={reset}>
             <ArrowCounterClockwise size={18} weight="duotone" aria-hidden="true" />
             Armar otro plato
           </button>
         </div>
       ) : (
-        <div className="discovery-trays discovery-trays--two">
-          {HEALTHY_FOODS.map((item) => {
+        <div className={trayClass}>
+          {level.foods.map((item) => {
             const added = served.some((f) => f.id === item.id);
             return (
               <button
@@ -70,6 +106,7 @@ export function HealthyPlateGame() {
                   {item.emoji}
                 </span>
                 <strong>{item.label}</strong>
+                <small>{item.groupLabel}</small>
               </button>
             );
           })}

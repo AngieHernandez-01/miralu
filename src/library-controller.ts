@@ -1,4 +1,11 @@
 import luloStoryVideo from "./assets/lulo-el-caracol.mp4?no-inline";
+import lunitaStoryVideo from "./assets/el-viaje-de-la-lunita.mp4?no-inline";
+import tinaStoryVideo from "./assets/tina-y-el-girasol.mp4?no-inline";
+import bosqueNumerosVideo from "./assets/el-bosque-de-los-numeros.mp4?no-inline";
+import miloStoryVideo from "./assets/milo-y-las-hojas-del-viento.mp4?no-inline";
+import pacoStoryVideo from "./assets/paco-el-barquito-de-papel.mp4?no-inline";
+import ninaStoryVideo from "./assets/nina-la-nube-arcoiris.mp4?no-inline";
+import brunoStoryVideo from "./assets/bruno-el-osito-del-bosque.mp4?no-inline";
 import seedAwakensVideo from "./assets/la-semilla-que-despierta.mp4?no-inline";
 import caterpillarVideo from "./assets/la-oruga-y-la-mariposa.mp4?no-inline";
 import woodenShapesVideo from "./assets/tres-formas-de-madera.mp4?no-inline";
@@ -9,6 +16,13 @@ import countingFiveVideo from "./assets/contamos-del-uno-al-cinco.mp4?no-inline"
 import goodnightMoonVideo from "./assets/buenas-noches-lunita.mp4?no-inline";
 import forestSoundsVideo from "./assets/los-sonidos-del-bosque.mp4?no-inline";
 import luloStoryCover from "./assets/covers/lulo-el-caracol.jpg";
+import lunitaStoryCover from "./assets/covers/el-viaje-de-la-lunita.jpg";
+import tinaStoryCover from "./assets/covers/tina-y-el-girasol.jpg";
+import bosqueNumerosCover from "./assets/covers/el-bosque-de-los-numeros.jpg";
+import miloStoryCover from "./assets/covers/milo-y-las-hojas-del-viento.jpg";
+import pacoStoryCover from "./assets/covers/paco-el-barquito-de-papel.jpg";
+import ninaStoryCover from "./assets/covers/nina-la-nube-arcoiris.jpg";
+import brunoStoryCover from "./assets/covers/bruno-el-osito-del-bosque.jpg";
 import seedAwakensCover from "./assets/covers/la-semilla-que-despierta.jpg";
 import caterpillarCover from "./assets/covers/la-oruga-y-la-mariposa.jpg";
 import woodenShapesCover from "./assets/covers/tres-formas-de-madera.jpg";
@@ -70,6 +84,145 @@ export const SAMPLE_CATALOG: readonly SampleItem[] = [
       "¿Por qué le gustaba a Lulo caminar despacito en vez de correr?",
       "¿Dónde se refugió Lulo cuando empezó la lluvia y qué apareció en el cielo después?",
       "Pueden jugar a caminar muy despacito como caracoles y escuchar los sonidos suaves de la casa.",
+    ],
+  },
+  {
+    id: "miralu-story-lunita",
+    title: "El viaje de la lunita",
+    activityPrompt: "Respira suave tres veces y dibuja a la lunita brillando sobre un cielo azul.",
+    videoUrl: lunitaStoryVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "sky",
+    coverImageUrl: lunitaStoryCover,
+    durationLabel: "3:00 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 2,
+    parentGuide: [
+      "¿Qué lugares visitó la lunita en su paseo por el cielo? (colinas, montañas, río, búho, pradera y casita).",
+      "¿Dónde vio la lunita su reflejo brillante?",
+      "Antes de dormir, hagan juntos tres respiraciones lentas mirando la ventana o imaginando la luna.",
+    ],
+  },
+  {
+    id: "miralu-story-tina",
+    title: "Tina, la tortuga que sembró un girasol",
+    activityPrompt: "Siembra una semillita en casa o dibuja a Tina descansando bajo su gran girasol dorado.",
+    videoUrl: tinaStoryVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "nature",
+    coverImageUrl: tinaStoryCover,
+    durationLabel: "3:00 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 3,
+    parentGuide: [
+      "¿Qué hizo Tina cada mañana para cuidar su semilla de girasol?",
+      "¿Quién llegó zumbando bajito cuando el girasol abrió sus pétalos amarillos?",
+      "Conversen sobre por qué las plantas necesitan paciencia, sol y poquita agua para crecer.",
+    ],
+  },
+  {
+    id: "miralu-story-bosque-numeros",
+    title: "El bosque de los diez tesoros",
+    activityPrompt: "Cuenta hasta diez buscando pequeños tesoros en casa o en un paseo tranquilo por el parque.",
+    videoUrl: bosqueNumerosVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "numbers",
+    coverImageUrl: bosqueNumerosCover,
+    durationLabel: "3:00 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 4,
+    parentGuide: [
+      "¿Qué tesoros del bosque recuerdan haber contado del uno al diez?",
+      "Jueguen a contar con los deditos o con objetos suaves de casa del 1 al 10 sin afán.",
+    ],
+  },
+  {
+    id: "miralu-story-milo",
+    title: "Milo y las hojas del viento",
+    activityPrompt: "Busca tres hojas de colores en un paseo o dibuja hojas tibias cayendo despacito.",
+    videoUrl: miloStoryVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "nature",
+    coverImageUrl: miloStoryCover,
+    durationLabel: "3:00 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 5,
+    parentGuide: [
+      "¿De qué colores eran las hojas que Milo vio caer del árbol?",
+      "¿Qué amiga del bosque compartió una hoja rojita con Milo?",
+      "Pueden contar juntos hasta cinco tocando objetos suaves o dibujando hojas de otoño.",
+    ],
+  },
+  {
+    id: "miralu-story-paco",
+    title: "Paco, el barquito de papel",
+    activityPrompt: "Dobla una hoja de papel con un adulto para armar un barquito y observarlo flotar.",
+    videoUrl: pacoStoryVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "sky",
+    coverImageUrl: pacoStoryCover,
+    durationLabel: "3:00 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 6,
+    parentGuide: [
+      "¿Qué animales saludó Paco mientras navegaba por el arroyo? (ranita, patito y libélula).",
+      "¿Dónde descansó el barquito cuando llegó el atardecer?",
+      "Si quieren, doblen juntos un barquito de papel y jueguen a soplar despacito como la brisa.",
+    ],
+  },
+  {
+    id: "miralu-story-nina",
+    title: "Nina, la nube que pintó un arcoíris",
+    activityPrompt: "Dibuja una nube blandita y un arcoíris con tus colores favoritos.",
+    videoUrl: ninaStoryVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "sky",
+    coverImageUrl: ninaStoryCover,
+    durationLabel: "3:00 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 7,
+    parentGuide: [
+      "¿Qué necesitó Nina junto al sol tibio para dibujar el arcoíris?",
+      "¿Cuál de los colores del arcoíris les gustó más?",
+      "Conversen sobre cómo la lluvia suave ayuda a las plantas y luego vuelve el sol.",
+    ],
+  },
+  {
+    id: "miralu-story-bruno",
+    title: "Bruno, el osito que escuchó el bosque",
+    activityPrompt: "Cierra un momento los ojos y escucha tres sonidos suaves a tu alrededor.",
+    videoUrl: brunoStoryVideo,
+    creator: "Miralú Studio · Cuento ilustrado original",
+    license: "CC0",
+    origin: "curated",
+    coverTheme: "nature",
+    coverImageUrl: brunoStoryCover,
+    durationLabel: "3:00 · Cuento ilustrado",
+    category: "cuentos",
+    seriesTitle: "Cuentos de Miralú",
+    episodeNumber: 8,
+    parentGuide: [
+      "¿Qué sonidos escuchó Bruno en su paseo? (pajarito, hojas secas, arroyo, abejita y brisa).",
+      "¿Con qué amigo compartió Bruno las moras del bosque?",
+      "Jueguen al juego del silencio durante un minuto para descubrir sonidos suaves en casa.",
     ],
   },
   {

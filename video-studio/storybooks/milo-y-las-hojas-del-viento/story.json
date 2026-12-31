@@ -1,0 +1,99 @@
+{
+  "id": "milo-y-las-hojas-del-viento",
+  "title": "Milo y las hojas del viento",
+  "tempo": 0.92,
+  "mood": "meadow",
+  "crossfadeSeconds": 1.0,
+  "pages": [
+    {
+      "image": "page-01.jpg",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.2, "text": "Milo y las hojas del viento." },
+        { "start": 5.8, "text": "En un bosque tibio de árboles altos vive Milo, un pequeño zorrito de cola esponjosa." },
+        { "start": 14.5, "text": "Hoy la mañana huele a tierra húmeda y a hojas doradas." }
+      ]
+    },
+    {
+      "image": "page-02.jpg",
+      "duration": 21,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "Milo sale de su madriguera y levanta sus orejitas para escuchar." },
+        { "start": 9.0, "text": "El viento suave pasa entre las ramas haciendo un susurro tranquilo." },
+        { "start": 15.8, "text": "¿Escuchas cómo sopla despacito el viento?" }
+      ]
+    },
+    {
+      "image": "page-03.jpg",
+      "duration": 21,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "De un gran árbol caen tres hojas muy despacito: una amarilla, una naranja y una roja." },
+        { "start": 10.2, "text": "Las hojas dan vueltas suaves en el aire, como pequeños barquitos de papel." },
+        { "start": 16.5, "text": "Milo las mira caer sin prisa." }
+      ]
+    },
+    {
+      "image": "page-04.jpg",
+      "duration": 21,
+      "motion": "pan-left",
+      "cues": [
+        { "start": 1.5, "text": "Milo camina por el sendero y recoge una hoja dorada con forma de estrella." },
+        { "start": 9.8, "text": "La toca con su patita y siente sus líneas finitas y su borde crujiente." },
+        { "start": 16.2, "text": "¿De qué color es la hoja que encontró Milo?" }
+      ]
+    },
+    {
+      "image": "page-05.jpg",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.5, "text": "Cerca de un tronco caído, Milo encuentra a una ardillita guardando bellotas." },
+        { "start": 9.8, "text": "La ardillita le regala una hoja rojita y le sonríe con cariño." },
+        { "start": 16.0, "text": "Compartir en el bosque hace la tarde más alegre." }
+      ]
+    },
+    {
+      "image": "page-06.jpg",
+      "duration": 21,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "Junto al arroyo de piedras lisas, Milo coloca sus hojas en fila para contarlas." },
+        { "start": 9.8, "text": "Una, dos, tres, cuatro y cinco hojas de colores tibios." },
+        { "start": 16.2, "text": "¿Puedes contar hasta cinco con tus deditos?" }
+      ]
+    },
+    {
+      "image": "page-07.jpg",
+      "duration": 21,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "El viento vuelve a pasar suave y levanta una hoja naranja hacia el cielo claro." },
+        { "start": 10.0, "text": "Milo da un saltito pequeño y ríe viendo cómo la hoja aterriza sobre el musgo." },
+        { "start": 16.8, "text": "El bosque entero parece jugar con calma." }
+      ]
+    },
+    {
+      "image": "page-08.jpg",
+      "duration": 21,
+      "motion": "pan-left",
+      "cues": [
+        { "start": 1.5, "text": "Cuando el sol baja despacito, el cielo se llena de luz color miel." },
+        { "start": 9.5, "text": "Milo acomoda sus hojas favoritas en una camita blanda junto a la entrada de su casa." },
+        { "start": 16.8, "text": "Qué bonito es observar la naturaleza." }
+      ]
+    },
+    {
+      "image": "page-09.jpg",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.5, "text": "Milo se acurruca con su cola tibia y escucha el último susurro del viento." },
+        { "start": 9.5, "text": "Mañana habrá nuevas hojas por descubrir." },
+        { "start": 14.0, "text": "Ahora tú: busca tres hojas en un paseo o dibuja hojas de colores tibios." }
+      ]
+    }
+  ]
+}

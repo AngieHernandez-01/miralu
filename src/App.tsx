@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Clock, FilmStrip, MoonStars, Shapes, SignOut } from "@phosphor-icons/react";
+import { Clock, FilmStrip, MoonStars, PuzzlePiece, Shapes, SignOut } from "@phosphor-icons/react";
 import type { ApprovalRepository } from "./approval-repository";
 import type { CatalogRepository } from "./catalog-repository";
 import {
@@ -76,6 +76,7 @@ const FamilyGamePlayer = lazy(() =>
 
 export { ChildLibrary };
 export type { AdultSection };
+export type CatalogTab = "videos" | "activities" | "games";
 
 interface AppProps {
   repository: ApprovalRepository;
@@ -87,6 +88,7 @@ interface AppProps {
   diaryRepository?: DiaryRepository;
   initialMode?: LibraryMode;
   initialAdultSection?: AdultSection;
+  initialCatalogTab?: CatalogTab;
   initialView?: "landing" | "app";
 }
 
@@ -100,6 +102,7 @@ export function App({
   diaryRepository,
   initialMode = "adult",
   initialAdultSection = "videos",
+  initialCatalogTab = "videos",
   initialView = "app",
 }: AppProps) {
   const [controller] = useState(() =>
@@ -130,6 +133,7 @@ export function App({
   const [childRelatedGame, setChildRelatedGame] = useState<FamilyGame | null>(null);
   const [theme, setTheme] = useState(() => themeRepo.getPreferences());
   const [adultSection, setAdultSection] = useState<AdultSection>(initialAdultSection);
+  const [catalogTab, setCatalogTab] = useState<CatalogTab>(initialCatalogTab);
   const [childTab, setChildTab] = useState<"videos" | "activities">("videos");
   const [initialRoutine] = useState(() =>
     loadRoutinePreferences(typeof window !== "undefined" ? window.localStorage : null),
@@ -617,87 +621,140 @@ export function App({
           )}
 
           {adultSection === "videos" && (
-            <AdultCatalog
-              state={state}
-              onSelectProfile={(profileId) => {
-                controller.selectProfile(profileId);
-                refresh();
-              }}
-              onApprove={(itemId) => {
-                controller.approve(itemId);
-                refresh();
-              }}
-              onRemove={(itemId) => {
-                controller.remove(itemId);
-                refresh();
-              }}
-              onSetSeriesApproval={(seriesTitle, approved) => {
-                const ok = controller.setSeriesApproval(seriesTitle, approved);
-                refresh();
-                return ok;
-              }}
-              onUpdateVideo={(itemId, input) => {
-                const ok = controller.updateVideo(itemId, input);
-                refresh();
-                return ok;
-              }}
-              onDeleteVideo={(itemId) => {
-                const ok = controller.deleteVideo(itemId);
-                refresh();
-                return ok;
-              }}
-              onAddCategory={(label) => {
-                const created = controller.addCategory(label);
-                refresh();
-                return created;
-              }}
-              onRenameCategory={(categoryId, newLabel) => {
-                const ok = controller.renameCategory(categoryId, newLabel);
-                refresh();
-                return ok;
-              }}
-              onDeleteCategory={(categoryId) => {
-                const ok = controller.deleteCategory(categoryId);
-                refresh();
-                return ok;
-              }}
-              onOpenChildMode={launchChildMode}
-              onNavigate={setAdultSection}
-            />
-          )}
+            <div className="catalog-unified-shell">
+              <div
+                className="catalog-division-bar"
+                role="tablist"
+                aria-label="Divisiones del catálogo"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={catalogTab === "videos"}
+                  className={`catalog-division-tab${catalogTab === "videos" ? " catalog-division-tab--active" : ""}`}
+                  onClick={() => setCatalogTab("videos")}
+                >
+                  <FilmStrip size={18} weight="duotone" aria-hidden="true" />
+                  <span>Videos</span>
+                  <span className="catalog-division-count">{state.catalog.length}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={catalogTab === "activities"}
+                  className={`catalog-division-tab${catalogTab === "activities" ? " catalog-division-tab--active" : ""}`}
+                  onClick={() => setCatalogTab("activities")}
+                >
+                  <Shapes size={18} weight="duotone" aria-hidden="true" />
+                  <span>Actividades</span>
+                  <span className="catalog-division-count">{MONTESSORI_GAME_CATALOG.length}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={catalogTab === "games"}
+                  className={`catalog-division-tab${catalogTab === "games" ? " catalog-division-tab--active" : ""}`}
+                  onClick={() => setCatalogTab("games")}
+                >
+                  <PuzzlePiece size={18} weight="duotone" aria-hidden="true" />
+                  <span>Juegos</span>
+                  <span className="catalog-division-count">{gamesRepo.listFamilyGames().length}</span>
+                </button>
+              </div>
 
-          {adultSection === "games" && (
-            <Suspense fallback={<p className="empty-state">Cargando juegos...</p>}>
-              <AdultGamesCatalog
-                profiles={state.profiles}
-                selectedProfile={state.selectedProfile}
-                videos={state.catalog}
-                familyGames={gamesRepo.listFamilyGames()}
-                enabledBuiltinIds={gamesRepo.listEnabledBuiltinIds(state.selectedProfile.id)}
-                onSelectProfile={(profileId) => {
-                  controller.selectProfile(profileId);
-                  refresh();
-                }}
-                onToggleBuiltinGame={(gameId, enabled) => {
-                  gamesRepo.setBuiltinEnabled(state.selectedProfile.id, gameId, enabled);
-                  refresh();
-                }}
-                onToggleFamilyGameApproval={(gameId, approved) => {
-                  gamesRepo.setFamilyGameApproved(state.selectedProfile.id, gameId, approved);
-                  refresh();
-                }}
-                onSaveFamilyGame={(input) => {
-                  gamesRepo.saveFamilyGame(input);
-                  refresh();
-                }}
-                onDeleteFamilyGame={(gameId) => {
-                  gamesRepo.deleteFamilyGame(gameId);
-                  refresh();
-                }}
-                onPreviewFamilyGame={(game) => setPreviewGame({ kind: "family", game })}
-                onPreviewBuiltinGame={(gameId) => setPreviewGame({ kind: "builtin", gameId })}
-              />
-            </Suspense>
+              {catalogTab === "videos" && (
+                <AdultCatalog
+                  state={state}
+                  onSelectProfile={(profileId) => {
+                    controller.selectProfile(profileId);
+                    refresh();
+                  }}
+                  onApprove={(itemId) => {
+                    controller.approve(itemId);
+                    refresh();
+                  }}
+                  onRemove={(itemId) => {
+                    controller.remove(itemId);
+                    refresh();
+                  }}
+                  onSetSeriesApproval={(seriesTitle, approved) => {
+                    const ok = controller.setSeriesApproval(seriesTitle, approved);
+                    refresh();
+                    return ok;
+                  }}
+                  onUpdateVideo={(itemId, input) => {
+                    const ok = controller.updateVideo(itemId, input);
+                    refresh();
+                    return ok;
+                  }}
+                  onDeleteVideo={(itemId) => {
+                    const ok = controller.deleteVideo(itemId);
+                    refresh();
+                    return ok;
+                  }}
+                  onAddCategory={(label) => {
+                    const created = controller.addCategory(label);
+                    refresh();
+                    return created;
+                  }}
+                  onRenameCategory={(categoryId, newLabel) => {
+                    const ok = controller.renameCategory(categoryId, newLabel);
+                    refresh();
+                    return ok;
+                  }}
+                  onDeleteCategory={(categoryId) => {
+                    const ok = controller.deleteCategory(categoryId);
+                    refresh();
+                    return ok;
+                  }}
+                  onOpenChildMode={launchChildMode}
+                  onNavigate={setAdultSection}
+                />
+              )}
+
+              {(catalogTab === "activities" || catalogTab === "games") && (
+                <Suspense
+                  fallback={
+                    <p className="empty-state">
+                      {catalogTab === "activities"
+                        ? "Cargando actividades Montessori..."
+                        : "Cargando juegos familiares..."}
+                    </p>
+                  }
+                >
+                  <AdultGamesCatalog
+                    view={catalogTab}
+                    profiles={state.profiles}
+                    selectedProfile={state.selectedProfile}
+                    videos={state.catalog}
+                    familyGames={gamesRepo.listFamilyGames()}
+                    enabledBuiltinIds={gamesRepo.listEnabledBuiltinIds(state.selectedProfile.id)}
+                    onSelectProfile={(profileId) => {
+                      controller.selectProfile(profileId);
+                      refresh();
+                    }}
+                    onToggleBuiltinGame={(gameId, enabled) => {
+                      gamesRepo.setBuiltinEnabled(state.selectedProfile.id, gameId, enabled);
+                      refresh();
+                    }}
+                    onToggleFamilyGameApproval={(gameId, approved) => {
+                      gamesRepo.setFamilyGameApproved(state.selectedProfile.id, gameId, approved);
+                      refresh();
+                    }}
+                    onSaveFamilyGame={(input) => {
+                      gamesRepo.saveFamilyGame(input);
+                      refresh();
+                    }}
+                    onDeleteFamilyGame={(gameId) => {
+                      gamesRepo.deleteFamilyGame(gameId);
+                      refresh();
+                    }}
+                    onPreviewFamilyGame={(game) => setPreviewGame({ kind: "family", game })}
+                    onPreviewBuiltinGame={(gameId) => setPreviewGame({ kind: "builtin", gameId })}
+                  />
+                </Suspense>
+              )}
+            </div>
           )}
 
           {adultSection === "add" && (

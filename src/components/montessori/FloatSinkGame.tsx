@@ -2,24 +2,36 @@ import { useState } from "react";
 import { ArrowCounterClockwise, CheckCircle, Drop } from "@phosphor-icons/react";
 import { speakCalmSpanish } from "../../montessori/calm-speech";
 import {
-  FLOAT_SINK_ITEMS,
-  isCorrectFloatSinkChoice,
-  type FloatSinkItem,
-} from "../../montessori/montessori-discovery";
+  FLOAT_SINK_LEVELS,
+  getFloatSinkLevel,
+  isCorrectProgressiveFloatSinkChoice,
+  type FloatSinkOutcome,
+  type ProgressiveFloatSinkItem,
+} from "../../montessori/progressive-levels-data";
+
+const INITIAL_FEEDBACK =
+  "Elige si este objeto flota arriba del agua o baja despacito al fondo.";
 
 export function FloatSinkGame() {
+  const [levelIndex, setLevelIndex] = useState(0);
   const [index, setIndex] = useState(0);
-  const [placed, setPlaced] = useState<readonly FloatSinkItem[]>([]);
-  const [feedback, setFeedback] = useState<string>(
-    "Elige si este objeto flota arriba del agua o baja despacito al fondo.",
-  );
+  const [placed, setPlaced] = useState<readonly ProgressiveFloatSinkItem[]>([]);
+  const [feedback, setFeedback] = useState<string>(INITIAL_FEEDBACK);
 
-  const current = FLOAT_SINK_ITEMS[index] ?? null;
-  const done = placed.length >= FLOAT_SINK_ITEMS.length;
+  const level = getFloatSinkLevel(levelIndex);
+  const current = level.items[index] ?? null;
+  const done = placed.length >= level.items.length;
 
-  const handleChoice = (choice: "float" | "sink") => {
+  const switchLevel = (nextIndex: number) => {
+    setLevelIndex(nextIndex);
+    setIndex(0);
+    setPlaced([]);
+    setFeedback(INITIAL_FEEDBACK);
+  };
+
+  const handleChoice = (choice: FloatSinkOutcome) => {
     if (!current || done) return;
-    if (isCorrectFloatSinkChoice(current.id, choice)) {
+    if (isCorrectProgressiveFloatSinkChoice(current, choice)) {
       const nextPlaced = [...placed, current];
       setPlaced(nextPlaced);
       setFeedback(current.reason);
@@ -29,7 +41,7 @@ export function FloatSinkGame() {
       const hint =
         choice === "float"
           ? `Mmm... ${current.label} pesa un poquito más. Prueba si se hunde.`
-          : `Mmm... ${current.label} es muy ligera. Prueba si flota arriba.`;
+          : `Mmm... ${current.label} es muy ligero para el agua. Prueba si flota arriba.`;
       setFeedback(hint);
       speakCalmSpanish(hint);
     }
@@ -38,7 +50,7 @@ export function FloatSinkGame() {
   const reset = () => {
     setIndex(0);
     setPlaced([]);
-    setFeedback("Elige si este objeto flota arriba del agua o baja despacito al fondo.");
+    setFeedback(INITIAL_FEEDBACK);
   };
 
   const floating = placed.filter((i) => i.outcome === "float");
@@ -46,6 +58,20 @@ export function FloatSinkGame() {
 
   return (
     <div className="discovery-game">
+      <div className="level-pills" role="group" aria-label="Nivel de flotación">
+        {FLOAT_SINK_LEVELS.map((lvl) => (
+          <button
+            key={lvl.id}
+            type="button"
+            className={`level-pill${levelIndex === lvl.index ? " level-pill--active" : ""}`}
+            aria-pressed={levelIndex === lvl.index}
+            onClick={() => switchLevel(lvl.index)}
+          >
+            {lvl.label}
+          </button>
+        ))}
+      </div>
+
       <div className="discovery-bowl" aria-label="Tazón de agua Montessori">
         <div className="discovery-bowl-surface">
           <span className="discovery-bowl-tag">Flota arriba</span>
@@ -89,6 +115,9 @@ export function FloatSinkGame() {
       ) : (
         current && (
           <div className="discovery-prompt-card">
+            <span className="discovery-bowl-tag">
+              Objeto {index + 1} de {level.items.length}
+            </span>
             <div className="discovery-active-item">
               <span className="discovery-active-emoji" aria-hidden="true">
                 {current.emoji}

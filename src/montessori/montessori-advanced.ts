@@ -8,8 +8,9 @@ export interface PinkTowerState {
 }
 
 export const PINK_TOWER_LEVELS = [
-  { index: 0, title: "Nivel 1 · 4 bloques", count: 4, tray: [2, 4, 1, 3] },
-  { index: 1, title: "Nivel 2 · 6 bloques", count: 6, tray: [3, 6, 1, 5, 2, 4] },
+  { index: 0, title: "Fácil · 4 bloques", count: 4, tray: [2, 4, 1, 3] },
+  { index: 1, title: "Medio · 6 bloques", count: 6, tray: [3, 6, 1, 5, 2, 4] },
+  { index: 2, title: "Avanzado · 8 bloques", count: 8, tray: [4, 8, 2, 6, 1, 7, 3, 5] },
 ] as const;
 
 export function createPinkTowerState(levelIndex = 0): PinkTowerState {

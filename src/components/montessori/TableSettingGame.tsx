@@ -1,96 +1,118 @@
 import { useState } from "react";
-import { ArrowCounterClockwise, CheckCircle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CheckCircle, SpeakerHigh } from "@phosphor-icons/react";
 import { speakCalmSpanish } from "../../montessori/calm-speech";
-import { TABLE_SETTING_ITEMS, type TableItem } from "../../montessori/montessori-discovery";
+import {
+  TABLE_SETTING_LEVELS,
+  type TableUtensilCard,
+} from "../../montessori/progressive-levels-batch3";
 
 export function TableSettingGame() {
-  const [placedIds, setPlacedIds] = useState<readonly TableItem["id"][]>([]);
-  const [selectedId, setSelectedId] = useState<TableItem["id"] | null>(TABLE_SETTING_ITEMS[0].id);
-  const [hint, setHint] = useState("Elige un utensilio y toca su lugar en el mantel Montessori.");
+  const [levelIdx, setLevelIdx] = useState(0);
+  const [idx, setIdx] = useState(0);
+  const [placed, setPlaced] = useState<readonly TableUtensilCard[]>([]);
+  const [feedback, setFeedback] = useState("Lee o escucha dónde va cada utensilio y colócalo sobre el mantel.");
 
-  const done = placedIds.length >= TABLE_SETTING_ITEMS.length;
+  const level = TABLE_SETTING_LEVELS[levelIdx] ?? TABLE_SETTING_LEVELS[0];
+  const current = level.items[idx] ?? null;
+  const done = idx >= level.items.length;
 
-  const handleSlotClick = (slot: TableItem) => {
-    if (done || placedIds.includes(slot.id)) return;
-    if (!selectedId) {
-      setHint("Primero toca un utensilio de la bandeja.");
-      return;
-    }
-    if (selectedId === slot.id) {
-      const nextPlaced = [...placedIds, slot.id];
-      setPlacedIds(nextPlaced);
-      const nextRemaining = TABLE_SETTING_ITEMS.find((i) => !nextPlaced.includes(i.id));
-      setSelectedId(nextRemaining?.id ?? null);
-      const msg = `¡Muy bien! ${slot.label}: ${slot.slotHint.toLowerCase()}.`;
-      setHint(msg);
-      speakCalmSpanish(msg);
-    } else {
-      const active = TABLE_SETTING_ITEMS.find((i) => i.id === selectedId);
-      const msg = active
-        ? `Busca el lugar para ${active.label.toLowerCase()}: ${active.slotHint.toLowerCase()}.`
-        : "Prueba en otro lugar del mantel.";
-      setHint(msg);
-      speakCalmSpanish(msg);
-    }
+  const resetForLevel = (nextIdx: number) => {
+    setLevelIdx(nextIdx);
+    setIdx(0);
+    setPlaced([]);
+    setFeedback("Lee o escucha dónde va cada utensilio y colócalo sobre el mantel.");
   };
 
-  const reset = () => {
-    setPlacedIds([]);
-    setSelectedId(TABLE_SETTING_ITEMS[0].id);
-    setHint("Elige un utensilio y toca su lugar en el mantel Montessori.");
+  const choose = (item: TableUtensilCard) => {
+    if (!current || placed.some((p) => p.id === item.id)) return;
+    if (item.id === current.id) {
+      setPlaced((prev) => [...prev, item]);
+      setFeedback(item.note);
+      speakCalmSpanish(item.note);
+      setIdx((i) => i + 1);
+    } else {
+      const msg = `Ese es: ${item.label}. Busquemos qué va ${current.spot.toLowerCase()}.`;
+      setFeedback(msg);
+      speakCalmSpanish(msg);
+    }
   };
 
   return (
     <div className="discovery-game">
-      <div className="discovery-placemat" aria-label="Mantel Montessori">
-        {TABLE_SETTING_ITEMS.map((slot) => {
-          const isPlaced = placedIds.includes(slot.id);
-          return (
-            <button
-              key={slot.id}
-              type="button"
-              className={`discovery-slot discovery-slot--${slot.id}${isPlaced ? " discovery-slot--placed" : ""}`}
-              onClick={() => handleSlotClick(slot)}
-            >
-              <span aria-hidden="true">{isPlaced ? slot.emoji : "○"}</span>
-              <small>{slot.label}</small>
-            </button>
-          );
-        })}
+      <div className="level-pills" role="group" aria-label="Nivel de Ponemos la mesa">
+        {TABLE_SETTING_LEVELS.map((lvl) => (
+          <button
+            key={lvl.id}
+            type="button"
+            className={`level-pill${levelIdx === lvl.index ? " level-pill--active" : ""}`}
+            aria-pressed={levelIdx === lvl.index}
+            onClick={() => resetForLevel(lvl.index)}
+          >
+            {lvl.label}
+          </button>
+        ))}
       </div>
 
-      <p className="discovery-feedback" role="status" aria-live="polite">
-        {hint}
-      </p>
-
-      {done ? (
+      {done || !current ? (
         <div className="three-period-done">
           <CheckCircle size={36} weight="duotone" aria-hidden="true" />
-          <h3>¡La mesa quedó lista!</h3>
-          <p>Ahora puedes ayudar en casa a poner tu propio plato y servilleta.</p>
-          <button type="button" className="btn-primary" onClick={reset}>
+          <h3>¡La mesa quedó lista con mucho cuidado!</h3>
+          <p>Poner la mesa en casa nos da autonomía y alegría al compartir.</p>
+          <button type="button" className="btn-primary" onClick={() => resetForLevel(levelIdx)}>
             <ArrowCounterClockwise size={18} weight="duotone" aria-hidden="true" />
             Poner la mesa otra vez
           </button>
         </div>
       ) : (
-        <div className="discovery-tray-bar" role="group" aria-label="Bandeja de utensilios">
-          {TABLE_SETTING_ITEMS.filter((i) => !placedIds.includes(i.id)).map((item) => (
+        <>
+          <div className="discovery-prompt-card">
+            <span className="discovery-bowl-tag">
+              Utensilio {idx + 1} de {level.items.length}
+            </span>
+            <strong>¿Qué colocamos aquí? {current.spot}</strong>
+            {placed.length > 0 && (
+              <div className="discovery-tray-pills">
+                {placed.map((p) => (
+                  <span key={p.id} className="discovery-token">
+                    <span aria-hidden="true">{p.emoji}</span>
+                    <small>{p.label}</small>
+                  </span>
+                ))}
+              </div>
+            )}
             <button
-              key={item.id}
               type="button"
-              className={`discovery-pick-pill${selectedId === item.id ? " discovery-pick-pill--active" : ""}`}
-              aria-pressed={selectedId === item.id}
-              onClick={() => {
-                setSelectedId(item.id);
-                setHint(`${item.label}: ${item.slotHint}.`);
-              }}
+              className="btn-secondary btn-sm"
+              onClick={() => speakCalmSpanish(`¿Qué colocamos ${current.spot.toLowerCase()}?`)}
             >
-              <span aria-hidden="true">{item.emoji}</span>
-              <span>{item.label}</span>
+              <SpeakerHigh size={16} weight="duotone" aria-hidden="true" />
+              Escuchar pista
             </button>
-          ))}
-        </div>
+            <p className="discovery-feedback" role="status" aria-live="polite">
+              {feedback}
+            </p>
+          </div>
+
+          <div className="discovery-trays discovery-trays--three">
+            {level.items.map((item) => {
+              const used = placed.some((p) => p.id === item.id);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`discovery-sound-card${used ? " discovery-slot--placed" : ""}`}
+                  disabled={used}
+                  onClick={() => choose(item)}
+                >
+                  <span className="discovery-tray-emoji" aria-hidden="true">
+                    {item.emoji}
+                  </span>
+                  <strong>{item.label}</strong>
+                </button>
+              );
+            })}
+          </div>
+        </>
       )}
     </div>
   );

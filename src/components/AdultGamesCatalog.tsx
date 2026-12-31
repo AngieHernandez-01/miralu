@@ -1,25 +1,36 @@
 import { lazy, Suspense, useState } from "react";
 import {
+  ArrowsLeftRight,
   Basket,
+  BellRinging,
   BellSimple,
+  BookOpen,
   BookOpenText,
   BowlFood,
   Brain,
   Butterfly,
   Calculator,
   Cards,
+  ChartPie,
   CheckCircle,
   ClockAfternoon,
   Cloud,
+  Compass,
   Drop,
   Ear,
   Eye,
   EyeClosed,
   Feather,
+  FishSimple,
   FlipHorizontal,
+  Flower,
   FlowerLotus,
   ForkKnife,
   GlobeHemisphereWest,
+  Grains,
+  GridFour,
+  Hand,
+  HandsClapping,
   Heart,
   HouseLine,
   Leaf,
@@ -39,23 +50,38 @@ import {
   Planet,
   Plant,
   Play,
+  PlusCircle,
+  PottedPlant,
   PuzzlePiece,
+  Recycle,
+  Ruler,
   Scales,
   Shapes,
+  Smiley,
+  SquaresFour,
   Stack,
+  Star,
   Sun,
   SunHorizon,
   Swatches,
   TextAa,
   TextColumns,
+  Train,
   Trash,
+  Tree,
+  Umbrella,
+  Wind,
+  Wrench,
   X,
 } from "@phosphor-icons/react";
 import type { CatalogItem } from "../catalog-repository";
 import {
   BUILTIN_AREA_FILTERS,
+  BUILTIN_DIFFICULTY_FILTERS,
+  BUILTIN_DIFFICULTY_LABELS,
   MONTESSORI_GAME_CATALOG,
   type BuiltinAreaGroup,
+  type BuiltinDifficulty,
   type BuiltinGameId,
   type FamilyGame,
   type FamilyGameKind,
@@ -113,6 +139,39 @@ const BUILTIN_ICONS: Record<BuiltinGameId, typeof Shapes> = {
   "rhyming-words": MusicNotes,
   "symmetry-art": FlipHorizontal,
   "day-routine": ClockAfternoon,
+  "number-rods": Ruler,
+  "golden-beads": SquaresFour,
+  "apple-addition": PlusCircle,
+  "story-sequence": BookOpen,
+  "size-weight-sort": Scales,
+  "food-chain": Flower,
+  "vertebrates-sort": FishSimple,
+  "planet-order": Planet,
+  "water-cycle": Drop,
+  "tree-flower-parts": Tree,
+  "gentle-syllables": TextAa,
+  "bell-echo": BellRinging,
+  "world-textures": Hand,
+  "illustrated-opposites": ArrowsLeftRight,
+  "weather-dress": Umbrella,
+  "plant-care": PottedPlant,
+  "wooden-mosaic": GridFour,
+  "emotions-corner": Smiley,
+  "continents-map": GlobeHemisphereWest,
+  "musical-instruments": MusicNotes,
+  "clock-hours": ClockAfternoon,
+  "fraction-circles": ChartPie,
+  "seed-to-table": Grains,
+  "recycling-sort": Recycle,
+  "animal-tracks": PawPrint,
+  "color-mixing": Palette,
+  "compass-directions": Compass,
+  "animal-families": Heart,
+  "transport-paths": Train,
+  "rhythm-clap": HandsClapping,
+  "tool-helpers": Wrench,
+  "night-constellations": Star,
+  "breathing-shapes": Wind,
 };
 
 const KIND_LABELS: Record<FamilyGameKind, string> = {
@@ -131,7 +190,10 @@ function countLabel(game: FamilyGame): string {
   return `${game.items.length} fichas`;
 }
 
+export type GamesCatalogView = "all" | "activities" | "games";
+
 export interface AdultGamesCatalogProps {
+  view?: GamesCatalogView;
   profiles: readonly LocalProfile[];
   selectedProfile: LocalProfile;
   videos: readonly CatalogItem[];
@@ -147,6 +209,7 @@ export interface AdultGamesCatalogProps {
 }
 
 export function AdultGamesCatalog({
+  view = "all",
   profiles,
   selectedProfile,
   videos,
@@ -165,7 +228,11 @@ export function AdultGamesCatalog({
   const [gameToDelete, setGameToDelete] = useState<FamilyGame | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [areaFilter, setAreaFilter] = useState<"all" | BuiltinAreaGroup>("all");
+  const [difficultyFilter, setDifficultyFilter] = useState<"all" | BuiltinDifficulty>("all");
   const [kindFilter, setKindFilter] = useState<"all" | FamilyGameKind>("all");
+
+  const showGames = view === "all" || view === "games";
+  const showActivities = view === "all" || view === "activities";
 
   const enabledSet = new Set(enabledBuiltinIds);
   const approvedFamilyCount = familyGames.filter((g) =>
@@ -186,6 +253,7 @@ export function AdultGamesCatalog({
 
   const filteredBuiltinGames = MONTESSORI_GAME_CATALOG.filter((game) => {
     if (areaFilter !== "all" && game.areaGroup !== areaFilter) return false;
+    if (difficultyFilter !== "all" && game.difficulty !== difficultyFilter) return false;
     if (!normalizedQuery) return true;
     return (
       game.title.toLowerCase().includes(normalizedQuery) ||
@@ -209,15 +277,35 @@ export function AdultGamesCatalog({
     setEditingGame(null);
   }
 
+  const pageKicker =
+    view === "activities"
+      ? "Actividades Montessori"
+      : view === "games"
+        ? "Taller de juegos familiares"
+        : "Juegos y actividades";
+  const pageTitle =
+    view === "activities"
+      ? `Actividades para ${selectedProfile.label}`
+      : `Juegos para ${selectedProfile.label}`;
+  const pageLead =
+    view === "activities"
+      ? `Filtra por área, prueba cada actividad Montessori y decide cuáles verá ${selectedProfile.label} en el modo niño.`
+      : view === "games"
+        ? `Crea juegos de preguntas, parejas o canastas para tu familia y activa los que prefieras para ${selectedProfile.label}.`
+        : `Aquí puedes crear tus propios juegos de preguntas, parejas o canastas, y probar o elegir qué actividades Montessori verá ${selectedProfile.label} en el modo niño.`;
+  const switcherSummary =
+    view === "activities"
+      ? `${enabledBuiltinIds.length} de ${MONTESSORI_GAME_CATALOG.length} activas`
+      : view === "games"
+        ? `${approvedFamilyCount} ${approvedFamilyCount === 1 ? "juego activo" : "juegos activos"}`
+        : `${approvedFamilyCount} familiares · ${enabledBuiltinIds.length} Montessori activos`;
+
   return (
     <section className="adult-page" aria-labelledby="games-page-title">
       <div className="page-header">
-        <p className="page-kicker">Juegos y actividades</p>
-        <h2 id="games-page-title">Juegos para {selectedProfile.label}</h2>
-        <p className="page-lead">
-          Aquí puedes crear tus propios juegos de preguntas, parejas o canastas, y probar o elegir
-          qué actividades Montessori verá {selectedProfile.label} en el modo niño.
-        </p>
+        <p className="page-kicker">{pageKicker}</p>
+        <h2 id="games-page-title">{pageTitle}</h2>
+        <p className="page-lead">{pageLead}</p>
       </div>
 
       {/* Clear "Seleccionar perfil" section */}
@@ -225,12 +313,17 @@ export function AdultGamesCatalog({
         profiles={profiles}
         selectedProfileId={selectedProfile.id}
         title="Seleccionar perfil"
-        subtitle="Elige qué niño o niña verá los juegos que actives abajo."
-        summary={`${approvedFamilyCount} familiares · ${enabledBuiltinIds.length} Montessori activos`}
+        subtitle={
+          view === "activities"
+            ? "Elige qué niño o niña verá las actividades Montessori que actives abajo."
+            : "Elige qué niño o niña verá los juegos que actives abajo."
+        }
+        summary={switcherSummary}
         onSelectProfile={onSelectProfile}
       />
 
       {/* SECTION 1: CREATE YOUR OWN GAME */}
+      {showGames && (
       <div className="games-section-block">
         <div className="games-section-head">
           <div>
@@ -293,9 +386,10 @@ export function AdultGamesCatalog({
           </div>
         </HorizontalShelf>
       </div>
+      )}
 
       {/* Inline creator when opened */}
-      {creatorKind && (
+      {showGames && creatorKind && (
         <Suspense fallback={<p className="empty-state">Cargando taller de juegos...</p>}>
           <FamilyGameCreator
             initialKind={creatorKind}
@@ -313,6 +407,7 @@ export function AdultGamesCatalog({
       )}
 
       {/* SECTION 2: FAMILY GAMES LIST */}
+      {showGames && (
       <div className="games-section-block">
         <div className="games-section-head">
           <div>
@@ -449,30 +544,69 @@ export function AdultGamesCatalog({
         </HorizontalShelf>
         )}
       </div>
+      )}
 
       {/* SECTION 3: BUILT-IN MONTESSORI ACTIVITIES WITH PREVIEW */}
+      {showActivities && (
       <div className="games-section-block">
         <div className="games-section-head">
           <div>
             <h3>Actividades Montessori incluidas ({filteredBuiltinGames.length})</h3>
             <p className="games-section-desc">
-              Son juegos educativos tranquilos que ya vienen listos en Miralú (sin anuncios ni
-              puntajes). Filtra por área, toca «Probar» o usa el interruptor para mostrarlo u
-              ocultarlo a {selectedProfile.label}.
+              Son actividades educativas tranquilas que ya vienen listas en Miralú (sin anuncios ni
+              puntajes). Filtra por área, toca «Probar» o usa el interruptor para mostrarla u
+              ocultarla a {selectedProfile.label}.
             </p>
           </div>
         </div>
 
-        <div className="filter-bar" role="group" aria-label="Filtrar actividades Montessori por área">
-          {BUILTIN_AREA_FILTERS.map((area) => (
+        <div className="catalog-search-row">
+          <div className="filter-bar montessori-area-filters" role="group" aria-label="Filtrar actividades Montessori por área">
+            {BUILTIN_AREA_FILTERS.map((area) => (
+              <button
+                key={area.id}
+                type="button"
+                className={`category-pill${areaFilter === area.id ? " category-pill--active" : ""}`}
+                aria-pressed={areaFilter === area.id}
+                onClick={() => setAreaFilter(area.id)}
+              >
+                {area.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="adult-search-box">
+            <MagnifyingGlass size={16} weight="bold" className="adult-search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Buscar actividad, astronomía, restas..."
+              aria-label="Buscar actividades Montessori"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.currentTarget.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="adult-search-clear"
+                aria-label="Limpiar búsqueda de actividades"
+                onClick={() => setSearchQuery("")}
+              >
+                <X size={14} weight="bold" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="filter-bar montessori-difficulty-filters" role="group" aria-label="Filtrar actividades por dificultad">
+          {BUILTIN_DIFFICULTY_FILTERS.map((diff) => (
             <button
-              key={area.id}
+              key={diff.id}
               type="button"
-              className={`category-pill${areaFilter === area.id ? " category-pill--active" : ""}`}
-              aria-pressed={areaFilter === area.id}
-              onClick={() => setAreaFilter(area.id)}
+              className={`category-pill${difficultyFilter === diff.id ? " category-pill--active" : ""}`}
+              aria-pressed={difficultyFilter === diff.id}
+              onClick={() => setDifficultyFilter(diff.id)}
             >
-              {area.label}
+              {diff.label}
             </button>
           ))}
         </div>
@@ -504,7 +638,13 @@ export function AdultGamesCatalog({
                 </div>
 
                 <p className="builtin-game-desc">{game.subtitle}</p>
-                <span className="builtin-game-badge">{game.badge}</span>
+                <div className="builtin-game-badges">
+                  <span className={`difficulty-pill difficulty-pill--${game.difficulty}`}>
+                    {BUILTIN_DIFFICULTY_LABELS[game.difficulty]}
+                    {game.hasLevels ? " · Progresivo" : ""}
+                  </span>
+                  <span className="builtin-game-badge">{game.badge}</span>
+                </div>
 
                 <div className="builtin-game-footer">
                   <button
@@ -539,6 +679,7 @@ export function AdultGamesCatalog({
         </HorizontalShelf>
         )}
       </div>
+      )}
 
       {gameToDelete && (
         <CalmModal

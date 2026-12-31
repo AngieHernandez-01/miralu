@@ -1,99 +1,129 @@
 import { useState } from "react";
-import { ArrowCounterClockwise, CheckCircle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CheckCircle, SpeakerHigh } from "@phosphor-icons/react";
 import { speakCalmSpanish } from "../../montessori/calm-speech";
 import {
-  isCorrectSeasonChoice,
-  SEASON_ELEMENTS,
-  SEASONS_LIST,
-  type SeasonElement,
-  type SeasonId,
-} from "../../montessori/montessori-discovery";
+  BATCH2_SEASONS_LIST,
+  getSeasonsWheelLevel,
+  isCorrectProgressiveSeasonChoice,
+  SEASONS_WHEEL_LEVELS,
+  type Batch2SeasonId,
+  type ProgressiveSeasonElement,
+} from "../../montessori/progressive-levels-batch2";
 
 export function SeasonsWheelGame() {
-  const [index, setIndex] = useState(0);
-  const [placed, setPlaced] = useState<readonly SeasonElement[]>([]);
-  const [hint, setHint] = useState("¿A qué estación del año pertenece este elemento?");
+  const [levelIdx, setLevelIdx] = useState(0);
+  const [idx, setIdx] = useState(0);
+  const [placed, setPlaced] = useState<Record<Batch2SeasonId, ProgressiveSeasonElement[]>>({
+    spring: [],
+    summer: [],
+    autumn: [],
+    winter: [],
+  });
+  const [feedback, setFeedback] = useState("Observa cada pista y elige a qué estación del año pertenece.");
 
-  const current = SEASON_ELEMENTS[index] ?? null;
-  const done = placed.length >= SEASON_ELEMENTS.length;
+  const level = getSeasonsWheelLevel(levelIdx);
+  const current = level.items[idx] ?? null;
+  const done = idx >= level.items.length;
 
-  const chooseSeason = (seasonId: SeasonId) => {
-    if (!current || done) return;
-    if (isCorrectSeasonChoice(current.id, seasonId)) {
-      const season = SEASONS_LIST.find((s) => s.id === seasonId);
-      const msg = `¡Sí! ${current.label} es de ${season?.label.toLowerCase()}.`;
-      setPlaced((prev) => [...prev, current]);
-      setIndex((i) => i + 1);
-      setHint(msg);
-      speakCalmSpanish(msg);
+  const resetForLevel = (nextIdx: number) => {
+    setLevelIdx(nextIdx);
+    setIdx(0);
+    setPlaced({ spring: [], summer: [], autumn: [], winter: [] });
+    setFeedback("Observa cada pista y elige a qué estación del año pertenece.");
+  };
+
+  const choose = (seasonId: Batch2SeasonId) => {
+    if (!current) return;
+    if (isCorrectProgressiveSeasonChoice(current, seasonId)) {
+      setPlaced((prev) => ({ ...prev, [seasonId]: [...prev[seasonId], current] }));
+      setFeedback(current.note);
+      speakCalmSpanish(current.note);
+      setIdx((i) => i + 1);
     } else {
-      const msg = `Observa el dibujo: ¿en qué estación vemos ${current.label.toLowerCase()}?`;
-      setHint(msg);
+      const msg = `Pista: ${current.clue}. Intenta en otra estación.`;
+      setFeedback(msg);
       speakCalmSpanish(msg);
     }
   };
 
-  const reset = () => {
-    setIndex(0);
-    setPlaced([]);
-    setHint("¿A qué estación del año pertenece este elemento?");
-  };
-
   return (
     <div className="discovery-game">
-      {!done && current && (
-        <div className="discovery-prompt-card">
-          <div className="discovery-active-item">
+      <div className="level-pills" role="group" aria-label="Nivel de Las cuatro estaciones">
+        {SEASONS_WHEEL_LEVELS.map((lvl) => (
+          <button
+            key={lvl.id}
+            type="button"
+            className={`level-pill${levelIdx === lvl.index ? " level-pill--active" : ""}`}
+            aria-pressed={levelIdx === lvl.index}
+            onClick={() => resetForLevel(lvl.index)}
+          >
+            {lvl.label}
+          </button>
+        ))}
+      </div>
+
+      {done || !current ? (
+        <div className="three-period-done">
+          <CheckCircle size={36} weight="duotone" aria-hidden="true" />
+          <h3>¡Recorriste las cuatro estaciones!</h3>
+          <p>Primavera, verano, otoño e invierno cambian con un ritmo tranquilo.</p>
+          <button type="button" className="btn-primary" onClick={() => resetForLevel(levelIdx)}>
+            <ArrowCounterClockwise size={18} weight="duotone" aria-hidden="true" />
+            Explorar otra vez
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="discovery-prompt-card">
+            <span className="discovery-bowl-tag">
+              Tarjeta {idx + 1} de {level.items.length}
+            </span>
             <span className="discovery-active-emoji" aria-hidden="true">
               {current.emoji}
             </span>
             <strong>{current.label}</strong>
-          </div>
-          <p className="discovery-feedback" role="status" aria-live="polite">
-            {hint}
-          </p>
-        </div>
-      )}
-
-      <div className="discovery-trays discovery-trays--two">
-        {SEASONS_LIST.map((season) => {
-          const items = placed.filter((i) => i.seasonId === season.id);
-          return (
+            <small>{current.clue}</small>
             <button
-              key={season.id}
               type="button"
-              className="discovery-tray-btn"
-              style={{ backgroundColor: season.tint }}
-              disabled={done}
-              onClick={() => chooseSeason(season.id)}
+              className="btn-secondary btn-sm"
+              onClick={() => speakCalmSpanish(`${current.label}. ${current.clue}`)}
             >
-              <span className="discovery-tray-emoji" aria-hidden="true">
-                {season.emoji}
-              </span>
-              <strong>{season.label}</strong>
-              <small>{season.description}</small>
-              <div className="discovery-tray-pills">
-                {items.map((item) => (
-                  <span key={item.id} className="discovery-mini-chip">
-                    {item.emoji}
-                  </span>
-                ))}
-              </div>
+              <SpeakerHigh size={16} weight="duotone" aria-hidden="true" />
+              Escuchar pista
             </button>
-          );
-        })}
-      </div>
+            <p className="discovery-feedback" role="status" aria-live="polite">
+              {feedback}
+            </p>
+          </div>
 
-      {done && (
-        <div className="three-period-done">
-          <CheckCircle size={36} weight="duotone" aria-hidden="true" />
-          <h3>¡Recorriste todo el año!</h3>
-          <p>Primavera, verano, otoño e invierno están completos.</p>
-          <button type="button" className="btn-primary" onClick={reset}>
-            <ArrowCounterClockwise size={18} weight="duotone" aria-hidden="true" />
-            Jugar de nuevo
-          </button>
-        </div>
+          <div className="discovery-trays discovery-trays--two">
+            {BATCH2_SEASONS_LIST.map((season) => (
+              <button
+                key={season.id}
+                type="button"
+                className="discovery-sound-card"
+                style={{ backgroundColor: season.tint }}
+                onClick={() => choose(season.id)}
+              >
+                <span className="discovery-tray-emoji" aria-hidden="true">
+                  {season.emoji}
+                </span>
+                <strong>{season.label}</strong>
+                <small>{season.description}</small>
+                {placed[season.id].length > 0 && (
+                  <div className="discovery-tray-pills">
+                    {placed[season.id].map((item) => (
+                      <span key={item.id} className="discovery-token">
+                        <span aria-hidden="true">{item.emoji}</span>
+                        <small>{item.label}</small>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

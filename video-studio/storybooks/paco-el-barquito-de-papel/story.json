@@ -1,0 +1,99 @@
+{
+  "id": "paco-el-barquito-de-papel",
+  "title": "Paco, el barquito de papel",
+  "tempo": 0.92,
+  "mood": "rain",
+  "crossfadeSeconds": 1.0,
+  "pages": [
+    {
+      "image": "scene-01",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.2, "text": "Paco, el barquito de papel." },
+        { "start": 5.8, "text": "Después de una lluvia suave de la tarde, queda un charquito redondo y brillante en el jardín." },
+        { "start": 14.2, "text": "Sobre el agua tranquila descansa Paco, un pequeño barquito doblado con papel color crema." }
+      ]
+    },
+    {
+      "image": "scene-02",
+      "duration": 21,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "Una brisa muy suave sopla sobre las hojas y empuja despacito la vela de Paco." },
+        { "start": 9.5, "text": "El barquito comienza a deslizarse por un arroyito claro que corre junto al pasto verde." },
+        { "start": 16.0, "text": "¿Ves las pequeñas ondas que deja en el agua?" }
+      ]
+    },
+    {
+      "image": "scene-03",
+      "duration": 21,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "Un poco más adelante aparece un puente pequeño de madera tibia sobre el agua." },
+        { "start": 9.8, "text": "Paco pasa con mucha calma por debajo del puente, escuchando el sonido suave de la corriente." },
+        { "start": 16.8, "text": "Qué tranquilo es viajar sin prisa." }
+      ]
+    },
+    {
+      "image": "scene-04",
+      "duration": 21,
+      "motion": "pan-left",
+      "cues": [
+        { "start": 1.5, "text": "El arroyo se hace más ancho y aparecen hojas redondas y verdes flotando sobre el agua." },
+        { "start": 9.8, "text": "Encima de una hoja grande, una ranita verde mira pasar a Paco y lo saluda con una sonrisa." },
+        { "start": 16.2, "text": "¿Puedes encontrar la ranita sobre la hoja?" }
+      ]
+    },
+    {
+      "image": "scene-05",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.5, "text": "Más allá, cerca de los juncos altos, nada un patito amarillo de plumas muy suaves." },
+        { "start": 9.5, "text": "El patito acompaña a Paco un ratito, nadando despacio justo a su lado." },
+        { "start": 16.0, "text": "Los dos avanzan juntos por el agua serena." }
+      ]
+    },
+    {
+      "image": "scene-06",
+      "duration": 21,
+      "motion": "pan-right",
+      "cues": [
+        { "start": 1.5, "text": "De pronto, una libélula de alas celestes se posa un instante en la puntita del barquito." },
+        { "start": 9.8, "text": "Se queda quieta respirando suave y luego vuelve a volar sobre las flores de la orilla." },
+        { "start": 16.5, "text": "¿De qué color son las alas de la libélula?" }
+      ]
+    },
+    {
+      "image": "scene-07",
+      "duration": 21,
+      "motion": "zoom-out",
+      "cues": [
+        { "start": 1.5, "text": "El arroyo llega a un estanque grande donde el cielo de la tarde se pinta de dorado." },
+        { "start": 9.8, "text": "El sol tibio baja despacito y dibuja reflejos color miel sobre todo el estanque." },
+        { "start": 16.8, "text": "Paco flota suavemente como si descansara en una nube." }
+      ]
+    },
+    {
+      "image": "scene-08",
+      "duration": 21,
+      "motion": "pan-left",
+      "cues": [
+        { "start": 1.5, "text": "Con el último soplo de brisa, Paco llega con suavidad hasta una piedra lisa cubierta de musgo." },
+        { "start": 10.0, "text": "Allí se detiene seguro en la orilla, mientras las flores cierran sus pétalos para descansar." },
+        { "start": 16.8, "text": "Qué bonito viaje vivió hoy el barquito." }
+      ]
+    },
+    {
+      "image": "scene-09",
+      "duration": 21,
+      "motion": "zoom-in",
+      "cues": [
+        { "start": 1.5, "text": "En el cielo azul suave aparece la primera estrella de la noche sobre el estanque quieto." },
+        { "start": 9.5, "text": "Buenas noches, Paco. Buenas noches, estanque tranquilo." },
+        { "start": 14.0, "text": "Ahora tú: dobla una hoja de papel con un adulto para hacer tu propio barquito." }
+      ]
+    }
+  ]
+}
